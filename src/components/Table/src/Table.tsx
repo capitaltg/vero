@@ -1,6 +1,7 @@
+import { warnExperimental } from '@/lib/experimental';
 import { styles } from '@/lib/styles';
 import { cn } from '@/lib/utils';
-import * as React from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   tableCaptionClasses,
   tableCellVariants,
@@ -25,9 +26,9 @@ import type {
  * scrollable — avoiding a phantom tab stop on tables that fit.
  */
 function useHorizontalOverflow(ref: React.RefObject<HTMLElement>) {
-  const [overflowing, setOverflowing] = React.useState(false);
+  const [overflowing, setOverflowing] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
@@ -73,9 +74,8 @@ const TableSectionContext = React.createContext<TableSection | null>(null);
  * the stacked label element when the table is stacked and the cell has one.
  */
 function useCellStyles(kind: 'th' | 'td', label: React.ReactNode) {
-  const { variant, striped, density, stickyHeader, stack, stackedStyle } =
-    React.useContext(TableContext);
-  const section = React.useContext(TableSectionContext);
+  const { variant, striped, density, stickyHeader, stack, stackedStyle } = useContext(TableContext);
+  const section = useContext(TableSectionContext);
 
   const stacked = stack && section === 'body' ? stack : null;
   const headings = stackedStyle === 'headers';
@@ -108,36 +108,20 @@ function useCellStyles(kind: 'th' | 'td', label: React.ReactNode) {
 
 /** The stacked classes for a row or section, or null when they don't apply. */
 function useStackClasses(section: TableSection) {
-  const { stack } = React.useContext(TableContext);
-  const current = React.useContext(TableSectionContext);
+  const { stack } = useContext(TableContext);
+  const current = useContext(TableSectionContext);
   return stack && current === section ? stack : null;
 }
 
-// One-time dev-mode notice that the table components are experimental. Fired
-// from `Table` because every table — whether composed from the primitives
-// directly or rendered by `DataTable` — mounts one.
-let hasWarnedExperimental = false;
-function warnExperimentalOnce() {
-  // Keep the bare `process.env.NODE_ENV` form: consumers' bundlers replace that
-  // exact expression at build time, which drops the warning from production
-  // bundles (a `typeof process` guard or `?.` would defeat the replacement).
-  if (hasWarnedExperimental || process.env.NODE_ENV === 'production') return;
-  hasWarnedExperimental = true;
-
-  console.warn(
-    '[vero] Table is experimental: `Table`, `DataTable`, and the other table components are ' +
-      'exported for early feedback and may change — or be removed — without a major version ' +
-      'bump. See the Storybook docs for details.',
-  );
-}
-
 /**
- * @experimental Exported for early feedback; the API may change or be
- * removed without a major version bump. See https://capitaltg.github.io/vero/
- *
  * The `<table>` element, with USWDS-inspired styling and responsive
  * (scroll / stacked) behavior. Compose with `TableCaption`, `TableHeader`,
  * `TableBody`, `TableFooter`, `TableRow`, `TableHead`, and `TableCell`.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
  */
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   (
@@ -157,15 +141,16 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
     },
     ref,
   ) => {
-    React.useEffect(() => {
-      warnExperimentalOnce();
+    // Every table mounts a `Table`, whether composed or rendered by `DataTable`.
+    useEffect(() => {
+      warnExperimental('Table', '`Table`, `DataTable`, and the other table components are');
     }, []);
 
-    const scrollRef = React.useRef<HTMLDivElement>(null);
+    const scrollRef = useRef<HTMLDivElement>(null);
     const overflowing = useHorizontalOverflow(scrollRef);
 
     const stacked = responsive === 'stack';
-    const context = React.useMemo<TableContextValue>(
+    const context = useMemo<TableContextValue>(
       () => ({
         variant: variant ?? 'bordered',
         striped: striped ?? false,
@@ -231,11 +216,13 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
 Table.displayName = 'Table';
 
 /**
- * @experimental Exported for early feedback; the API may change or be
- * removed without a major version bump. See https://capitaltg.github.io/vero/
- *
  * `<caption>` for a `Table`. Every table should have one (visible, or
  * visually hidden via the `hidden` prop) so it has an accessible name.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
  */
 const TableCaption = React.forwardRef<HTMLTableCaptionElement, TableCaptionProps>(
   ({ className, hidden = false, ...props }, ref) => (
@@ -249,16 +236,18 @@ const TableCaption = React.forwardRef<HTMLTableCaptionElement, TableCaptionProps
 TableCaption.displayName = 'TableCaption';
 
 /**
- * @experimental Exported for early feedback; the API may change or be
- * removed without a major version bump. See https://capitaltg.github.io/vero/
- *
  * `<thead>` for a `Table`.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
  */
 const TableHeader = React.forwardRef<HTMLTableSectionElement, TableSectionProps>(
   ({ className, ...props }, ref) => {
     // The header sets the section rather than sitting in one, so it reads the
     // table's stacked classes directly.
-    const { stack } = React.useContext(TableContext);
+    const { stack } = useContext(TableContext);
     return (
       <TableSectionContext.Provider value="head">
         <thead ref={ref} className={cn('vero-table-header', stack?.header, className)} {...props} />
@@ -269,11 +258,13 @@ const TableHeader = React.forwardRef<HTMLTableSectionElement, TableSectionProps>
 TableHeader.displayName = 'TableHeader';
 
 /**
- * @experimental Exported for early feedback; the API may change or be
- * removed without a major version bump. See https://capitaltg.github.io/vero/
- *
  * `<tbody>` for a `Table`. Use multiple `TableBody` blocks to create
  * visual row-group sections.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
  */
 const TableBody = React.forwardRef<HTMLTableSectionElement, TableSectionProps>(
   ({ className, ...props }, ref) => (
@@ -285,10 +276,12 @@ const TableBody = React.forwardRef<HTMLTableSectionElement, TableSectionProps>(
 TableBody.displayName = 'TableBody';
 
 /**
- * @experimental Exported for early feedback; the API may change or be
- * removed without a major version bump. See https://capitaltg.github.io/vero/
- *
  * `<tfoot>` for a `Table`.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
  */
 const TableFooter = React.forwardRef<HTMLTableSectionElement, TableSectionProps>(
   ({ className, ...props }, ref) => (
@@ -300,10 +293,12 @@ const TableFooter = React.forwardRef<HTMLTableSectionElement, TableSectionProps>
 TableFooter.displayName = 'TableFooter';
 
 /**
- * @experimental Exported for early feedback; the API may change or be
- * removed without a major version bump. See https://capitaltg.github.io/vero/
- *
  * `<tr>` for a `Table`.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
  */
 const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
   ({ className, ...props }, ref) => {
@@ -314,11 +309,13 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
 TableRow.displayName = 'TableRow';
 
 /**
- * @experimental Exported for early feedback; the API may change or be
- * removed without a major version bump. See https://capitaltg.github.io/vero/
- *
  * `<th>` for a `Table`. Set `scope="row"` on the header cell of each row,
  * and `label` on body cells when the table stacks.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
  */
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
   ({ className, scope = 'col', label, children, ...props }, ref) => {
@@ -339,10 +336,12 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
 TableHead.displayName = 'TableHead';
 
 /**
- * @experimental Exported for early feedback; the API may change or be
- * removed without a major version bump. See https://capitaltg.github.io/vero/
- *
  * `<td>` for a `Table`. Pass `label` when the table stacks.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
  */
 const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
   ({ className, label, children, ...props }, ref) => {

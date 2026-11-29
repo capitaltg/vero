@@ -155,6 +155,65 @@ describe('DateRangePicker', () => {
       expect(hiddenInput()).toHaveValue('');
     });
   });
+  describe('displayFormat', () => {
+    const range = { from: new Date(2025, 5, 5), to: new Date(2025, 5, 12) };
+
+    it('joins both ends with an en dash in the default format', () => {
+      render(<DateRangePicker value={range} onChange={() => {}} />);
+
+      expect(screen.getByRole('button')).toHaveTextContent('June 5, 2025 – June 12, 2025');
+    });
+
+    it('formats each end with a date-fns pattern', () => {
+      render(<DateRangePicker displayFormat="MM/dd/yyyy" value={range} onChange={() => {}} />);
+
+      expect(screen.getByRole('button')).toHaveTextContent('06/05/2025 – 06/12/2025');
+    });
+
+    it('falls back to the default format for an empty pattern', () => {
+      render(<DateRangePicker displayFormat="" value={range} onChange={() => {}} />);
+
+      expect(screen.getByRole('button')).toHaveTextContent('June 5, 2025 – June 12, 2025');
+    });
+
+    it('formats each end with a function', () => {
+      render(
+        <DateRangePicker
+          displayFormat={date => `Day ${date.getDate()}`}
+          value={range}
+          onChange={() => {}}
+        />,
+      );
+
+      expect(screen.getByRole('button')).toHaveTextContent('Day 5 – Day 12');
+    });
+
+    it('formats a range with only a start date', () => {
+      render(
+        <DateRangePicker
+          displayFormat="MM/dd/yyyy"
+          value={{ from: range.from }}
+          onChange={() => {}}
+        />,
+      );
+
+      expect(screen.getByRole('button')).toHaveTextContent(/^06\/05\/2025$/);
+    });
+
+    it('does not change the submitted value', () => {
+      render(
+        <DateRangePicker
+          displayFormat="MM/dd/yyyy"
+          name="stay"
+          value={range}
+          onChange={() => {}}
+        />,
+      );
+
+      expect(document.querySelector('input[name="stay"]')).toHaveValue('2025-06-05,2025-06-12');
+    });
+  });
+
   describe('selection handling', () => {
     it('calls onChange exactly once per click', async () => {
       const user = setup();
@@ -203,6 +262,10 @@ describe('DateRangePicker', () => {
       await user.click(dayButton('2025-06-20')!);
       onChange.mockClear();
 
+      // Completing the range closed the calendar, so reopen it.
+      await user.click(screen.getByRole('button', { name: /June 10, 2025/ }));
+      await screen.findAllByRole('grid');
+
       // Vero starts over. react-day-picker's addToRange would adjust an end.
       await user.click(dayButton('2025-06-15')!);
       expect(onChange).toHaveBeenCalledTimes(1);
@@ -230,6 +293,78 @@ describe('DateRangePicker', () => {
       expect(screen.getByRole('button', { name: /start date/i })).toBeInTheDocument();
     });
   });
+  describe('closing', () => {
+    it('closes and returns focus to the trigger once the range is complete', async () => {
+      const user = setup();
+      render(<Harness />);
+      await openCalendar(user);
+
+      await user.click(dayButton('2025-06-10')!);
+      await user.click(dayButton('2025-06-20')!);
+
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+      const trigger = screen.getByRole('button', { name: 'June 10, 2025 – June 20, 2025' });
+      expect(trigger).toHaveFocus();
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('closes once the range is completed with the keyboard', async () => {
+      const user = setup();
+      render(<Harness />);
+      await openCalendar(user);
+
+      // Focus starts on today, the 15th.
+      await user.keyboard('{Enter}');
+      await user.keyboard('{ArrowRight}{ArrowRight}{Enter}');
+
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'June 15, 2025 – June 17, 2025' })).toHaveFocus();
+    });
+
+    it('stays open after the first click', async () => {
+      const user = setup();
+      render(<Harness />);
+      await openCalendar(user);
+
+      await user.click(dayButton('2025-06-10')!);
+
+      expect(screen.getAllByRole('grid')).not.toHaveLength(0);
+    });
+
+    it('stays open when the range restarts on an earlier day', async () => {
+      const user = setup();
+      render(<Harness />);
+      await openCalendar(user);
+
+      await user.click(dayButton('2025-06-20')!);
+      await user.click(dayButton('2025-06-10')!);
+
+      expect(screen.getAllByRole('grid')).not.toHaveLength(0);
+    });
+
+    it('stays open when a span over an excluded day restarts the range', async () => {
+      const user = setup();
+      render(<Harness excludeDates={[new Date(2025, 5, 15)]} />);
+      await openCalendar(user);
+
+      await user.click(dayButton('2025-06-10')!);
+      await user.click(dayButton('2025-06-20')!);
+
+      expect(screen.getAllByRole('grid')).not.toHaveLength(0);
+    });
+
+    it('stays open when the start is clicked again to clear the range', async () => {
+      const user = setup();
+      render(<Harness />);
+      await openCalendar(user);
+
+      await user.click(dayButton('2025-06-10')!);
+      await user.click(dayButton('2025-06-10')!);
+
+      expect(screen.getAllByRole('grid')).not.toHaveLength(0);
+    });
+  });
+
   describe('excludeDates', () => {
     it('disables an excluded day so it cannot be an endpoint', async () => {
       const user = setup();

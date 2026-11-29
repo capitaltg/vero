@@ -6,13 +6,14 @@ import { cn } from '@/lib/utils';
 import * as SwitchPrimitives from '@radix-ui/react-switch';
 import * as React from 'react';
 import { useId } from 'react';
+import { switchClasses, switchThumbClasses } from '../constants';
 import { SwitchProps } from '../types';
 
-export const switchClasses = `peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2
-  border-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50
-  aria-disabled:cursor-not-allowed aria-disabled:opacity-50
-  data-[state=checked]:bg-primary-400 data-[state=unchecked]:bg-muted`;
-
+/**
+ * A toggle for a setting that takes effect right away, built on Radix Switch
+ * (`role="switch"`), with its label beside it. It's controlled, so pass `isChecked` and
+ * update it from `onCheckedChange`.
+ */
 const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, SwitchProps>(
   (
     {
@@ -43,13 +44,7 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
           ref={ref}
           id={computedId}
         >
-          <SwitchPrimitives.Thumb
-            className={cn(
-              `pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0
-              transition-transform data-[state=checked]:translate-x-5
-              data-[state=unchecked]:translate-x-0`,
-            )}
-          />
+          <SwitchPrimitives.Thumb className={switchThumbClasses} />
         </SwitchPrimitives.Root>
         {label ? (
           <Label
@@ -66,6 +61,6 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
     );
   },
 );
-Switch.displayName = SwitchPrimitives.Root.displayName;
+Switch.displayName = 'Switch';
 
 export { Switch };

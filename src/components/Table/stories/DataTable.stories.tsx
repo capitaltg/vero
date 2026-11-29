@@ -19,13 +19,14 @@ import { people, personColumns } from '../demos/sampleData';
 import { DataTable } from '../src/DataTable';
 
 const meta = {
-  // "(Experimental)" in the title keeps it visible in the sidebar tree even
-  // without opening the docs page.
-  title: 'Data & Display/DataTable (Experimental)',
+  title: 'Data & Display/DataTable',
   component: DataTable,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   parameters: {
     docs: {
+      // No "On this page" list: this page only lists its stories, and its guide is on the
+      // Table page.
+      toc: false,
       description: {
         component:
           '⚠️ **Experimental** — exported for early feedback. The API may change, or this component ' +
@@ -35,7 +36,7 @@ const meta = {
           'renders through the accessible `Table` primitives — with column grouping, row ' +
           'headers (`meta.isRowHeader`), sorting (`aria-sort` + live announcements), and ' +
           'scroll / stacked responsive behavior. The full guide for both components lives ' +
-          'on the [Table docs page](?path=/docs/data-display-table-experimental--docs).',
+          'on the [Table docs page](?path=/docs/data-display-table--docs).',
       },
     },
   },

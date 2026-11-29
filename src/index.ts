@@ -24,6 +24,9 @@ export * from './components/Image';
 export * from './components/Input';
 export * from './components/Label';
 export * from './components/MultiSelect';
+// Experimental — exported for early feedback. The API may change or be
+// removed without a major version bump.
+export * from './components/Navbar';
 export * from './components/Popover';
 export * from './components/Radio';
 export * from './components/RadioGroup';
@@ -44,6 +47,7 @@ export * from './components/Tooltip';
 // Only the public prop type, not the whole module: `resolveDateBounds` is an
 // internal helper and its return type leaks react-day-picker's `Matcher`.
 export type { ExcludeDates } from './lib/date-bounds';
+export type { DateDisplayFormat } from './lib/date-display';
 export * from './lib/form-controls';
 export * from './lib/utils';
 export * from './lib/z-index';

@@ -1,15 +1,21 @@
 import { resolveDateBounds } from '@/lib/date-bounds';
+import { formatDisplayDate } from '@/lib/date-display';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import * as React from 'react';
+import React, { useState } from 'react';
 import { rangeContainsModifiers } from 'react-day-picker';
 import { Button } from '../../Button';
 import { Calendar } from '../../Calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '../../Popover';
 import { DateRangePickerProps } from '../types';
 
+/**
+ * A button that opens a two-month calendar in a popover for picking a start and end date.
+ * Limit the choices with `minDate`, `maxDate` and `excludeDates`. Set `name` to submit the
+ * range with a form.
+ */
 const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps>(
   (
     {
@@ -19,6 +25,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
         from: 'Pick start date',
         to: 'Pick end date',
       },
+      displayFormat,
       className,
       zIndex,
       isDisabled = false,
@@ -34,6 +41,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
     },
     ref,
   ) => {
+    const [open, setOpen] = useState(false);
     const resolvedZIndex = getZIndex('popover', zIndex);
     const bounds = resolveDateBounds({ minDate, maxDate, excludeDates, startMonth, endMonth });
 
@@ -58,7 +66,10 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
         if (bounds.disabled && rangeContainsModifiers({ from, to: day }, bounds.disabled)) {
           return onChange({ from: day, to: undefined });
         }
-        return onChange({ from, to: day });
+        // The range is complete: close the calendar, which returns focus to the trigger, so
+        // screen readers announce the new range from its text.
+        onChange({ from, to: day });
+        return setOpen(false);
       }
 
       // If selecting the start date, clear the date range
@@ -77,7 +88,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
         {name || required ? (
           <input name={name} required={required} type="hidden" value={formatDateRange(value)} />
         ) : null}
-        <Popover>
+        <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button
               ref={ref}
@@ -97,11 +108,12 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
                   if (value.to) {
                     return (
                       <>
-                        {format(value.from, 'LLLL dd, y')} - {format(value.to, 'LLLL dd, y')}
+                        {formatDisplayDate(value.from, displayFormat)} –{' '}
+                        {formatDisplayDate(value.to, displayFormat)}
                       </>
                     );
                   }
-                  return format(value.from, 'LLLL dd, y');
+                  return formatDisplayDate(value.from, displayFormat);
                 }
                 return <span>{placeholder.from}</span>;
               })()}

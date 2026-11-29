@@ -2,6 +2,75 @@
 
 @tailwind base;
 @tailwind components;
+
+/* Docs page text, after the Vue.js docs. Skips component previews (.sb-unstyled) and table
+   cells. It sits before the utilities so Tailwind classes in DocsLayout.tsx can override it. */
+.sbdocs-content :where(:not(.sb-unstyled, .sb-unstyled *, td *, th *)) {
+  &:is(h2, h3) {
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  &:is(h2) {
+    border-top: 1px solid rgb(60 60 60 / 0.12);
+    border-bottom: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  &:is(h3) {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.1875rem;
+    letter-spacing: -0.01em;
+  }
+  &:is(p, li) {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  &:is(li) {
+    line-height: 1.5;
+  }
+  &:is(ul, ol) {
+    margin-top: 0.75rem;
+    padding-left: 1.375rem;
+  }
+  /* Storybook's link icon, centered on the heading */
+  &:is(h2) > a:first-child {
+    margin-top: 0.8125rem;
+  }
+  &:is(h3) > a:first-child {
+    margin-top: 0.5625rem;
+  }
+}
+
+/* Two classes: Storybook zeroes the first h2's spacing with a :first-of-type rule. */
+.sbdocs.sbdocs-content h2:where(:not(.sb-unstyled, .sb-unstyled *)) {
+  margin: 4rem 0 0;
+  padding: 1.75rem 0 0;
+}
+
+/* Storybook's "On this page" list (docs.toc) runs off the page below about 860px, and
+   Storybook only hides it at 768px. Hide it at 900px and narrower instead, where
+   DocsOnThisPage shows its tabs. The list's column has no class of its own, so it's found by
+   the list inside it. */
+@media (max-width: 56.25rem) {
+  .sbdocs-wrapper > div:has(> div > .toc-wrapper) {
+    display: none;
+  }
+
+  /* On pages with those tabs, the page title sticks to the top above them, shrinking as the
+     page scrolls. DocsOnThisPage sets --docs-title-progress from 0 at the top of the page to 1
+     where the title sticks. The line height shrinks by as much as the space above grows, so
+     the title stays 2.5rem tall and the page doesn't move under the reader as it shrinks. */
+  .sbdocs-content:has(> [data-docs-sticky-bar]) > h1 {
+    position: sticky;
+    top: 0;
+    z-index: 11;
+    padding-top: calc(0.75rem * var(--docs-title-progress, 0));
+    background: #fff;
+    font-size: calc(2rem - 0.75rem * var(--docs-title-progress, 0));
+    line-height: calc(2.5rem - 0.75rem * var(--docs-title-progress, 0));
+  }
+}
+
 @tailwind utilities;
 
 /* Example of app-specific base styles */
@@ -12,30 +81,5 @@
 
   body {
     @apply bg-gray-50 text-gray-900;
-  }
-}
-
-/* Styling for anchor tags inside headings */
-/* Target Storybook docs container for higher specificity */
-.sbdocs {
-  > h2 {
-    @apply mt-12;
-  }
-
-  > h3 {
-    @apply mt-8;
-  }
-
-  > h1 > a,
-  > h2 > a {
-    @apply mt-3;
-  }
-
-  > h3 > a {
-    @apply mt-2;
-  }
-
-  > h3 + p {
-    @apply mt-2;
   }
 }

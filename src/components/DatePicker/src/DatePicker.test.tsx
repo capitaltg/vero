@@ -45,6 +45,54 @@ describe('DatePicker', () => {
     vi.useRealTimers();
   });
 
+  describe('displayFormat', () => {
+    const value = new Date(2025, 5, 5);
+
+    it('shows the date with the month name and an unpadded day by default', () => {
+      render(<DatePicker value={value} onChange={() => {}} />);
+
+      expect(screen.getByRole('button')).toHaveTextContent('June 5, 2025');
+    });
+
+    it('formats the date with a date-fns pattern', () => {
+      render(<DatePicker displayFormat="MM/dd/yyyy" value={value} onChange={() => {}} />);
+
+      expect(screen.getByRole('button')).toHaveTextContent('06/05/2025');
+    });
+
+    it('falls back to the default format for an empty pattern', () => {
+      render(<DatePicker displayFormat="" value={value} onChange={() => {}} />);
+
+      expect(screen.getByRole('button')).toHaveTextContent('June 5, 2025');
+    });
+
+    it('formats the date with a function', () => {
+      render(
+        <DatePicker
+          displayFormat={date => `Day ${date.getDate()}`}
+          value={value}
+          onChange={() => {}}
+        />,
+      );
+
+      expect(screen.getByRole('button')).toHaveTextContent('Day 5');
+    });
+
+    it('shows the placeholder when there is no value', () => {
+      render(<DatePicker displayFormat="MM/dd/yyyy" value={undefined} onChange={() => {}} />);
+
+      expect(screen.getByRole('button')).toHaveTextContent('Pick a date');
+    });
+
+    it('does not change the submitted value', () => {
+      render(
+        <DatePicker displayFormat="MM/dd/yyyy" name="when" value={value} onChange={() => {}} />,
+      );
+
+      expect(document.querySelector('input[name="when"]')).toHaveValue('2025-06-05');
+    });
+  });
+
   describe('minDate / maxDate', () => {
     it('disables days before minDate and leaves minDate itself selectable', async () => {
       const user = setup();

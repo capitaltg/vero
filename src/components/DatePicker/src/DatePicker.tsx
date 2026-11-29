@@ -2,6 +2,7 @@ import { Button } from '@/components/Button';
 import { Calendar } from '@/components/Calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/Popover';
 import { resolveDateBounds } from '@/lib/date-bounds';
+import { formatDisplayDate } from '@/lib/date-display';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { format } from 'date-fns';
@@ -9,6 +10,10 @@ import { Calendar as CalendarIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { DatePickerProps } from '../types';
 
+/**
+ * A button that opens a calendar in a popover for picking one date. Limit the choices with
+ * `minDate`, `maxDate` and `excludeDates`. Set `name` to submit the date with a form.
+ */
 const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
   (
     {
@@ -20,6 +25,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
       excludeDates,
       onChange,
       placeholder = 'Pick a date',
+      displayFormat,
       className,
       zIndex,
       isDisabled = false,
@@ -67,7 +73,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
               {...props}
             >
               <CalendarIcon className="mr-2 h-4 w-4" />
-              {value ? format(value, 'LLLL dd, y') : <span>{placeholder}</span>}
+              {value ? formatDisplayDate(value, displayFormat) : <span>{placeholder}</span>}
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-auto px-0 py-0" zIndex={resolvedZIndex}>

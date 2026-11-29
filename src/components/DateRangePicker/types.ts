@@ -22,7 +22,7 @@ export interface DateRangePickerProps
   value: DateRange;
   /**
    * Called with the new range on each click in the calendar. The first click sets `from`; the
-   * next click on a later day sets `to`. Clicking an earlier day, clicking after a complete
+   * next click on a later day sets `to` and closes the calendar. Clicking an earlier day, clicking after a complete
    * range, or picking a range that would include an excluded day starts a new range.
    * Clicking `from` again before picking an end clears the range.
    */

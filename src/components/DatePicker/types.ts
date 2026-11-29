@@ -1,4 +1,5 @@
 import { ExcludeDates } from '@/lib/date-bounds';
+import { DateDisplayFormat } from '@/lib/date-display';
 import { ButtonHTMLAttributes } from 'react';
 
 // Pick form-related attributes from SelectHTMLAttributes that we want to support
@@ -59,6 +60,13 @@ export interface DatePickerProps
   onChange: (date?: Date) => void;
   /** The text on the button when no date is selected. Defaults to `Pick a date`. */
   placeholder?: string;
+  /**
+   * How the picked date is shown on the button: a
+   * [date-fns pattern](https://date-fns.org/docs/format), such as `'MM/dd/yyyy'`, or a function
+   * that returns what to show. Defaults to `'LLLL d, y'`, such as "March 14, 2024". It doesn't
+   * change the submitted value, which stays in `yyyy-MM-dd`.
+   */
+  displayFormat?: DateDisplayFormat;
   /** Classes for the trigger button, merged after the defaults. */
   className?: string;
   /**

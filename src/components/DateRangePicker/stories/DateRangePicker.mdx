@@ -77,6 +77,9 @@ import * as DateRangePickerStories from './DateRangePicker.stories';
   can't include a weekend".
 - **The calendar stays open after both dates are picked**, so users can check the range. Escape,
   or clicking outside, closes it.
+- **Keep the month name when you change `displayFormat`.** By default each end is shown as
+  "March 14, 2024", which can't be misread as day-month or month-day. An all-number format such as
+  "03/04/2024" can be, unless your users all read dates the same way.
 - **Don't submit the form or start another action when the range is complete.**
 
 </DocsSection>

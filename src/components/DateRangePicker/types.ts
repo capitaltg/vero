@@ -1,4 +1,5 @@
 import { ExcludeDates } from '@/lib/date-bounds';
+import { DateDisplayFormat } from '@/lib/date-display';
 import { ButtonHTMLAttributes } from 'react';
 
 export interface DateRange {
@@ -34,6 +35,13 @@ export interface DateRangePickerProps
     from?: string;
     to?: string;
   };
+  /**
+   * How each end of the picked range is shown on the button, joined with an en dash: a
+   * [date-fns pattern](https://date-fns.org/docs/format), such as `'MM/dd/yyyy'`, or a function
+   * that returns what to show. Defaults to `'LLLL d, y'`, such as "March 14, 2024". It doesn't
+   * change the submitted value, which stays in `yyyy-MM-dd`.
+   */
+  displayFormat?: DateDisplayFormat;
   /** Classes for the wrapper around the trigger button, merged after the defaults. */
   className?: string;
   /**

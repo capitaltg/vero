@@ -155,6 +155,65 @@ describe('DateRangePicker', () => {
       expect(hiddenInput()).toHaveValue('');
     });
   });
+  describe('displayFormat', () => {
+    const range = { from: new Date(2025, 5, 5), to: new Date(2025, 5, 12) };
+
+    it('joins both ends with an en dash in the default format', () => {
+      render(<DateRangePicker value={range} onChange={() => {}} />);
+
+      expect(screen.getByRole('button')).toHaveTextContent('June 5, 2025 – June 12, 2025');
+    });
+
+    it('formats each end with a date-fns pattern', () => {
+      render(<DateRangePicker displayFormat="MM/dd/yyyy" value={range} onChange={() => {}} />);
+
+      expect(screen.getByRole('button')).toHaveTextContent('06/05/2025 – 06/12/2025');
+    });
+
+    it('falls back to the default format for an empty pattern', () => {
+      render(<DateRangePicker displayFormat="" value={range} onChange={() => {}} />);
+
+      expect(screen.getByRole('button')).toHaveTextContent('June 5, 2025 – June 12, 2025');
+    });
+
+    it('formats each end with a function', () => {
+      render(
+        <DateRangePicker
+          displayFormat={date => `Day ${date.getDate()}`}
+          value={range}
+          onChange={() => {}}
+        />,
+      );
+
+      expect(screen.getByRole('button')).toHaveTextContent('Day 5 – Day 12');
+    });
+
+    it('formats a range with only a start date', () => {
+      render(
+        <DateRangePicker
+          displayFormat="MM/dd/yyyy"
+          value={{ from: range.from }}
+          onChange={() => {}}
+        />,
+      );
+
+      expect(screen.getByRole('button')).toHaveTextContent(/^06\/05\/2025$/);
+    });
+
+    it('does not change the submitted value', () => {
+      render(
+        <DateRangePicker
+          displayFormat="MM/dd/yyyy"
+          name="stay"
+          value={range}
+          onChange={() => {}}
+        />,
+      );
+
+      expect(document.querySelector('input[name="stay"]')).toHaveValue('2025-06-05,2025-06-12');
+    });
+  });
+
   describe('selection handling', () => {
     it('calls onChange exactly once per click', async () => {
       const user = setup();

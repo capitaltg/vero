@@ -1,4 +1,5 @@
 import { resolveDateBounds } from '@/lib/date-bounds';
+import { formatDisplayDate } from '@/lib/date-display';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { format } from 'date-fns';
@@ -24,6 +25,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
         from: 'Pick start date',
         to: 'Pick end date',
       },
+      displayFormat,
       className,
       zIndex,
       isDisabled = false,
@@ -102,11 +104,12 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
                   if (value.to) {
                     return (
                       <>
-                        {format(value.from, 'LLLL dd, y')} - {format(value.to, 'LLLL dd, y')}
+                        {formatDisplayDate(value.from, displayFormat)} –{' '}
+                        {formatDisplayDate(value.to, displayFormat)}
                       </>
                     );
                   }
-                  return format(value.from, 'LLLL dd, y');
+                  return formatDisplayDate(value.from, displayFormat);
                 }
                 return <span>{placeholder.from}</span>;
               })()}

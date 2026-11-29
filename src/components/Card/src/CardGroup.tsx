@@ -1,17 +1,20 @@
 import { cn } from '@/lib/utils';
-import * as React from 'react';
+import React from 'react';
 import { cardGroupVariants } from '../constants';
 import { CardGroupProps } from '../types';
 
 /**
- * Lays out cards in a responsive grid. Renders a list, as USWDS recommends, so screen
- * readers announce how many cards there are; each child is wrapped in its own `<li>`.
+ * Lays out related cards in a responsive grid. It renders a list, as USWDS recommends, so
+ * screen readers announce how many cards there are. Each card goes in its own list item.
  */
 const CardGroup = React.forwardRef<HTMLUListElement, CardGroupProps>(
   ({ className, columns, children, ...props }, ref) => (
     <ul
       ref={ref}
       className={cn('vero-card-group', cardGroupVariants({ columns }), className)}
+      // Safari drops a list's semantics when it's styled with `list-style: none`, and with
+      // them the card count. The explicit role keeps them.
+      role="list"
       {...props}
     >
       {React.Children.toArray(children).map((child, index) => (

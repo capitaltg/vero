@@ -1,55 +1,67 @@
 import { cn } from '@/lib/utils';
 import { Slot } from '@radix-ui/react-slot';
-import * as React from 'react';
+import React, { createContext, useContext } from 'react';
 import {
   cardBodyClasses,
-  cardClasses,
   cardFooterClasses,
   cardHeaderClasses,
   cardLinkClasses,
-  cardMediaContentClasses,
   cardMediaFrameVariants,
+  cardMediaVariants,
   cardTitleClasses,
+  cardVariants,
 } from '../constants';
 import {
+  CardBodyProps,
+  CardFooterProps,
+  CardHeaderProps,
   CardLinkProps,
   CardMediaProps,
   CardProps,
-  CardSectionProps,
   CardTitleProps,
 } from '../types';
 
+type CardLayout = Required<Pick<CardProps, 'layout' | 'mediaPosition' | 'headerFirst'>>;
+
+/** The card's layout options, which `CardMedia` needs to place and shape itself. */
+const CardContext = createContext<CardLayout>({
+  layout: 'default',
+  mediaPosition: 'left',
+  headerFirst: false,
+});
+
 /**
- * A bordered container for one item in a collection, aligned with the USWDS card.
- * Compose it from `CardHeader`, `CardMedia`, `CardBody` and `CardFooter`, in that DOM
- * order: the media is moved above the header with CSS, as USWDS requires.
+ * A bordered container for one item in a collection, such as an article or a service. Build
+ * it from `CardHeader` (with a `CardTitle`), `CardMedia`, `CardBody` and `CardFooter`, in that
+ * order: the media follows the header in the markup and is shown first. Put related cards in
+ * a `CardGroup`.
  */
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   (
     { className, layout = 'default', mediaPosition = 'left', headerFirst = false, ...props },
     ref,
-  ) => {
-    return (
+  ) => (
+    <CardContext.Provider value={{ layout, mediaPosition, headerFirst }}>
       <div
         ref={ref}
-        className={cn('vero-card', cardClasses, className)}
-        data-header-first={headerFirst}
-        data-layout={layout}
-        data-media-position={mediaPosition}
+        className={cn('vero-card', cardVariants({ layout, mediaPosition }), className)}
+        data-component="card"
         {...props}
       />
-    );
-  },
+    </CardContext.Provider>
+  ),
 );
 Card.displayName = 'Card';
 
-const CardHeader = React.forwardRef<HTMLDivElement, CardSectionProps>(
+/** The top of the card, for its `CardTitle` and any text that goes with it. */
+const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('vero-card-header', cardHeaderClasses, className)} {...props} />
   ),
 );
 CardHeader.displayName = 'CardHeader';
 
+/** The card's heading. Put a `CardLink` in it to make the whole card a link. */
 const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
   ({ className, headingLevel: HeadingTag = 'h3', ...props }, ref) => (
     <HeadingTag
@@ -62,9 +74,9 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
 CardTitle.displayName = 'CardTitle';
 
 /**
- * Makes the whole card a link. Place it inside `CardTitle` so the title is the link's
- * accessible name. Controls in `CardFooter` stay clickable; links in `CardBody` are
- * covered by the card link, so keep other actions in the footer.
+ * Makes the whole card a link. Put it in the `CardTitle`, so the title is the link's text.
+ * Controls in `CardFooter` stay clickable; links in `CardBody` are covered by the card's
+ * link, so keep other actions in the footer.
  */
 const CardLink = React.forwardRef<HTMLAnchorElement, CardLinkProps>(
   ({ className, asChild = false, ...props }, ref) => {
@@ -76,31 +88,36 @@ const CardLink = React.forwardRef<HTMLAnchorElement, CardLinkProps>(
 );
 CardLink.displayName = 'CardLink';
 
+/**
+ * A frame for the card's image or video, cropped to `aspectRatio`. Put it after the
+ * `CardHeader`: it's shown above the header unless the card sets `headerFirst`.
+ */
 const CardMedia = React.forwardRef<HTMLDivElement, CardMediaProps>(
-  ({ className, src, alt, variant = 'default', aspectRatio, children, ...props }, ref) => (
-    <div ref={ref} className={cn('vero-card-media', className)} data-variant={variant} {...props}>
+  ({ className, variant = 'default', aspectRatio, children, ...props }, ref) => {
+    const { layout, mediaPosition, headerFirst } = useContext(CardContext);
+    const options = { variant, layout, mediaPosition, headerFirst };
+    return (
       <div
-        className={cn(
-          'vero-card-media-frame',
-          cardMediaFrameVariants({ aspectRatio }),
-          cardMediaContentClasses,
-        )}
+        ref={ref}
+        className={cn('vero-card-media', cardMediaVariants(options), className)}
+        data-variant={variant}
+        {...props}
       >
-        {src ? <img alt={alt ?? ''} src={src} /> : children}
+        <div className={cardMediaFrameVariants({ ...options, aspectRatio })}>{children}</div>
       </div>
-    </div>
-  ),
+    );
+  },
 );
 CardMedia.displayName = 'CardMedia';
 
-const CardBody = React.forwardRef<HTMLDivElement, CardSectionProps>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('vero-card-body', cardBodyClasses, className)} {...props} />
-  ),
-);
+/** The card's main text. */
+const CardBody = React.forwardRef<HTMLDivElement, CardBodyProps>(({ className, ...props }, ref) => (
+  <div ref={ref} className={cn('vero-card-body', cardBodyClasses, className)} {...props} />
+));
 CardBody.displayName = 'CardBody';
 
-const CardFooter = React.forwardRef<HTMLDivElement, CardSectionProps>(
+/** The bottom of the card, for its actions. */
+const CardFooter = React.forwardRef<HTMLDivElement, CardFooterProps>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('vero-card-footer', cardFooterClasses, className)} {...props} />
   ),

@@ -1,4 +1,5 @@
 import { Button } from '../../Button';
+import { Image } from '../../Image';
 import {
   Card,
   CardBody,
@@ -11,12 +12,6 @@ import {
 import { CardGroup } from '../src/CardGroup';
 import { images } from './images';
 
-/**
- * Linked cards. A `CardLink` inside the title makes the whole card clickable, while the
- * title stays the link's accessible name. Hover highlights the card, and keyboard focus
- * rings the whole card. Footer controls stay separately clickable. For router links,
- * use `<CardLink asChild><Link href="…">…</Link></CardLink>`.
- */
 export const CardLinked = () => (
   <CardGroup>
     <Card>
@@ -25,7 +20,9 @@ export const CardLinked = () => (
           <CardLink href="#design">Design system principles</CardLink>
         </CardTitle>
       </CardHeader>
-      <CardMedia alt="" src={images.design} />
+      <CardMedia>
+        <Image alt="" src={images.design} />
+      </CardMedia>
       <CardBody>
         <p>Typography, color, spacing and the patterns that tie them together.</p>
       </CardBody>
@@ -37,7 +34,9 @@ export const CardLinked = () => (
         </CardTitle>
         <p className="mt-1 text-sm text-muted-foreground">Tutorial · 15 min read</p>
       </CardHeader>
-      <CardMedia alt="" src={images.forms} />
+      <CardMedia>
+        <Image alt="" src={images.forms} />
+      </CardMedia>
       <CardBody>
         <p>Validation, error messages and labelling that work with assistive technology.</p>
       </CardBody>

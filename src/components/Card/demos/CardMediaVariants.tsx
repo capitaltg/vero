@@ -1,45 +1,50 @@
+import { Image } from '../../Image';
 import { Card, CardBody, CardHeader, CardMedia, CardTitle } from '../src/Card';
 import { CardGroup } from '../src/CardGroup';
 import { images } from './images';
 
-/**
- * Media options from USWDS: `inset` pads the media inside the border, `exdent` runs it
- * over the border to the card's edge, and `headerFirst` puts the header above the media.
- */
 export const CardMediaVariants = () => (
   <CardGroup columns={4}>
     <Card>
       <CardHeader>
         <CardTitle>Default</CardTitle>
       </CardHeader>
-      <CardMedia alt="" src={images.forms} />
+      <CardMedia>
+        <Image alt="" src={images.forms} />
+      </CardMedia>
       <CardBody>
-        <p>Media fills the card's width inside the border.</p>
+        <p>The media fills the card's width inside the border.</p>
       </CardBody>
     </Card>
     <Card>
       <CardHeader>
         <CardTitle>Inset</CardTitle>
       </CardHeader>
-      <CardMedia alt="" src={images.navigation} variant="inset" />
+      <CardMedia variant="inset">
+        <Image alt="" src={images.navigation} />
+      </CardMedia>
       <CardBody>
-        <p>Media sits inside the card's padding.</p>
+        <p>The media sits inside the card's padding.</p>
       </CardBody>
     </Card>
     <Card>
       <CardHeader>
         <CardTitle>Exdent</CardTitle>
       </CardHeader>
-      <CardMedia alt="" src={images.data} variant="exdent" />
+      <CardMedia variant="exdent">
+        <Image alt="" src={images.data} />
+      </CardMedia>
       <CardBody>
-        <p>Media extends over the border to the card's edge.</p>
+        <p>The media runs over the border to the card's edge.</p>
       </CardBody>
     </Card>
     <Card headerFirst>
       <CardHeader>
         <CardTitle>Header first</CardTitle>
       </CardHeader>
-      <CardMedia alt="" src={images.design} />
+      <CardMedia>
+        <Image alt="" src={images.design} />
+      </CardMedia>
       <CardBody>
         <p>The header shows above the media.</p>
       </CardBody>

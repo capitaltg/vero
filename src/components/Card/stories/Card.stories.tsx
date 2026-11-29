@@ -1,66 +1,87 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../../Button';
+import { Image } from '../../Image';
 import { CardFlag } from '../demos/CardFlag';
-import sourceFlag from '../demos/CardFlag.tsx?raw';
 import { CardGroupDefault } from '../demos/CardGroupDefault';
-import sourceGroup from '../demos/CardGroupDefault.tsx?raw';
 import { CardLinked } from '../demos/CardLinked';
-import sourceLinked from '../demos/CardLinked.tsx?raw';
 import { CardMediaVariants } from '../demos/CardMediaVariants';
-import sourceMediaVariants from '../demos/CardMediaVariants.tsx?raw';
+import { CardTextOnly } from '../demos/CardTextOnly';
 import { images } from '../demos/images';
+import sourceCodeFlag from '../demos/CardFlag.tsx?raw';
+import sourceCodeGroupDefault from '../demos/CardGroupDefault.tsx?raw';
+import sourceCodeLinked from '../demos/CardLinked.tsx?raw';
+import sourceCodeMediaVariants from '../demos/CardMediaVariants.tsx?raw';
+import sourceCodeTextOnly from '../demos/CardTextOnly.tsx?raw';
 import { Card, CardBody, CardFooter, CardHeader, CardMedia, CardTitle } from '../src/Card';
 
 const meta = {
   title: 'Data & Display/Card',
   component: Card,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'A bordered container for one item in a collection, aligned with the ' +
-          '[USWDS card](https://designsystem.digital.gov/components/card/). Compose `Card` ' +
-          'from `CardHeader` (with `CardTitle`), `CardMedia`, `CardBody` and `CardFooter`, ' +
-          'in that order: the media follows the header in the markup and CSS shows it ' +
-          'first. Put related cards in a `CardGroup`, which renders a list.\n\n' +
-          'Use cards for collections of related content that each link to more detail. ' +
-          "Don't use them for tabular data, a single call to action, or decoration.",
-      },
-    },
-  },
-  tags: ['autodocs'],
+  parameters: {},
+  // The docs page is Card.mdx, so there's no autodocs page.
   args: {
-    headerFirst: false,
     layout: 'default',
     mediaPosition: 'left',
+    headerFirst: false,
   },
   argTypes: {
     layout: {
       control: 'radio',
       options: ['default', 'flag'],
-      description:
-        '`flag` places the media beside the content from 640px up, and stacks it below that.',
-      table: { defaultValue: { summary: 'default' }, type: { summary: 'default | flag' } },
+      table: {
+        defaultValue: {
+          summary: 'default',
+        },
+        type: {
+          summary: 'default | flag',
+        },
+      },
     },
     mediaPosition: {
       control: 'radio',
       options: ['left', 'right'],
-      description: 'Which side the media sits on in the `flag` layout.',
-      table: { defaultValue: { summary: 'left' }, type: { summary: 'left | right' } },
+      table: {
+        defaultValue: {
+          summary: 'left',
+        },
+        type: {
+          summary: 'left | right',
+        },
+      },
     },
     headerFirst: {
       control: 'boolean',
-      description: 'Show the header above the media instead of below it.',
-      table: { defaultValue: { summary: 'false' }, type: { summary: 'boolean' } },
+      table: {
+        defaultValue: {
+          summary: 'false',
+        },
+        type: {
+          summary: 'boolean',
+        },
+      },
     },
+    children: { control: false },
+    className: { control: false },
   },
+} satisfies Meta<typeof Card>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * Use the controls to try each option. The docs page shows it under "Try it"; keep it the
+ * first story, since the Examples section skips the first one.
+ */
+export const Playground: Story = {
   render: args => (
     <div className="max-w-2xl">
       <Card {...args}>
         <CardHeader>
           <CardTitle>Design system principles</CardTitle>
         </CardHeader>
-        <CardMedia alt="" src={images.design} />
+        <CardMedia>
+          <Image alt="" src={images.design} />
+        </CardMedia>
         <CardBody>
           <p>
             Build consistent, accessible interfaces with shared typography, color, spacing and
@@ -73,78 +94,86 @@ const meta = {
       </Card>
     </div>
   ),
-} satisfies Meta<typeof Card>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-const withSource = (code: string) => ({
-  controls: { disable: true },
-  docs: { source: { code, language: 'tsx' } },
-});
-
-/**
- * Use the controls to try each layout option on a single card.
- */
-export const Playground: Story = {
-  tags: ['!autodocs'],
 };
 
 /**
- * A group of cards with a header, media, body and footer. `CardGroup` shows one column
- * on small screens, two from 768px and three from 1280px; set `columns` to change the
- * maximum.
+ * Related cards in a `CardGroup`, which renders a list with each card in its own item. It
+ * shows one column on small screens, two from 768px and three from 1280px. The images are
+ * decorative (`alt=""`) because each title already names the topic.
  */
 export const Group: Story = {
   render: () => <CardGroupDefault />,
-  parameters: withSource(sourceGroup),
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeGroupDefault,
+        language: 'tsx',
+      },
+    },
+  },
 };
 
 /**
- * Linked cards: a `CardLink` in the title makes the whole card clickable.
+ * A `CardLink` in the title makes the whole card a link, and the title is the link's text.
+ * Hovering highlights the card, and keyboard focus shows a ring around it. The footer's
+ * button stays separately clickable. For router links, use
+ * `<CardLink asChild><Link to="…">…</Link></CardLink>`.
  */
 export const Linked: Story = {
   render: () => <CardLinked />,
-  parameters: withSource(sourceLinked),
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeLinked,
+        language: 'tsx',
+      },
+    },
+  },
 };
 
 /**
- * The flag layout, with the media on the left or right.
+ * `layout="flag"` puts the media in a column beside the content from 640px up; below that the
+ * card stacks as usual. `mediaPosition="right"` puts the media on the right.
  */
 export const Flag: Story = {
   render: () => <CardFlag />,
-  parameters: withSource(sourceFlag),
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeFlag,
+        language: 'tsx',
+      },
+    },
+  },
 };
 
 /**
- * Default, inset and exdent media, and the header-first ordering.
+ * `CardMedia`'s `variant`: `inset` keeps the media inside the card's padding and `exdent` runs
+ * it over the border. `headerFirst` on the card shows the header above the media.
  */
 export const MediaVariants: Story = {
   render: () => <CardMediaVariants />,
-  parameters: withSource(sourceMediaVariants),
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeMediaVariants,
+        language: 'tsx',
+      },
+    },
+  },
 };
 
 /**
- * A card with no media.
+ * A card without media.
  */
 export const TextOnly: Story = {
-  render: () => (
-    <div className="max-w-sm">
-      <Card>
-        <CardHeader>
-          <CardTitle>TypeScript support</CardTitle>
-        </CardHeader>
-        <CardBody>
-          <p>
-            Every component ships with complete type definitions, so you get autocomplete and type
-            checking in your editor.
-          </p>
-        </CardBody>
-        <CardFooter>
-          <Button variant="primary">View types</Button>
-        </CardFooter>
-      </Card>
-    </div>
-  ),
-  parameters: { controls: { disable: true } },
+  render: () => <CardTextOnly />,
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeTextOnly,
+        language: 'tsx',
+      },
+    },
+  },
 };

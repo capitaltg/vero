@@ -1,0 +1,160 @@
+import { Canvas, Controls, Description, Meta } from '@storybook/blocks';
+import {
+  ApiReference,
+  DocsExamples,
+  DocsOnThisPage,
+  DocsSection,
+  DocsSubheading,
+  DocsWhenToUse,
+  DocsWhenToUseCard,
+} from '../../../stories/docs/DocsLayout';
+import {
+  Card,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  CardLink,
+  CardMedia,
+  CardTitle,
+} from '../src/Card';
+import { CardGroup } from '../src/CardGroup';
+import * as CardStories from './Card.stories';
+
+<Meta of={CardStories} />
+
+# Card
+
+<Description of={CardStories} />
+
+<DocsOnThisPage />
+
+<DocsSection
+  id="try-it"
+  intro="Change the values below to see how the card responds."
+  title="Try it"
+>
+  <Canvas of={CardStories.Playground} />
+  <Controls of={CardStories.Playground} />
+</DocsSection>
+
+<DocsSection
+  id="guidance"
+  intro={
+    <>
+      When to use cards and how to set them up. Adapted from the{' '}
+      <a href="https://designsystem.digital.gov/components/card/">USWDS card guidance</a>.
+    </>
+  }
+  title="Guidance"
+  variant="guidance"
+>
+
+<DocsWhenToUse>
+
+<DocsWhenToUseCard kind="use">
+
+- **For a collection of related items**, such as articles, services or sections of a site, where
+  each card summarizes one item and links to more about it.
+
+</DocsWhenToUseCard>
+
+<DocsWhenToUseCard kind="avoid">
+
+- **Tabular data:** use a [Table](?path=/docs/data-display-table--docs). A card isn't a table
+  row.
+- **A single call to action:** use a [Button](?path=/docs/actions-navigation-button--docs).
+- **Content that stands alone**, such as a note beside the main text: use an aside or an
+  [Alert](?path=/docs/overlays-feedback-alert--docs).
+- **Text read in order:** if readers go from one card to the next, use a list, or headings and
+  body text. Each card should make sense on its own.
+- **Only to draw a border around something:** cards are for collections, not decoration.
+
+</DocsWhenToUseCard>
+
+</DocsWhenToUse>
+
+<DocsSubheading id="usability">Usability guidance</DocsSubheading>
+
+- **Make each card lead somewhere.** A card summarizes an item; link it to the details with a
+  `CardLink` in the title, or a link or button in the footer.
+- **Keep cards in a group alike.** Use the same parts, layout and media shape in every card, so
+  users can compare them at a glance. `CardMedia`'s default 16:9 frame keeps rows lined up.
+- **Keep the content short and different from card to card.** Don't repeat an image or text that
+  most cards in the group share.
+- **Check images at every size.** Cards change width with the screen, and the frame crops the
+  image to fit, so keep the subject away from the edges.
+- **Keep the styling plain.** Avoid folds, page curls or paper textures.
+- **Put actions in the footer** of a linked card. Links in the body are covered by the card's
+  link and can't be clicked.
+
+</DocsSection>
+
+<DocsSection
+  id="examples"
+  intro="Common setups, each with its source. Use Show code to copy one."
+  title="Examples"
+>
+  <DocsExamples />
+</DocsSection>
+
+<DocsSection
+  id="accessibility"
+  intro="What the card handles for you and what you need to add."
+  title="Accessibility"
+>
+
+<DocsSubheading id="built-in">Built in</DocsSubheading>
+
+- **The header comes before the media in the markup**, so screen readers reach the title first.
+  The media is moved above it on screen, as USWDS recommends, unless you set `headerFirst`.
+- **`CardGroup` is a list** (`<ul>` with `role="list"`), with each card in its own item, so
+  screen readers announce how many cards there are and can move between them. The explicit role
+  keeps Safari announcing it as a list, which it doesn't for an unstyled list without one.
+- **The title is a heading**, `h3` unless you set `headingLevel`, so screen reader users can jump
+  between cards by heading.
+- **A linked card has one link**, named by its title. The whole card is the click target, but
+  screen readers and keyboard users meet a single link, not one per part.
+- **Focus is visible on a linked card:** a 3px blue ring with a white gap around the whole card,
+  as on other Vero controls. In Windows High Contrast mode an outline shows around the title
+  instead.
+- **Footer controls stay separate**, reachable with Tab after the card's link and clickable above
+  it.
+- **The images are yours to describe.** `CardMedia` is a frame: pass an
+  [Image](?path=/docs/data-display-image--docs), whose `alt` is required.
+- **Contrast:** the title link's text is 6.7:1 against the card, and the hover border, the same
+  blue, is 6.7:1 against white. The resting border is decorative and light (1.25:1); the title,
+  not the border, marks each card.
+
+<DocsSubheading id="your-responsibility">Your responsibility</DocsSubheading>
+
+- **Set `headingLevel` to fit your page.** It defaults to `h3`. Use the level after the heading
+  the cards sit under, so the page's outline doesn't skip a level.
+- **Decide whether each image needs `alt` text.** Use `alt=""` when the title already says what
+  the image shows, as in the examples. Describe it when it adds something the text doesn't.
+- **Write titles that say where a linked card goes.** The title is the link's only text, so
+  "Building accessible forms" works; "Learn more" doesn't.
+- **Label a group when there's more than one on the page**, with `aria-label` or
+  `aria-labelledby` on the `CardGroup`, so screen reader users can tell the lists apart.
+- **Don't put links in the body of a linked card.** They're covered by the card's link, and
+  mouse users can't click them. Use the footer.
+- **Expect text in a linked card to be hard to select.** The card's link covers it, so a drag
+  follows the link instead. Don't link cards whose text users need to copy.
+- **Test it in your page.** Run the
+  [USWDS card accessibility tests](https://designsystem.digital.gov/components/card/accessibility-tests/)
+  on your own page, including a screen reader pass. Five of them depend on how you use the card:
+  use of color, link purpose, headings and labels, and how the list and headings are announced.
+
+For an accessibility review, see
+[all open accessibility issues for Card](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+in%3Atitle+Card).
+
+</DocsSection>
+
+<DocsSection
+  id="api-reference"
+  intro="Each part's props, as declared in Vero's types. Standard HTML attributes aren't listed."
+  title="API reference"
+>
+  <ApiReference
+    components={[Card, CardHeader, CardTitle, CardLink, CardMedia, CardBody, CardFooter, CardGroup]}
+  />
+</DocsSection>

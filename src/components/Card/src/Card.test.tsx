@@ -6,55 +6,59 @@ import { CardFlag } from '../demos/CardFlag';
 import { CardGroupDefault } from '../demos/CardGroupDefault';
 import { CardLinked } from '../demos/CardLinked';
 import { CardMediaVariants } from '../demos/CardMediaVariants';
+import { CardTextOnly } from '../demos/CardTextOnly';
 import { Card, CardBody, CardHeader, CardLink, CardMedia, CardTitle } from './Card';
 import { CardGroup } from './CardGroup';
 
+const media = (props: Partial<React.ComponentProps<typeof CardMedia>> = {}) => (
+  <CardMedia data-testid="media" {...props}>
+    <img alt="" src="/image.jpg" />
+  </CardMedia>
+);
+
 describe('Card', () => {
   describe('Accessibility', () => {
-    it('has no violations for a card group', async () => {
-      const { container } = render(<CardGroupDefault />);
-      expectNoViolations(await axe(container));
-    });
-
-    it('has no violations for linked cards', async () => {
-      const { container } = render(<CardLinked />);
-      expectNoViolations(await axe(container));
-    });
-
-    it('has no violations for flag cards', async () => {
-      const { container } = render(<CardFlag />);
-      expectNoViolations(await axe(container));
-    });
-
-    it('has no violations for each media variant', async () => {
-      const { container } = render(<CardMediaVariants />);
+    it.each([
+      ['a card group', CardGroupDefault],
+      ['linked cards', CardLinked],
+      ['flag cards', CardFlag],
+      ['each media variant', CardMediaVariants],
+      ['a card without media', CardTextOnly],
+    ])('has no violations for %s', async (_, Demo) => {
+      const { container } = render(<Demo />);
       expectNoViolations(await axe(container));
     });
   });
 
-  it('exposes its layout options as data attributes for the stylesheet', () => {
-    render(<Card headerFirst data-testid="card" layout="flag" mediaPosition="right" />);
-    const card = screen.getByTestId('card');
-    expect(card).toHaveClass('vero-card');
-    expect(card).toHaveAttribute('data-layout', 'flag');
-    expect(card).toHaveAttribute('data-media-position', 'right');
-    expect(card).toHaveAttribute('data-header-first', 'true');
-  });
-
-  it('keeps the header before the media in the DOM', () => {
+  it('keeps the header before the media in the DOM, and shows the media first', () => {
     render(
       <Card data-testid="card">
         <CardHeader>
           <CardTitle>Title</CardTitle>
         </CardHeader>
-        <CardMedia alt="" src="/image.jpg" />
+        {media()}
         <CardBody>Body</CardBody>
       </Card>,
     );
-    const parts = Array.from(screen.getByTestId('card').children).map(el => el.className);
-    expect(parts[0]).toContain('vero-card-header');
-    expect(parts[1]).toContain('vero-card-media');
-    expect(parts[2]).toContain('vero-card-body');
+    const parts = Array.from(screen.getByTestId('card').children);
+    expect(parts[0]).toHaveClass('vero-card-header');
+    expect(parts[1]).toHaveClass('vero-card-media', 'order-first');
+    expect(parts[2]).toHaveClass('vero-card-body');
+  });
+
+  it('shows the media in DOM order with headerFirst', () => {
+    render(<Card headerFirst>{media()}</Card>);
+    const mediaElement = screen.getByTestId('media');
+    expect(mediaElement).toHaveClass('order-none');
+    expect(mediaElement.firstElementChild).toHaveClass('rounded-none');
+  });
+
+  it('makes room for the media beside the content in the flag layout', () => {
+    const { rerender } = render(<Card data-testid="card" layout="flag" />);
+    expect(screen.getByTestId('card')).toHaveClass('sm:[&>:not(.vero-card-media)]:ml-60');
+
+    rerender(<Card data-testid="card" layout="flag" mediaPosition="right" />);
+    expect(screen.getByTestId('card')).toHaveClass('sm:[&>:not(.vero-card-media)]:mr-60');
   });
 
   it('renders the title at the requested heading level, h3 by default', () => {
@@ -69,34 +73,38 @@ describe('Card', () => {
   });
 
   describe('CardMedia', () => {
-    it('renders an image from src, decorative when alt is omitted', () => {
-      const { container } = render(<CardMedia src="/image.jpg" />);
-      const img = container.querySelector('img');
-      expect(img).toHaveAttribute('src', '/image.jpg');
-      expect(img).toHaveAttribute('alt', '');
-    });
-
-    it('renders custom media from children', () => {
-      render(
-        <CardMedia>
-          <video aria-label="Product tour" />
-        </CardMedia>,
-      );
-      expect(screen.getByLabelText('Product tour').tagName).toBe('VIDEO');
-    });
-
-    it('defaults to a 16:9 frame and the default variant', () => {
-      const { container } = render(<CardMedia src="/image.jpg" />);
-      const media = container.firstElementChild;
-      expect(media).toHaveAttribute('data-variant', 'default');
-      expect(media?.firstElementChild).toHaveClass('aspect-video');
+    it('renders its children in a 16:9 frame by default', () => {
+      render(media());
+      const frame = screen.getByTestId('media').firstElementChild;
+      expect(frame).toHaveClass('aspect-video', 'rounded-t-md');
+      expect(frame?.querySelector('img')).toHaveAttribute('src', '/image.jpg');
     });
 
     it('applies the requested variant and aspect ratio', () => {
-      const { container } = render(<CardMedia aspectRatio="square" src="/a.jpg" variant="inset" />);
-      const media = container.firstElementChild;
-      expect(media).toHaveAttribute('data-variant', 'inset');
-      expect(media?.firstElementChild).toHaveClass('aspect-square');
+      render(media({ aspectRatio: 'square', variant: 'inset' }));
+      const mediaElement = screen.getByTestId('media');
+      expect(mediaElement).toHaveAttribute('data-variant', 'inset');
+      expect(mediaElement).toHaveClass('px-6', 'pt-6');
+      expect(mediaElement.firstElementChild).toHaveClass('aspect-square');
+      expect(mediaElement.firstElementChild).not.toHaveClass('rounded-t-md');
+    });
+
+    it('runs over the border with exdent', () => {
+      render(media({ variant: 'exdent' }));
+      const mediaElement = screen.getByTestId('media');
+      expect(mediaElement).toHaveClass('-mx-0.5', '-mt-0.5');
+      expect(mediaElement.firstElementChild).toHaveClass('rounded-t-lg');
+    });
+
+    it('fills a column on the side the card sets in the flag layout', () => {
+      render(
+        <Card layout="flag" mediaPosition="right">
+          {media()}
+        </Card>,
+      );
+      const mediaElement = screen.getByTestId('media');
+      expect(mediaElement).toHaveClass('sm:absolute', 'sm:w-60', 'sm:right-0');
+      expect(mediaElement.firstElementChild).toHaveClass('sm:h-full', 'sm:rounded-r-md');
     });
   });
 
@@ -114,6 +122,7 @@ describe('Card', () => {
       const link = screen.getByRole('link', { name: 'Florida Keys' });
       expect(link).toHaveAttribute('href', '/keys');
       expect(link).toHaveClass('vero-card-link');
+      expect(screen.getByRole('heading', { name: 'Florida Keys' })).toContainElement(link);
     });
 
     it('renders its child instead of an anchor with asChild', () => {
@@ -142,6 +151,7 @@ describe('CardGroup', () => {
       </CardGroup>,
     );
     const list = screen.getByRole('list', { name: 'Topics' });
+    expect(list).toHaveAttribute('role', 'list');
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
   });
 

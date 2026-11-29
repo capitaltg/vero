@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import { Slot } from '@radix-ui/react-slot';
-import React, { createContext, useContext } from 'react';
+import { warnExperimental } from '@/lib/experimental';
+import React, { createContext, useContext, useEffect } from 'react';
 import {
   cardBodyClasses,
   cardFooterClasses,
@@ -35,25 +36,37 @@ const CardContext = createContext<CardLayout>({
  * it from `CardHeader` (with a `CardTitle`), `CardMedia`, `CardBody` and `CardFooter`, in that
  * order: the media follows the header in the markup and is shown first. Put related cards in
  * a `CardGroup`.
+ *
+ * @experimental
  */
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   (
     { className, layout = 'default', mediaPosition = 'left', headerFirst = false, ...props },
     ref,
-  ) => (
-    <CardContext.Provider value={{ layout, mediaPosition, headerFirst }}>
-      <div
-        ref={ref}
-        className={cn('vero-card', cardVariants({ layout, mediaPosition }), className)}
-        data-component="card"
-        {...props}
-      />
-    </CardContext.Provider>
-  ),
+  ) => {
+    useEffect(() => {
+      warnExperimental('Card', '`Card`, `CardGroup` and the other card components are');
+    }, []);
+
+    return (
+      <CardContext.Provider value={{ layout, mediaPosition, headerFirst }}>
+        <div
+          ref={ref}
+          className={cn('vero-card', cardVariants({ layout, mediaPosition }), className)}
+          data-component="card"
+          {...props}
+        />
+      </CardContext.Provider>
+    );
+  },
 );
 Card.displayName = 'Card';
 
-/** The top of the card, for its `CardTitle` and any text that goes with it. */
+/**
+ * The top of the card, for its `CardTitle` and any text that goes with it.
+ *
+ * @experimental
+ */
 const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('vero-card-header', cardHeaderClasses, className)} {...props} />
@@ -61,7 +74,11 @@ const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
 );
 CardHeader.displayName = 'CardHeader';
 
-/** The card's heading. Put a `CardLink` in it to make the whole card a link. */
+/**
+ * The card's heading. Put a `CardLink` in it to make the whole card a link.
+ *
+ * @experimental
+ */
 const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
   ({ className, headingLevel: HeadingTag = 'h3', ...props }, ref) => (
     <HeadingTag
@@ -77,6 +94,8 @@ CardTitle.displayName = 'CardTitle';
  * Makes the whole card a link. Put it in the `CardTitle`, so the title is the link's text.
  * Controls in `CardFooter` stay clickable; links in `CardBody` are covered by the card's
  * link, so keep other actions in the footer.
+ *
+ * @experimental
  */
 const CardLink = React.forwardRef<HTMLAnchorElement, CardLinkProps>(
   ({ className, asChild = false, ...props }, ref) => {
@@ -91,6 +110,8 @@ CardLink.displayName = 'CardLink';
 /**
  * A frame for the card's image or video, cropped to `aspectRatio`. Put it after the
  * `CardHeader`: it's shown above the header unless the card sets `headerFirst`.
+ *
+ * @experimental
  */
 const CardMedia = React.forwardRef<HTMLDivElement, CardMediaProps>(
   ({ className, variant = 'default', aspectRatio, children, ...props }, ref) => {
@@ -110,13 +131,21 @@ const CardMedia = React.forwardRef<HTMLDivElement, CardMediaProps>(
 );
 CardMedia.displayName = 'CardMedia';
 
-/** The card's main text. */
+/**
+ * The card's main text.
+ *
+ * @experimental
+ */
 const CardBody = React.forwardRef<HTMLDivElement, CardBodyProps>(({ className, ...props }, ref) => (
   <div ref={ref} className={cn('vero-card-body', cardBodyClasses, className)} {...props} />
 ));
 CardBody.displayName = 'CardBody';
 
-/** The bottom of the card, for its actions. */
+/**
+ * The bottom of the card, for its actions.
+ *
+ * @experimental
+ */
 const CardFooter = React.forwardRef<HTMLDivElement, CardFooterProps>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('vero-card-footer', cardFooterClasses, className)} {...props} />

@@ -6,6 +6,8 @@ import { CardGroupProps } from '../types';
 /**
  * Lays out related cards in a responsive grid. It renders a list, as USWDS recommends, so
  * screen readers announce how many cards there are. Each card goes in its own list item.
+ *
+ * @experimental
  */
 const CardGroup = React.forwardRef<HTMLUListElement, CardGroupProps>(
   ({ className, columns, children, ...props }, ref) => (

@@ -17,8 +17,23 @@ import { Card, CardBody, CardFooter, CardHeader, CardMedia, CardTitle } from '..
 const meta = {
   title: 'Data & Display/Card',
   component: Card,
-  parameters: {},
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '⚠️ **Experimental** — exported for early feedback. The API may change, or these ' +
+          'components may be removed, without a major version bump. Each export is tagged ' +
+          '`@experimental`, and the first card to mount logs a one-time warning in ' +
+          'development builds.\n\n' +
+          'A bordered container for one item in a collection, such as an article or a ' +
+          'service. Build it from `CardHeader` (with a `CardTitle`), `CardMedia`, `CardBody` ' +
+          'and `CardFooter`, in that order: the media follows the header in the markup and ' +
+          'is shown first. Put related cards in a `CardGroup`.',
+      },
+    },
+  },
   // The docs page is Card.mdx, so there's no autodocs page.
+  tags: ['experimental'],
   args: {
     layout: 'default',
     mediaPosition: 'left',

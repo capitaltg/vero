@@ -860,6 +860,34 @@ describe('Navbar', () => {
       );
     });
 
+    it('fits again when the number of items changes', () => {
+      fakeLayout(300);
+      const nav = (labels: string[]) => (
+        <Navbar>
+          <NavbarNav>
+            {labels.map(label => (
+              <NavbarItem key={label} href={`/${label}`}>
+                {label}
+              </NavbarItem>
+            ))}
+          </NavbarNav>
+        </Navbar>
+      );
+      const { rerender } = render(nav(['Alpha', 'Bravo', 'Charlie', 'Delta']));
+      expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
+
+      // Two items fit in 300px, so "More" goes away.
+      rerender(nav(['Alpha', 'Bravo']));
+      expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Bravo' })).toBeInTheDocument();
+
+      // Five don't: two stay in the bar and the rest move into "More".
+      rerender(nav(['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo']));
+      const list = within(getMain()).getAllByRole('list')[0];
+      expect(within(list).getAllByRole('link')).toHaveLength(2);
+      expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
+    });
+
     it('uses moreLabel for the dropdown', () => {
       fakeLayout(300);
       render(

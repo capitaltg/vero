@@ -205,22 +205,30 @@ function useVisibleItemCount(
   },
 ): number {
   const { navRef, listRef, toggleRef } = refs;
-  const [visibleCount, setVisibleCount] = useState(count);
+  // The fit is stored with the item count it was measured for. When the count changes, the
+  // stored fit no longer applies and every item shows until the next measurement. Deriving
+  // this, rather than resetting state during render, means rendering never sets state, so
+  // it can't loop ("Too many re-renders").
+  const [fit, setFit] = useState({ count, visible: count });
+  const visibleCount = fit.count === count ? fit.visible : count;
   const widths = useRef<number[]>([]);
   const moreWidth = useRef<number | null>(null);
-  const lastCount = useRef(count);
-
-  if (lastCount.current !== count) {
-    lastCount.current = count;
-    widths.current = [];
-    if (visibleCount !== count) setVisibleCount(count);
-  }
+  const measuredCount = useRef(count);
 
   const update = useCallback(() => {
     const nav = navRef.current;
     const list = listRef.current;
     const toggle = toggleRef.current;
     if (!nav || !list || !toggle) return;
+    // Setting the same fit again returns the same object, so React skips the re-render.
+    const setVisibleCount = (visible: number) =>
+      setFit(prev =>
+        prev.count === count && prev.visible === visible ? prev : { count, visible },
+      );
+    if (measuredCount.current !== count) {
+      measuredCount.current = count;
+      widths.current = [];
+    }
     if (window.getComputedStyle(toggle).display !== 'none') {
       setVisibleCount(count);
       return;
@@ -262,7 +270,7 @@ function useVisibleItemCount(
     return () => observer.disconnect();
   }, [navRef, update]);
 
-  return Math.min(visibleCount, count);
+  return visibleCount;
 }
 
 /**

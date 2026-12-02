@@ -44,8 +44,8 @@ const PopoverContent = React.forwardRef<
         // that, leaving the portaled popover unclickable. Radix's inline style still wins when set.
         className={cn('vero-popover', 'pointer-events-auto', styles.popover, className)}
         sideOffset={sideOffset}
-        style={{ zIndex: resolvedZIndex, ...props.style }}
         {...props}
+        style={{ zIndex: resolvedZIndex, ...props.style }}
       >
         {children}
         {hasArrow ? (

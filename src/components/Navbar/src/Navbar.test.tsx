@@ -1,5 +1,5 @@
 import { expectNoViolations } from '@/test/utils';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Bell } from 'lucide-react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -886,6 +886,44 @@ describe('Navbar', () => {
       const list = within(getMain()).getAllByRole('list')[0];
       expect(within(list).getAllByRole('link')).toHaveLength(2);
       expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
+    });
+
+    it('fits again when the items get wider without changing in number', () => {
+      // Capture the ResizeObserver so the test can report a resize.
+      const observed: Element[] = [];
+      let notify = () => {};
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            notify = callback;
+          }
+          observe(target: Element) {
+            observed.push(target);
+          }
+          unobserve() {}
+          disconnect() {}
+        },
+      );
+      fakeLayout(500);
+      renderNav();
+      // Five 100px items fit in 500px.
+      expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
+      // The list is watched as well as the nav, since it's as wide as its items.
+      const list = within(getMain()).getAllByRole('list')[0];
+      expect(observed).toEqual(expect.arrayContaining([getMain(), list]));
+
+      // The labels get longer, such as when a font loads: each item is now 150px.
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return { width: this.classList.contains('vero-navbar-more') ? 80 : 150 } as DOMRect;
+      });
+      act(() => notify());
+      // 500px holds "More" (80px) and two 150px items.
+      expect(within(list).getAllByRole('link')).toHaveLength(2);
+      expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
+      vi.unstubAllGlobals();
     });
 
     it('uses moreLabel for the dropdown', () => {

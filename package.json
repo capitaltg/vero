@@ -102,6 +102,7 @@
     "@commitlint/cli": "^17.7.0",
     "@commitlint/config-conventional": "^17.7.0",
     "@eslint/js": "^9.22.0",
+    "@microsoft/api-extractor": "^7.60.2",
     "@size-limit/preset-small-lib": "^12.0.0",
     "@storybook/addon-a11y": "^8.6.18",
     "@storybook/addon-essentials": "^8.0.0",
@@ -241,5 +242,10 @@
       "path": "dist/utilities.css",
       "limit": "50 KB"
     }
-  ]
+  ],
+  "packageManager": "npm@11.21.3",
+  "allowScripts": {
+    "esbuild": true,
+    "fsevents": false
+  }
 }

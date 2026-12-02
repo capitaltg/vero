@@ -19,9 +19,6 @@ jobs:
           node-version: '24'
           cache: 'npm'
 
-      - name: Use the npm version from package.json
-        run: npm install -g "$(node -p "require('./package.json').packageManager")"
-
       - name: Install dependencies
         run: npm ci
 

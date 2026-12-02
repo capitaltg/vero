@@ -243,7 +243,6 @@
       "limit": "50 KB"
     }
   ],
-  "packageManager": "npm@11.21.3",
   "allowScripts": {
     "esbuild": true,
     "fsevents": false

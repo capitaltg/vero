@@ -258,17 +258,26 @@ function useVisibleItemCount(
     setVisibleCount(next);
   }, [count, navRef, listRef, toggleRef]);
 
-  // Re-fit after every render, before paint, so items never flash in the wrong place.
-  // Setting the same count again doesn't re-render, so this settles.
-  useLayoutEffect(update);
+  // Fit before paint, so items never flash in the wrong place: on mount, when the number of
+  // items changes (`update` changes with it), and when items move into or out of "More", so
+  // the "More" item's real width replaces the estimate. Other width changes come from the
+  // ResizeObserver below. The dependency list matters: with none, this would run after every
+  // render, and test setups that run effects during render, such as jest-react-hooks-shallow,
+  // would set state on every render and loop ("Too many re-renders").
+  useLayoutEffect(() => update(), [update, visibleCount]);
 
+  // Re-fit when the bar resizes, and when the items change width without changing in number,
+  // such as a label changing or a font loading. The list is as wide as its items (their text
+  // doesn't wrap), so watching it covers them.
   useEffect(() => {
     const nav = navRef.current;
-    if (!nav || typeof ResizeObserver === 'undefined') return;
+    const list = listRef.current;
+    if (!nav || !list || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => update());
     observer.observe(nav);
+    observer.observe(list);
     return () => observer.disconnect();
-  }, [navRef, update]);
+  }, [navRef, listRef, update]);
 
   return visibleCount;
 }

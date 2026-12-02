@@ -62,9 +62,9 @@ import * as DatePickerStories from './DatePicker.stories';
   fields, such as separate month, day and year [Inputs](?path=/docs/inputs-forms-input--docs).
   Paging back decades in a calendar is slow.
 - **The day of the week doesn't matter:** text fields are usually quicker.
-- **Users need to type the date.** Vero's date picker is pick-only: there's no text field to type
-  into. USWDS recommends always letting users type a date, because some people find that faster or
-  easier. Where that matters, use text fields with a format hint, such as "MM/DD/YYYY".
+- **Users need to type the date:** use a [DateInput](?path=/docs/inputs-forms-dateinput--docs),
+  a text field with a calendar button. Vero's date picker is pick-only, and USWDS recommends
+  always letting users type a date, because some people find that faster or easier.
 
 </DocsWhenToUseCard>
 
@@ -180,8 +180,8 @@ import * as DatePickerStories from './DatePicker.stories';
   For now, the selected day isn't visible in the calendar in that mode
   ([#222](https://github.com/capitaltg/vero/issues/222)). The trigger still shows the date as text.
 - **Offer typed entry where users need it.** The picker has no text field. Some users, including
-  some screen reader and voice users, find typing a date easier: use text fields instead, as in
-  [When to use something else](#guidance-when-to-use-something-else).
+  some screen reader and voice users, find typing a date easier: use a
+  [DateInput](?path=/docs/inputs-forms-dateinput--docs) instead.
 - **Test it in your page.** Run the
   [USWDS date picker accessibility tests](https://designsystem.digital.gov/components/date-picker/accessibility-tests/)
   on your own form, including a screen reader pass. They're written for USWDS's typed-entry

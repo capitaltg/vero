@@ -1,0 +1,41 @@
+import { Button } from '../../Button';
+import { Image } from '../../Image';
+import { Card, CardBody, CardFooter, CardHeader, CardMedia, CardTitle } from '../src/Card';
+import { CardGroup } from '../src/CardGroup';
+import { images } from './images';
+
+export const CardFlag = () => (
+  <CardGroup columns={1}>
+    <Card layout="flag">
+      <CardHeader>
+        <CardTitle>Accessibility features</CardTitle>
+      </CardHeader>
+      <CardMedia>
+        <Image alt="" src={images.accessibility} />
+      </CardMedia>
+      <CardBody>
+        <p>
+          Every component is built for WCAG 2.1 AA, with keyboard navigation and screen reader
+          support.
+        </p>
+      </CardBody>
+      <CardFooter>
+        <Button variant="primary">Learn about accessibility</Button>
+      </CardFooter>
+    </Card>
+    <Card layout="flag" mediaPosition="right">
+      <CardHeader>
+        <CardTitle>Design tokens</CardTitle>
+      </CardHeader>
+      <CardMedia>
+        <Image alt="" src={images.design} />
+      </CardMedia>
+      <CardBody>
+        <p>Colors, spacing and type scales shared across every component and theme.</p>
+      </CardBody>
+      <CardFooter>
+        <Button variant="primary">Browse tokens</Button>
+      </CardFooter>
+    </Card>
+  </CardGroup>
+);

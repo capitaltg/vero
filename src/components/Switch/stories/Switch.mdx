@@ -1,6 +1,9 @@
 import { Canvas, Controls, Description, Meta } from '@storybook/blocks';
 import {
   ApiEntry,
+  DocsA11yCard,
+  DocsA11yCards,
+  DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
   DocsSection,
@@ -91,9 +94,12 @@ import * as SwitchStories from './Switch.stories';
   id="accessibility"
   intro="What the switch handles for you and what you need to add."
   title="Accessibility"
+  variant="accessibility"
 >
 
-<DocsSubheading id="built-in">Built in</DocsSubheading>
+<DocsA11yCards>
+
+<DocsA11yCard kind="built-in">
 
 - **It's a switch to assistive technology** (a `button` with `role="switch"` and `aria-checked`),
   named by its visible label, a `<label>` linked to the switch. Without an `id`, it gets a
@@ -113,7 +119,9 @@ import * as SwitchStories from './Switch.stories';
   above the 3:1 that WCAG requires for form controls. The off state is lower; see below.
 - **Reduced motion:** the thumb doesn't slide when the user has asked for reduced motion.
 
-<DocsSubheading id="your-responsibility">Your responsibility</DocsSubheading>
+</DocsA11yCard>
+
+<DocsA11yCard kind="your-responsibility">
 
 - **Prefer a visible `label`.** Use `aria-label` only when the purpose is clear from what's around
   the switch, such as a row in a table of settings.
@@ -131,8 +139,16 @@ import * as SwitchStories from './Switch.stories';
   [WAI-ARIA switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) in your own page,
   including a screen reader pass.
 
+</DocsA11yCard>
+
+</DocsA11yCards>
+
+<DocsA11yReview>
+
 For an accessibility review, see
 [all open accessibility issues for Switch and SwitchGroup](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+%28in%3Atitle+Switch+OR+in%3Atitle+SwitchGroup%29).
+
+</DocsA11yReview>
 
 </DocsSection>
 

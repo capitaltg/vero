@@ -1,6 +1,9 @@
 import { Canvas, Controls, Description, Meta } from '@storybook/blocks';
 import {
   ApiReference,
+  DocsA11yCard,
+  DocsA11yCards,
+  DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
   DocsSection,
@@ -98,9 +101,12 @@ import * as TabsStories from './Tabs.stories';
   id="accessibility"
   intro="What the tabs handle for you and what you need to add."
   title="Accessibility"
+  variant="accessibility"
 >
 
-<DocsSubheading id="built-in">Built in</DocsSubheading>
+<DocsA11yCards>
+
+<DocsA11yCard kind="built-in">
 
 - **They're tabs to assistive technology.** `TabsList` is a `tablist` with `aria-orientation`,
   each `TabsTrigger` is a `tab` with `aria-selected` and `aria-controls`, and each `TabsContent`
@@ -121,7 +127,9 @@ import * as TabsStories from './Tabs.stories';
 - **Contrast:** unselected labels are 5.3:1 against white, and the selected tab's white label
   is 6.7:1 on its fill.
 
-<DocsSubheading id="your-responsibility">Your responsibility</DocsSubheading>
+</DocsA11yCard>
+
+<DocsA11yCard kind="your-responsibility">
 
 - **Name the tab list.** Pass `aria-label` to `TabsList`, or `aria-labelledby` pointing to a
   visible heading, so screen readers say what the tabs are for:
@@ -145,10 +153,18 @@ import * as TabsStories from './Tabs.stories';
 - **Test it in your page.** USWDS has no tabs tests, so check the keyboard behavior above in
   your own layout, and do a screen reader pass.
 
+</DocsA11yCard>
+
+</DocsA11yCards>
+
+<DocsA11yReview>
+
 For an accessibility review, see
 [all open accessibility issues for Tabs](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+in%3Atitle+Tabs),
 and [#216](https://github.com/capitaltg/vero/issues/216), which is titled after RadioGroup,
 where it was found.
+
+</DocsA11yReview>
 
 </DocsSection>
 

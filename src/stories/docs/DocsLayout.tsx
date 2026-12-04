@@ -1,5 +1,6 @@
 import { ArgTypes, HeaderMdx, Markdown, Stories } from '@storybook/blocks';
-import { Check, Compass, X } from 'lucide-react';
+import { Bug, Check, Compass, PersonStanding, ShieldCheck, UserCheck, X } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentType, MouseEvent, ReactNode } from 'react';
 import { cn } from '../../lib/utils';
@@ -45,21 +46,24 @@ interface DocsSectionProps {
   /** A sentence under the title saying what the section is for. */
   intro?: ReactNode;
   /**
-   * `guidance` sets the section on a tinted panel with a compass by its title, so the advice
-   * on when and how to use the component stands out from the sections around it.
+   * `guidance` and `accessibility` set the section on a tinted panel with an icon by its
+   * title (a compass, or a standing figure), so the advice on using the component well stands
+   * out from the sections around it.
    */
-  variant?: 'default' | 'guidance';
+  variant?: 'default' | 'guidance' | 'accessibility';
   className?: string;
   children: ReactNode;
 }
+
+const panelIcons = { guidance: Compass, accessibility: PersonStanding };
 
 /**
  * A top-level section of a docs page (Try it, Guidance, Examples, Accessibility, API
  * reference). Its heading uses the docs pages' h2 style from `.storybook/preview.css`,
  * whose hairline and space above set the section apart, the same as a markdown `##`.
  *
- * The `guidance` variant's heading is `sb-unstyled` and styled here instead: the panel
- * replaces the hairline, and Storybook's h2 styles would otherwise outrank these classes.
+ * The panel variants' heading is `sb-unstyled` and styled here instead: the panel replaces
+ * the hairline, and Storybook's h2 styles would otherwise outrank these classes.
  */
 export const DocsSection = ({
   id,
@@ -69,7 +73,7 @@ export const DocsSection = ({
   className,
   children,
 }: DocsSectionProps) => {
-  const isGuidance = variant === 'guidance';
+  const PanelIcon = variant === 'default' ? undefined : panelIcons[variant];
 
   return (
     // The intro's spacing is set from the section: Storybook's paragraph style outranks a
@@ -79,18 +83,18 @@ export const DocsSection = ({
       className={cn(
         '[&>h2+p]:mb-8 [&>h2+p]:mt-2.5',
         // The panel's background matches Storybook's sidebar (its light theme's `appBg`).
-        isGuidance &&
+        PanelIcon &&
           'mt-16 rounded-lg border border-primary-200 bg-[#f6f9fc] px-4 pb-6 pt-1 sm:px-7 sm:pb-7',
         className,
       )}
     >
-      {isGuidance ? (
+      {PanelIcon ? (
         <h2
           className="sb-unstyled m-0 flex items-center gap-2.5 pt-5 text-2xl font-semibold
             leading-normal tracking-[-0.02em] text-primary-600"
           id={id}
         >
-          <Compass className="h-6 w-6 shrink-0 text-primary-400" />
+          <PanelIcon className="h-6 w-6 shrink-0 text-primary-400" />
           {title}
         </h2>
       ) : (
@@ -285,55 +289,52 @@ export const DocsSubheading = ({ id, children }: DocsSubheadingProps) => (
 );
 
 /**
- * The "When to use" and "When to use something else" cards, side by side when there's room.
- * The space around it is padding: the heading that follows is the first h3 at its level, so
- * Storybook zeroes its top margin with a `:first-of-type` rule, and Storybook's div style
- * resets margins on this element.
+ * A group of cards: side by side when there's room (DocsWhenToUse), or one above the other
+ * (DocsA11yCards). The space around it is padding: the heading that follows is the first h3
+ * at its level, so Storybook zeroes its top margin with a `:first-of-type` rule, and
+ * Storybook's div style resets margins on this element.
  */
-export const DocsWhenToUse = ({ children }: { children: ReactNode }) => (
-  <div className="grid gap-4 pb-8 pt-2 md:grid-cols-2">{children}</div>
-);
-
-const whenToUseCards = {
-  use: {
-    id: 'when-to-use',
-    title: 'When to use',
-    Icon: Check,
-    iconClassName: 'text-success-500',
-    borderClassName: 'border-t-success-500',
-  },
-  avoid: {
-    id: 'when-to-use-something-else',
-    title: 'When to use something else',
-    Icon: X,
-    iconClassName: 'text-danger-500',
-    borderClassName: 'border-t-danger-500',
-  },
-};
-
-interface DocsWhenToUseCardProps {
-  /** `use` for "When to use", `avoid` for "When to use something else". */
-  kind: keyof typeof whenToUseCards;
+const DocsCardGroup = ({
+  stacked = false,
+  children,
+}: {
+  stacked?: boolean;
   children: ReactNode;
+}) => <div className={cn('grid gap-4 pb-8 pt-2', !stacked && 'md:grid-cols-2')}>{children}</div>;
+
+interface DocsCardConfig {
+  id: string;
+  title: string;
+  Icon: LucideIcon;
+  iconClassName: string;
+  borderClassName: string;
 }
 
 /**
- * One card in DocsWhenToUse: a green or red top border, a heading with a check or a cross,
- * then the list. The heading keeps the id it had as a DocsSubheading
- * (`guidance-when-to-use`), so links to it still work. It's `sb-unstyled` because it's
- * smaller than the page's other h3s.
+ * A card with a colored top border and a heading with an icon, then its content. The heading
+ * gets a section-prefixed id like a DocsSubheading, so `guidance-when-to-use` and
+ * `accessibility-built-in` keep the ids they had before they were cards, and links to them
+ * still work. It's `sb-unstyled` because it's smaller than the page's other h3s.
  */
-export const DocsWhenToUseCard = ({ kind, children }: DocsWhenToUseCardProps) => {
-  const { id, title, Icon, iconClassName, borderClassName } = whenToUseCards[kind];
+const DocsCard = ({
+  config: { id, title, Icon, iconClassName, borderClassName },
+  children,
+}: {
+  config: DocsCardConfig;
+  children: ReactNode;
+}) => {
   const headingId = useHeadingId(id);
 
   return (
-    // Inline code wraps here: Storybook keeps it on one line, and a long snippet would run
-    // out of the card. `li code` matches Storybook's selector, which would win a tie.
+    // Inline code wraps here like text. Storybook keeps it on one line as an inline block, so
+    // a long snippet would run out of the card, or fill a line of its own once it wraps.
+    // `li code` matches Storybook's selector, which would win a tie. Code blocks (`pre`) are
+    // left alone and scroll inside the card.
     <div
       className={cn(
         `min-w-0 rounded-md border border-t-4 border-primary-200 bg-white px-5 pb-1 pt-4
-        [&_li_code]:whitespace-normal [&_li_code]:break-words`,
+        [&_li_:not(pre)>code]:inline [&_li_:not(pre)>code]:whitespace-normal
+        [&_li_:not(pre)>code]:break-words`,
         borderClassName,
       )}
     >
@@ -352,6 +353,91 @@ export const DocsWhenToUseCard = ({ kind, children }: DocsWhenToUseCardProps) =>
     </div>
   );
 };
+
+/** The "When to use" and "When to use something else" cards, in the Guidance section. */
+export const DocsWhenToUse = ({ children }: { children: ReactNode }) => (
+  <DocsCardGroup>{children}</DocsCardGroup>
+);
+
+const whenToUseCards = {
+  use: {
+    id: 'when-to-use',
+    title: 'When to use',
+    Icon: Check,
+    iconClassName: 'text-success-500',
+    borderClassName: 'border-t-success-500',
+  },
+  avoid: {
+    id: 'when-to-use-something-else',
+    title: 'When to use something else',
+    Icon: X,
+    iconClassName: 'text-danger-500',
+    borderClassName: 'border-t-danger-500',
+  },
+} satisfies Record<string, DocsCardConfig>;
+
+interface DocsWhenToUseCardProps {
+  /** `use` for "When to use", `avoid` for "When to use something else". */
+  kind: keyof typeof whenToUseCards;
+  children: ReactNode;
+}
+
+/** One card in DocsWhenToUse: a green or red top border, and a check or a cross. */
+export const DocsWhenToUseCard = ({ kind, children }: DocsWhenToUseCardProps) => (
+  <DocsCard config={whenToUseCards[kind]}>{children}</DocsCard>
+);
+
+/**
+ * The "Built in" and "Your responsibility" cards, in the Accessibility section, one above the
+ * other. Their lists are long and often very different lengths, so side by side the shorter
+ * card would be left mostly empty.
+ */
+export const DocsA11yCards = ({ children }: { children: ReactNode }) => (
+  <DocsCardGroup stacked>{children}</DocsCardGroup>
+);
+
+const a11yCards = {
+  'built-in': {
+    id: 'built-in',
+    title: 'Built in',
+    Icon: ShieldCheck,
+    iconClassName: 'text-primary-400',
+    borderClassName: 'border-t-primary-400',
+  },
+  'your-responsibility': {
+    id: 'your-responsibility',
+    title: 'Your responsibility',
+    Icon: UserCheck,
+    iconClassName: 'text-warning-700',
+    borderClassName: 'border-t-warning-400',
+  },
+} satisfies Record<string, DocsCardConfig>;
+
+interface DocsA11yCardProps {
+  /** `built-in` for what the component handles, `your-responsibility` for what the app must do. */
+  kind: keyof typeof a11yCards;
+  children: ReactNode;
+}
+
+/**
+ * One card in DocsA11yCards: blue with a shield for what Vero handles, amber with a person
+ * for what the team using the component has to do.
+ */
+export const DocsA11yCard = ({ kind, children }: DocsA11yCardProps) => (
+  <DocsCard config={a11yCards[kind]}>{children}</DocsCard>
+);
+
+/**
+ * The note under the Accessibility cards that links to the component's open accessibility
+ * issues, set off by a hairline with a bug icon. Its paragraphs' spacing is set here because
+ * Storybook's paragraph style outranks a class on the paragraph itself.
+ */
+export const DocsA11yReview = ({ children }: { children: ReactNode }) => (
+  <div className="flex gap-2 border-t border-primary-200 pt-4 [&_p:last-child]:mb-0 [&_p]:mt-0">
+    <Bug aria-hidden className="mt-[0.4375rem] h-4 w-4 shrink-0 text-gray-500" />
+    <div className="min-w-0">{children}</div>
+  </div>
+);
 
 /**
  * The story file's stories, with space between them. Each story's heading uses the docs

@@ -1,6 +1,9 @@
 import { Canvas, Controls, Meta } from '@storybook/blocks';
 import {
   ApiReference,
+  DocsA11yCard,
+  DocsA11yCards,
+  DocsA11yReview,
   DocsOnThisPage,
   DocsSection,
   DocsSubheading,
@@ -743,9 +746,12 @@ rows inside — so most markup ports across unchanged.
   id="accessibility"
   intro="What Table and DataTable handle for you and what you need to add."
   title="Accessibility"
+  variant="accessibility"
 >
 
-<DocsSubheading id="built-in">Built in</DocsSubheading>
+<DocsA11yCards>
+
+<DocsA11yCard kind="built-in">
 
 - **It's a native HTML table**, so assistive technology gets table, row, header and cell roles,
   and screen readers' table navigation works.
@@ -782,7 +788,9 @@ rows inside — so most markup ports across unchanged.
   `DataTable` with a caption, sorting, grouped columns, stacking, card headings and the empty
   state.
 
-<DocsSubheading id="your-responsibility">Your responsibility</DocsSubheading>
+</DocsA11yCard>
+
+<DocsA11yCard kind="your-responsibility">
 
 - **Give every table a name.** Prefer a visible `caption`. If a heading beside the table already
   names it, pass `captionHidden`, or use `aria-labelledby` pointing at the heading. If the
@@ -814,8 +822,16 @@ rows inside — so most markup ports across unchanged.
   [USWDS table accessibility tests](https://designsystem.digital.gov/components/table/accessibility-tests/)
   on your own tables, including a screen reader pass, especially for stacked tables.
 
+</DocsA11yCard>
+
+</DocsA11yCards>
+
+<DocsA11yReview>
+
 For an accessibility review, see
 [all open accessibility issues for Table and DataTable](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+%28in%3Atitle+Table+OR+in%3Atitle+DataTable%29).
+
+</DocsA11yReview>
 
 </DocsSection>
 

@@ -197,10 +197,14 @@ TanStack one flat list (so sorting runs once) and splits the sorted rows back in
 groups; sorting sorts within each group and the groups keep their order. Striping counts only
 `.vero-table-row`s (`nth-child(even of …)`), so a heading row doesn't shift the stripes.
 
-Still open: verify the `rowgroup` association with NVDA, JAWS and VoiceOver. Screen readers'
-support for `scope="rowgroup"` varies; if it falls short, `DataTable` can add `id` on each
-header and `headers` on each cell (it knows every column), which the primitives can't do
-automatically.
+Explicit associations ✅: screen readers support `scope="rowgroup"` (and `colgroup`) unevenly, so
+a `DataTable` with row groups or grouped columns also gives every header an `id` and every body
+cell a `headers` list (WCAG H43): group, column levels outermost first, then row header. Ids come
+from `useId`, so several tables on a page don't collide. Simple tables keep `scope` alone. The
+primitives don't add them: they can't see the whole table.
+
+Still open: a manual pass with NVDA, JAWS and VoiceOver, including stacked mode, where `<thead>`
+is hidden but cells' `headers` still point at its cells (check that labels aren't read twice).
 
 ### 5.8 Responsive
 

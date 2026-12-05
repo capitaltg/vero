@@ -1,5 +1,5 @@
 import { expectNoViolations } from '@/test/utils';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -265,6 +265,79 @@ describe('DataTable', () => {
         />,
       );
       expect(screen.getByRole('table')).toBeInTheDocument();
+    });
+  });
+
+  describe('explicit header associations', () => {
+    /** The text of every header a cell's `headers` attribute points at. */
+    const headersOf = (cell: HTMLElement) =>
+      (cell.getAttribute('headers') ?? '')
+        .split(' ')
+        .filter(Boolean)
+        .map(id => document.getElementById(id)?.textContent?.trim());
+    const cellIn = (row: HTMLElement, name: RegExp) => within(row).getByRole('cell', { name });
+
+    it('lists the group, column and row headers on each grouped cell', () => {
+      render(<DataTableRowGroups />);
+      const row = screen.getByRole('rowheader', { name: 'Ada Lovelace' }).closest('tr')!;
+      expect(headersOf(cellIn(row, /London/))).toEqual([
+        'Engineering (3 people)',
+        'Location',
+        'Ada Lovelace',
+      ]);
+    });
+
+    it('lists the group and column headers on a row header, but not itself', () => {
+      render(<DataTableRowGroups />);
+      const ada = screen.getByRole('rowheader', { name: 'Ada Lovelace' });
+      expect(ada).toHaveAttribute('id');
+      expect(headersOf(ada)).toEqual(['Engineering (3 people)', 'Name']);
+    });
+
+    it('lists every level of a grouped column, outermost first', () => {
+      render(<DataTable caption="Team roster" columns={groupedPersonColumns} data={people} />);
+      const row = screen.getByRole('rowheader', { name: 'Ada Lovelace' }).closest('tr')!;
+      expect(headersOf(cellIn(row, /Engineer/))).toEqual(['Employment', 'Role', 'Ada Lovelace']);
+    });
+
+    it('leaves simple tables to scope alone', () => {
+      const { container } = render(
+        <DataTable caption="Team roster" columns={personColumns} data={people} />,
+      );
+      expect(container.querySelector('[headers]')).toBeNull();
+      expect(container.querySelector('th[id], td[id]')).toBeNull();
+    });
+
+    it('keeps ids unique across tables on the same page', () => {
+      const { container } = render(
+        <>
+          <DataTableRowGroups />
+          <DataTableRowGroups />
+        </>,
+      );
+      const ids = Array.from(container.querySelectorAll('[id]')).map(el => el.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      // And every reference resolves to a header in the cell's own table.
+      container.querySelectorAll<HTMLElement>('[headers]').forEach(cell => {
+        const table = cell.closest('table');
+        for (const id of cell.getAttribute('headers')!.split(' ')) {
+          expect(document.getElementById(id)?.closest('table')).toBe(table);
+        }
+      });
+    });
+
+    it('keeps each cell pointing at its own row after sorting', async () => {
+      const user = userEvent.setup();
+      render(<DataTableRowGroups />);
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+
+      const row = screen.getByRole('rowheader', { name: 'Mary Jackson' }).closest('tr')!;
+      expect(headersOf(cellIn(row, /Hampton/))).toEqual([
+        'Engineering (3 people)',
+        'Location',
+        'Mary Jackson',
+      ]);
     });
   });
 

@@ -11,7 +11,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { DataTableColumnMeta, DataTableProps } from '../types';
 import {
   Table,
@@ -54,6 +54,12 @@ function getColumnLabel<TData>(column: Column<TData, unknown>): string {
 /** Label rendered above a cell's value in stacked (card) mode. */
 function getStackLabel<TData>(column: Column<TData, unknown>): string {
   return getMeta(column)?.stackedLabel ?? getColumnLabel(column);
+}
+
+/** Joins header ids into a `headers` value, or undefined when there are none. */
+function headersAttr(ids: (string | undefined)[]): string | undefined {
+  const value = ids.filter(Boolean).join(' ');
+  return value || undefined;
 }
 
 function SortIcon({ state }: { state: false | 'asc' | 'desc' }) {
@@ -157,31 +163,93 @@ function DataTableInner<TData, TGroup>(
 
   const rows = table.getRowModel().rows;
   const leafColumnCount = table.getVisibleLeafColumns().length;
+  const headerGroups = table.getHeaderGroups();
 
-  const renderRow = (row: Row<TData>) => (
-    <TableRow key={row.id}>
-      {row.getVisibleCells().map(cell => {
-        const meta = getMeta(cell.column);
-        const isRowHeader = meta?.isRowHeader;
-        const align = meta?.align ?? 'left';
-        const content = flexRender(cell.column.columnDef.cell, cell.getContext());
+  // Tables with row groups or grouped columns also get explicit header
+  // associations (WCAG technique H43): every header has an id and every body
+  // cell lists the headers that apply to it in `headers`, alongside `scope`.
+  // Screen readers support `scope="rowgroup"` and `colgroup` unevenly, while
+  // `headers` is spelled out per cell. Simple tables don't need it; `scope`
+  // alone is reliable there.
+  const baseId = useId();
+  const explicitHeaders = Boolean(groups) || headerGroups.length > 1;
 
-        // Each cell takes its column's label; the primitives only
-        // render it while the table is stacked.
-        const label = getStackLabel(cell.column);
+  // Each non-placeholder header gets an id, keyed by its column's id. Ids are
+  // numbered rather than built from column ids, which can contain spaces.
+  const headerIds = new Map<string, string>();
+  if (explicitHeaders) {
+    for (const headerGroup of headerGroups) {
+      for (const header of headerGroup.headers) {
+        if (!header.isPlaceholder) {
+          headerIds.set(header.column.id, `${baseId}-col-${headerIds.size}`);
+        }
+      }
+    }
+  }
 
-        return isRowHeader ? (
-          <TableHead key={cell.id} className={alignClass[align]} label={label} scope="row">
-            {content}
-          </TableHead>
-        ) : (
-          <TableCell key={cell.id} className={alignClass[align]} label={label}>
-            {content}
-          </TableCell>
-        );
-      })}
-    </TableRow>
-  );
+  /** A leaf column's header ids, outermost group first. */
+  const columnHeaderIds = (column: Column<TData, unknown>) => {
+    const ids: string[] = [];
+    for (let current: typeof column | undefined = column; current; current = current.parent) {
+      const id = headerIds.get(current.id);
+      if (id) ids.unshift(id);
+    }
+    return ids;
+  };
+
+  const renderRow = (row: Row<TData>, groupHeaderId?: string) => {
+    const cells = row.getVisibleCells();
+    // `row.index` is the row's position in `rowData`, unique across groups.
+    const rowHeaderId = (columnIndex: number) => `${baseId}-row-${row.index}-${columnIndex}`;
+    const rowHeaderIds = explicitHeaders
+      ? cells.flatMap((cell, index) =>
+          getMeta(cell.column)?.isRowHeader ? [rowHeaderId(index)] : [],
+        )
+      : [];
+
+    return (
+      <TableRow key={row.id}>
+        {cells.map((cell, index) => {
+          const meta = getMeta(cell.column);
+          const isRowHeader = meta?.isRowHeader;
+          const align = meta?.align ?? 'left';
+          const content = flexRender(cell.column.columnDef.cell, cell.getContext());
+
+          // Each cell takes its column's label; the primitives only
+          // render it while the table is stacked.
+          const label = getStackLabel(cell.column);
+
+          // Broadest first: the group, the column headers, then the row's
+          // header(s) — never the cell itself.
+          const ownId = isRowHeader && explicitHeaders ? rowHeaderId(index) : undefined;
+          const headers = explicitHeaders
+            ? headersAttr([
+                groupHeaderId,
+                ...columnHeaderIds(cell.column),
+                ...rowHeaderIds.filter(id => id !== ownId),
+              ])
+            : undefined;
+
+          return isRowHeader ? (
+            <TableHead
+              key={cell.id}
+              className={alignClass[align]}
+              headers={headers}
+              id={ownId}
+              label={label}
+              scope="row"
+            >
+              {content}
+            </TableHead>
+          ) : (
+            <TableCell key={cell.id} className={alignClass[align]} headers={headers} label={label}>
+              {content}
+            </TableCell>
+          );
+        })}
+      </TableRow>
+    );
+  };
 
   // Split the sorted rows back into their groups. `row.index` is the row's
   // position in `rowData`, so sorting keeps each row with its own group.
@@ -210,7 +278,7 @@ function DataTableInner<TData, TGroup>(
         variant={variant}
       >
         <TableHeader>
-          {table.getHeaderGroups().map(headerGroup => (
+          {headerGroups.map(headerGroup => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map(header => {
                 const canSort = enableSorting && header.column.getCanSort();
@@ -247,6 +315,7 @@ function DataTableInner<TData, TGroup>(
                     }
                     className={alignClass[align]}
                     colSpan={header.colSpan}
+                    id={headerIds.get(header.column.id)}
                     scope={scope}
                   >
                     {canSort ? (
@@ -281,16 +350,19 @@ function DataTableInner<TData, TGroup>(
             </TableRow>
           </TableBody>
         ) : groupedRows && groups && renderGroupHeading ? (
-          groups.map((group, index) => (
-            <TableBody key={getGroupId?.(group, index) ?? index}>
-              <TableRowGroupHeader colSpan={leafColumnCount}>
-                {renderGroupHeading(group)}
-              </TableRowGroupHeader>
-              {groupedRows[index].map(renderRow)}
-            </TableBody>
-          ))
+          groups.map((group, index) => {
+            const groupHeaderId = `${baseId}-group-${index}`;
+            return (
+              <TableBody key={getGroupId?.(group, index) ?? index}>
+                <TableRowGroupHeader colSpan={leafColumnCount} id={groupHeaderId}>
+                  {renderGroupHeading(group)}
+                </TableRowGroupHeader>
+                {groupedRows[index].map(row => renderRow(row, groupHeaderId))}
+              </TableBody>
+            );
+          })
         ) : (
-          <TableBody>{rows.map(renderRow)}</TableBody>
+          <TableBody>{rows.map(row => renderRow(row))}</TableBody>
         )}
 
         {footer != null ? (

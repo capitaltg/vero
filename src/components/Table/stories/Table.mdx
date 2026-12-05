@@ -654,8 +654,9 @@ renders its heading, with any content you like.
 
 Each group becomes its own `<tbody>`, opened by a heading row: one `<th scope="rowgroup">` that
 spans every column. That makes the heading the header of every row in its group, not just a bold
-row, so assistive technology can tie each cell to its group. Groups keep the order you pass them
-in. Sorting sorts the rows within each group. A group with no rows still shows its heading; when no
+row, so assistive technology can tie each cell to its group. Every cell also lists its group,
+column and row headers in a `headers` attribute (see [Accessibility](#accessibility)). Groups keep
+the order you pass them in. Sorting sorts the rows within each group. A group with no rows still shows its heading; when no
 group has rows, the table shows `emptyState`.
 
 <Canvas of={DataTableStories.RowGroups} />
@@ -835,8 +836,13 @@ rows inside — so most markup ports across unchanged.
 - **Headers are associated with their cells.** `TableHead` defaults to `scope="col"`. In
   `DataTable`, spanning group headers get `scope="colgroup"` and the right `colSpan`, and the
   column marked `meta.isRowHeader` renders `<th scope="row">`. Each row group's heading is a
-  `<th scope="rowgroup">` that spans the table and heads every row in its `<tbody>`. The empty corner cells that keep
-  grouped columns aligned are `aria-hidden` cells, not empty headers.
+  `<th scope="rowgroup">` that spans the table and heads every row in its `<tbody>`. The empty
+  corner cells that keep grouped columns aligned are `aria-hidden` cells, not empty headers.
+- **Complex tables also spell out each cell's headers.** When a `DataTable` has row groups or
+  grouped columns, every header gets an `id` and every body cell a `headers` attribute listing the
+  headers that apply to it: its group, every level of its column, and its row header. Screen
+  readers support `scope="rowgroup"` and `scope="colgroup"` unevenly; `headers` doesn't depend on
+  them. Simple tables rely on `scope` alone, which is enough there.
 - **The caption names the table.** `caption` renders a `<caption>`, which is the table's
   accessible name. `captionHidden` hides it visually but keeps it for screen readers. An
   `aria-label` or `aria-labelledby` you pass goes on the `<table>`.
@@ -878,8 +884,9 @@ rows inside — so most markup ports across unchanged.
   `DataTable`, or `<TableHead scope="row">` with the primitives.
 - **With the primitives, write the header scopes yourself.** Spanning column headers need
   `scope="colgroup"` and a `colSpan`. For row groups, use `TableRowGroupHeader` rather than a styled
-  cell, so the heading is a real header for its rows. Keep to two levels of headers; tables with more need `id`
-  on each header and `headers` on each cell, which Vero doesn't add.
+  cell, so the heading is a real header for its rows. Unlike `DataTable`, the primitives don't add
+  `id` and `headers`: for row groups or grouped columns, give each header an `id` and each cell a
+  `headers` listing them yourself, or use `DataTable`.
 - **Use plain-text headers on sortable columns.** When a header is JSX, the sort announcement
   uses the column's id instead of its label
   ([#209](https://github.com/capitaltg/vero/issues/209)).

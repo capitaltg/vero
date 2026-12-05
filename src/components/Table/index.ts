@@ -9,17 +9,20 @@ export {
   TableCaption,
   TableCell,
   TableFooter,
+  TableGroupHeading,
   TableHead,
   TableHeader,
   TableRow,
 } from './src/Table';
 
 export type {
+  DataTableBaseProps,
   DataTableColumnDef,
   DataTableColumnMeta,
   DataTableProps,
   TableCaptionProps,
   TableCellProps,
+  TableGroupHeadingProps,
   TableHeadProps,
   TableProps,
   TableResponsive,

@@ -134,8 +134,8 @@ export const ColumnGroups: Story = {
 };
 
 /**
- * Visual row-group sections: multiple `<TableBody>` blocks, each introduced by
- * a spanning group header.
+ * Row groups: multiple `<TableBody>` blocks, each opened by a
+ * `TableGroupHeading` (a full-width `<th scope="rowgroup">`).
  */
 export const RowGroupSections: Story = {
   render: () => <TableRowGroups />,

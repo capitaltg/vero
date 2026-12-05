@@ -1,9 +1,17 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../src/Table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableGroupHeading,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../src/Table';
 
 /**
- * Visual row-group sections. Each `<TableBody>` is a section introduced by a
- * spanning group header (`scope="colgroup"`). Static grouping — no collapsing
- * or aggregation (those are planned for a later phase).
+ * Row groups with the primitives. Each `<TableBody>` is one group, opened by a
+ * `TableGroupHeading`: a full-width `<th scope="rowgroup">` that heads the
+ * rows below it. Give it the table's column count as `colSpan`.
  */
 export const TableRowGroups = () => (
   <Table caption="Employees by department">
@@ -15,11 +23,7 @@ export const TableRowGroups = () => (
       </TableRow>
     </TableHeader>
     <TableBody>
-      <TableRow>
-        <TableHead className="bg-muted" colSpan={3} scope="colgroup">
-          Engineering
-        </TableHead>
-      </TableRow>
+      <TableGroupHeading colSpan={3}>Engineering</TableGroupHeading>
       <TableRow>
         <TableHead scope="row">Ada Lovelace</TableHead>
         <TableCell>Engineer</TableCell>
@@ -32,11 +36,7 @@ export const TableRowGroups = () => (
       </TableRow>
     </TableBody>
     <TableBody>
-      <TableRow>
-        <TableHead className="bg-muted" colSpan={3} scope="colgroup">
-          Research
-        </TableHead>
-      </TableRow>
+      <TableGroupHeading colSpan={3}>Research</TableGroupHeading>
       <TableRow>
         <TableHead scope="row">Alan Turing</TableHead>
         <TableCell>Researcher</TableCell>

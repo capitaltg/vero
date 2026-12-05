@@ -188,10 +188,19 @@ with correct `colSpan` and `scope="colgroup"` on spanning headers.
 
 ### 5.7 Visual row-group sections
 
-Multiple `<tbody>` sections, each introduced by a group-header row using
-`<th scope="colgroup">` (or `rowgroup` as appropriate). **Static only** — no collapse, no
-aggregation in v1. Supported in primitives directly; `DataTable` helper to derive sections
-from a grouping key (render-only, not TanStack `getGroupedRowModel`).
+Multiple `<tbody>` sections, each opened by a heading row: one full-width
+`<th scope="rowgroup">` (`TableGroupHeading`), which heads every row in its `<tbody>`.
+**Static only** — no collapse, no aggregation. ✅ Implemented: primitives via
+`TableGroupHeading`; `DataTable` via `groups` + `getGroupRows` + `renderGroupHeading`, which
+takes pre-grouped data in any shape (e.g. an API's `{ groupId, items }[]`). `DataTable` hands
+TanStack one flat list (so sorting runs once) and splits the sorted rows back into their
+groups; sorting sorts within each group and the groups keep their order. Striping counts only
+`.vero-table-row`s (`nth-child(even of …)`), so a heading row doesn't shift the stripes.
+
+Still open: verify the `rowgroup` association with NVDA, JAWS and VoiceOver. Screen readers'
+support for `scope="rowgroup"` varies; if it falls short, `DataTable` can add `id` on each
+header and `headers` on each cell (it knows every column), which the primitives can't do
+automatically.
 
 ### 5.8 Responsive
 

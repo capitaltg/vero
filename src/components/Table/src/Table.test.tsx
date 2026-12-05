@@ -8,7 +8,15 @@ import { TableBasic } from '../demos/TableBasic';
 import { TableRowGroups } from '../demos/TableRowGroups';
 import { TableStacked } from '../demos/TableStacked';
 import { TableStyleVariants } from '../demos/TableStyleVariants';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './Table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableGroupHeading,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from './Table';
 
 describe('Table (primitives)', () => {
   describe('Accessibility', () => {
@@ -61,6 +69,35 @@ describe('Table (primitives)', () => {
     const firstHalf = screen.getByRole('columnheader', { name: 'First half' });
     expect(firstHalf).toHaveAttribute('scope', 'colgroup');
     expect(firstHalf).toHaveAttribute('colspan', '2');
+  });
+
+  describe('TableGroupHeading', () => {
+    it('renders a full-width rowgroup heading row', () => {
+      const { container } = render(<TableRowGroups />);
+      const heading = screen.getByText('Engineering');
+      expect(heading.tagName).toBe('TH');
+      expect(heading).toHaveAttribute('scope', 'rowgroup');
+      expect(heading).toHaveAttribute('colspan', '3');
+      expect(container.querySelector('tbody tr')).toContainElement(heading);
+    });
+
+    it('does not shift the stripes or count as a card', () => {
+      render(
+        <Table striped aria-label="Employees" responsive="stack">
+          <TableBody>
+            <TableGroupHeading colSpan={1}>Engineering</TableGroupHeading>
+            <TableRow>
+              <TableCell label="Name">Ada</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      const row = screen.getByText('Engineering').parentElement;
+      expect(row).not.toHaveClass('vero-table-row', 'max-md:border-b-4');
+      expect(screen.getByRole('cell', { name: /Ada/ })).toHaveClass(
+        'md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted',
+      );
+    });
   });
 
   describe('stacked mode', () => {
@@ -245,7 +282,7 @@ describe('Table (primitives)', () => {
     it('stripes body cells, only above the breakpoint when stacked', () => {
       const { rerender } = renderTable({ striped: true });
       expect(screen.getByRole('cell', { name: /Engineer/ })).toHaveClass(
-        '[tr:nth-child(even)>&]:bg-muted',
+        '[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted',
       );
 
       rerender(
@@ -258,8 +295,8 @@ describe('Table (primitives)', () => {
         </Table>,
       );
       const cell = screen.getByRole('cell', { name: /Engineer/ });
-      expect(cell).toHaveClass('md:[tr:nth-child(even)>&]:bg-muted');
-      expect(cell).not.toHaveClass('[tr:nth-child(even)>&]:bg-muted');
+      expect(cell).toHaveClass('md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted');
+      expect(cell).not.toHaveClass('[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted');
     });
 
     it("does not pass a table's settings to a table nested inside it", () => {

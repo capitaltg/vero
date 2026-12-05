@@ -5,6 +5,7 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   tableCaptionClasses,
   tableCellVariants,
+  tableGroupHeadingClasses,
   tableStackClasses,
   tableStripeClass,
   tableVariants,
@@ -13,6 +14,7 @@ import {
 import type {
   TableCaptionProps,
   TableCellProps,
+  TableGroupHeadingProps,
   TableHeadProps,
   TableProps,
   TableRowProps,
@@ -356,4 +358,50 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
 );
 TableCell.displayName = 'TableCell';
 
-export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow };
+/**
+ * The heading row of a row group: a `<tr>` holding one full-width
+ * `<th scope="rowgroup">`, which heads every row in its `<tbody>` for
+ * assistive technology. Put it first in a `TableBody`, one group per body.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
+ */
+const TableGroupHeading = React.forwardRef<HTMLTableCellElement, TableGroupHeadingProps>(
+  ({ className, ...props }, ref) => {
+    const { variant, density, stickyHeader } = useContext(TableContext);
+    const stacked = useStackClasses('body');
+    // Not a `TableRow`: the heading row stays out of the card styling and out
+    // of the striping count (which counts `.vero-table-row`s).
+    return (
+      <tr className="vero-table-group-row">
+        <th
+          ref={ref}
+          className={cn(
+            'vero-table-group-heading',
+            tableCellVariants({ kind: 'th', section: 'body', variant, density, stickyHeader }),
+            tableGroupHeadingClasses,
+            stacked?.groupHeading,
+            className,
+          )}
+          scope="rowgroup"
+          {...props}
+        />
+      </tr>
+    );
+  },
+);
+TableGroupHeading.displayName = 'TableGroupHeading';
+
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableGroupHeading,
+  TableHead,
+  TableHeader,
+  TableRow,
+};

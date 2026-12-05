@@ -18,10 +18,10 @@ import {
   TableBody,
   TableCell,
   TableFooter,
-  TableGroupHeading,
   TableHead,
   TableHeader,
   TableRow,
+  TableRowGroupHeader,
 } from './Table';
 
 const alignClass = {
@@ -283,9 +283,9 @@ function DataTableInner<TData, TGroup>(
         ) : groupedRows && groups && renderGroupHeading ? (
           groups.map((group, index) => (
             <TableBody key={getGroupId?.(group, index) ?? index}>
-              <TableGroupHeading colSpan={leafColumnCount}>
+              <TableRowGroupHeader colSpan={leafColumnCount}>
                 {renderGroupHeading(group)}
-              </TableGroupHeading>
+              </TableRowGroupHeader>
               {groupedRows[index].map(renderRow)}
             </TableBody>
           ))

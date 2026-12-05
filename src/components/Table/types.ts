@@ -244,7 +244,7 @@ export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
  * @experimental Exported for early feedback; the API may change or be
  * removed without a major version bump. See https://capitaltg.github.io/vero/
  */
-export interface TableGroupHeadingProps
+export interface TableRowGroupHeaderProps
   extends Omit<ThHTMLAttributes<HTMLTableCellElement>, 'scope' | 'colSpan'> {
   /**
    * How many columns the heading spans: the table's number of leaf columns, so

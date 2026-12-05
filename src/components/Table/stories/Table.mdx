@@ -198,7 +198,7 @@ and `stackedStyle` (`default` | `headers`). Everything else lands on the `<table
 
 The children are thin wrappers over the native elements: `TableCaption` (`<caption>`, with
 `hidden` for a screen-reader-only caption), `TableHeader` (`<thead>`), `TableBody` (`<tbody>` —
-use several for row groups), `TableGroupHeading` (a row group's full-width
+use several for row groups), `TableRowGroupHeader` (a row group's full-width
 `<th scope="rowgroup">` heading row), `TableFooter` (`<tfoot>`), `TableRow` (`<tr>`), `TableHead`
 (`<th>`, with `scope` defaulting to `col`) and `TableCell` (`<td>`). Both cell components accept a
 `label`, shown above the value while the table is stacked. The [API reference](#api-reference) at
@@ -664,7 +664,7 @@ When the table stacks, each heading becomes a full-width bar above its group's c
 
 <Canvas of={DataTableStories.RowGroupsStacked} />
 
-With the primitives, put a `TableGroupHeading` first in each `TableBody`, and give it the table's
+With the primitives, put a `TableRowGroupHeader` first in each `TableBody`, and give it the table's
 column count as `colSpan`:
 
 <Canvas of={TableStories.RowGroupSections} />
@@ -877,7 +877,7 @@ rows inside — so most markup ports across unchanged.
 - **Mark one row header per row** when a column identifies the row: `meta.isRowHeader` in
   `DataTable`, or `<TableHead scope="row">` with the primitives.
 - **With the primitives, write the header scopes yourself.** Spanning column headers need
-  `scope="colgroup"` and a `colSpan`. For row groups, use `TableGroupHeading` rather than a styled
+  `scope="colgroup"` and a `colSpan`. For row groups, use `TableRowGroupHeader` rather than a styled
   cell, so the heading is a real header for its rows. Keep to two levels of headers; tables with more need `id`
   on each header and `headers` on each cell, which Vero doesn't add.
 - **Use plain-text headers on sortable columns.** When a header is JSX, the sort announcement

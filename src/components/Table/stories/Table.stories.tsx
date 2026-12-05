@@ -135,7 +135,7 @@ export const ColumnGroups: Story = {
 
 /**
  * Row groups: multiple `<TableBody>` blocks, each opened by a
- * `TableGroupHeading` (a full-width `<th scope="rowgroup">`).
+ * `TableRowGroupHeader` (a full-width `<th scope="rowgroup">`).
  */
 export const RowGroupSections: Story = {
   render: () => <TableRowGroups />,

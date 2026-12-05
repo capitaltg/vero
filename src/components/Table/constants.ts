@@ -118,7 +118,7 @@ export const tableCellVariants = cva('', {
 /**
  * Tints every other body row's data cells for `striped` tables. Rows are
  * counted with `nth-child(even of .vero-table-row)`, so a group's heading row
- * ({@link tableGroupHeadingClasses}) doesn't shift the stripes, and each group
+ * ({@link tableRowGroupHeaderClasses}) doesn't shift the stripes, and each group
  * starts unstriped.
  */
 export const tableStripeClass = tw`[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`;
@@ -129,7 +129,7 @@ export const tableStripeClass = tw`[tr:nth-child(even_of_.vero-table-row)>&]:bg-
  * headers share the shading, so a heavier top rule marks where each group
  * starts (stacked mode swaps it for the card rule).
  */
-export const tableGroupHeadingClasses = tw`border-t-2 border-t-base-500 bg-muted text-left
+export const tableRowGroupHeaderClasses = tw`border-t-2 border-t-base-500 bg-muted text-left
 align-middle font-bold`;
 
 /** Classes each primitive applies to itself while its table is stacked. */
@@ -156,10 +156,10 @@ export interface TableStackClasses {
   /** Extra classes on labels for `stackedStyle="headers"`. */
   headingLabel: string;
   /**
-   * A group's heading (`TableGroupHeading`): a full-width bar opened by the
+   * A group's heading (`TableRowGroupHeader`): a full-width bar opened by the
    * same heavy rule that separates cards.
    */
-  groupHeading: string;
+  rowGroupHeader: string;
 }
 
 /**
@@ -207,7 +207,7 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     headingCell: tw`max-sm:first:bg-muted max-sm:first:px-4 max-sm:first:py-3 max-sm:first:text-lg
     max-sm:first:font-bold`,
     headingLabel: tw`max-sm:[tr>:first-child>&]:hidden`,
-    groupHeading: tw`max-sm:block max-sm:w-full max-sm:border-t-4 max-sm:border-base-500`,
+    rowGroupHeader: tw`max-sm:block max-sm:w-full max-sm:border-t-4 max-sm:border-base-500`,
   },
   md: {
     header: tw`max-md:hidden`,
@@ -221,7 +221,7 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     headingCell: tw`max-md:first:bg-muted max-md:first:px-4 max-md:first:py-3 max-md:first:text-lg
     max-md:first:font-bold`,
     headingLabel: tw`max-md:[tr>:first-child>&]:hidden`,
-    groupHeading: tw`max-md:block max-md:w-full max-md:border-t-4 max-md:border-base-500`,
+    rowGroupHeader: tw`max-md:block max-md:w-full max-md:border-t-4 max-md:border-base-500`,
   },
   lg: {
     header: tw`max-lg:hidden`,
@@ -235,6 +235,6 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     headingCell: tw`max-lg:first:bg-muted max-lg:first:px-4 max-lg:first:py-3 max-lg:first:text-lg
     max-lg:first:font-bold`,
     headingLabel: tw`max-lg:[tr>:first-child>&]:hidden`,
-    groupHeading: tw`max-lg:block max-lg:w-full max-lg:border-t-4 max-lg:border-base-500`,
+    rowGroupHeader: tw`max-lg:block max-lg:w-full max-lg:border-t-4 max-lg:border-base-500`,
   },
 };

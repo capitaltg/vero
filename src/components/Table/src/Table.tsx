@@ -5,7 +5,7 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   tableCaptionClasses,
   tableCellVariants,
-  tableGroupHeadingClasses,
+  tableRowGroupHeaderClasses,
   tableStackClasses,
   tableStripeClass,
   tableVariants,
@@ -14,9 +14,9 @@ import {
 import type {
   TableCaptionProps,
   TableCellProps,
-  TableGroupHeadingProps,
   TableHeadProps,
   TableProps,
+  TableRowGroupHeaderProps,
   TableRowProps,
   TableSectionProps,
   TableStackedStyle,
@@ -368,21 +368,21 @@ TableCell.displayName = 'TableCell';
  *
  * @experimental
  */
-const TableGroupHeading = React.forwardRef<HTMLTableCellElement, TableGroupHeadingProps>(
+const TableRowGroupHeader = React.forwardRef<HTMLTableCellElement, TableRowGroupHeaderProps>(
   ({ className, ...props }, ref) => {
     const { variant, density, stickyHeader } = useContext(TableContext);
     const stacked = useStackClasses('body');
     // Not a `TableRow`: the heading row stays out of the card styling and out
     // of the striping count (which counts `.vero-table-row`s).
     return (
-      <tr className="vero-table-group-row">
+      <tr className="vero-table-row-group-header-row">
         <th
           ref={ref}
           className={cn(
-            'vero-table-group-heading',
+            'vero-table-row-group-header',
             tableCellVariants({ kind: 'th', section: 'body', variant, density, stickyHeader }),
-            tableGroupHeadingClasses,
-            stacked?.groupHeading,
+            tableRowGroupHeaderClasses,
+            stacked?.rowGroupHeader,
             className,
           )}
           scope="rowgroup"
@@ -392,7 +392,7 @@ const TableGroupHeading = React.forwardRef<HTMLTableCellElement, TableGroupHeadi
     );
   },
 );
-TableGroupHeading.displayName = 'TableGroupHeading';
+TableRowGroupHeader.displayName = 'TableRowGroupHeader';
 
 export {
   Table,
@@ -400,8 +400,8 @@ export {
   TableCaption,
   TableCell,
   TableFooter,
-  TableGroupHeading,
   TableHead,
   TableHeader,
   TableRow,
+  TableRowGroupHeader,
 };

@@ -2,15 +2,15 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableGroupHeading,
   TableHead,
   TableHeader,
   TableRow,
+  TableRowGroupHeader,
 } from '../src/Table';
 
 /**
  * Row groups with the primitives. Each `<TableBody>` is one group, opened by a
- * `TableGroupHeading`: a full-width `<th scope="rowgroup">` that heads the
+ * `TableRowGroupHeader`: a full-width `<th scope="rowgroup">` that heads the
  * rows below it. Give it the table's column count as `colSpan`.
  */
 export const TableRowGroups = () => (
@@ -23,7 +23,7 @@ export const TableRowGroups = () => (
       </TableRow>
     </TableHeader>
     <TableBody>
-      <TableGroupHeading colSpan={3}>Engineering</TableGroupHeading>
+      <TableRowGroupHeader colSpan={3}>Engineering</TableRowGroupHeader>
       <TableRow>
         <TableHead scope="row">Ada Lovelace</TableHead>
         <TableCell>Engineer</TableCell>
@@ -36,7 +36,7 @@ export const TableRowGroups = () => (
       </TableRow>
     </TableBody>
     <TableBody>
-      <TableGroupHeading colSpan={3}>Research</TableGroupHeading>
+      <TableRowGroupHeader colSpan={3}>Research</TableRowGroupHeader>
       <TableRow>
         <TableHead scope="row">Alan Turing</TableHead>
         <TableCell>Researcher</TableCell>

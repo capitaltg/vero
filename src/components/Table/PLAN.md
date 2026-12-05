@@ -189,9 +189,9 @@ with correct `colSpan` and `scope="colgroup"` on spanning headers.
 ### 5.7 Visual row-group sections
 
 Multiple `<tbody>` sections, each opened by a heading row: one full-width
-`<th scope="rowgroup">` (`TableGroupHeading`), which heads every row in its `<tbody>`.
+`<th scope="rowgroup">` (`TableRowGroupHeader`), which heads every row in its `<tbody>`.
 **Static only** — no collapse, no aggregation. ✅ Implemented: primitives via
-`TableGroupHeading`; `DataTable` via `groups` + `getGroupRows` + `renderGroupHeading`, which
+`TableRowGroupHeader`; `DataTable` via `groups` + `getGroupRows` + `renderGroupHeading`, which
 takes pre-grouped data in any shape (e.g. an API's `{ groupId, items }[]`). `DataTable` hands
 TanStack one flat list (so sorting runs once) and splits the sorted rows back into their
 groups; sorting sorts within each group and the groups keep their order. Striping counts only

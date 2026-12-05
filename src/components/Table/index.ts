@@ -9,10 +9,10 @@ export {
   TableCaption,
   TableCell,
   TableFooter,
-  TableGroupHeading,
   TableHead,
   TableHeader,
   TableRow,
+  TableRowGroupHeader,
 } from './src/Table';
 
 export type {
@@ -22,10 +22,10 @@ export type {
   DataTableProps,
   TableCaptionProps,
   TableCellProps,
-  TableGroupHeadingProps,
   TableHeadProps,
   TableProps,
   TableResponsive,
+  TableRowGroupHeaderProps,
   TableRowProps,
   TableSectionProps,
   TableStackBreakpoint,

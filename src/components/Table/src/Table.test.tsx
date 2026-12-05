@@ -12,10 +12,10 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableGroupHeading,
   TableHead,
   TableHeader,
   TableRow,
+  TableRowGroupHeader,
 } from './Table';
 
 describe('Table (primitives)', () => {
@@ -71,7 +71,7 @@ describe('Table (primitives)', () => {
     expect(firstHalf).toHaveAttribute('colspan', '2');
   });
 
-  describe('TableGroupHeading', () => {
+  describe('TableRowGroupHeader', () => {
     it('renders a full-width rowgroup heading row', () => {
       const { container } = render(<TableRowGroups />);
       const heading = screen.getByText('Engineering');
@@ -85,7 +85,7 @@ describe('Table (primitives)', () => {
       render(
         <Table striped aria-label="Employees" responsive="stack">
           <TableBody>
-            <TableGroupHeading colSpan={1}>Engineering</TableGroupHeading>
+            <TableRowGroupHeader colSpan={1}>Engineering</TableRowGroupHeader>
             <TableRow>
               <TableCell label="Name">Ada</TableCell>
             </TableRow>

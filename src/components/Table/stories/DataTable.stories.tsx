@@ -5,6 +5,10 @@ import { DataTableDefault } from '../demos/DataTableDefault';
 import sourceDefault from '../demos/DataTableDefault.tsx?raw';
 import { DataTableEmpty } from '../demos/DataTableEmpty';
 import sourceEmpty from '../demos/DataTableEmpty.tsx?raw';
+import { DataTableRowGroups } from '../demos/DataTableRowGroups';
+import sourceRowGroups from '../demos/DataTableRowGroups.tsx?raw';
+import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
+import sourceRowGroupsStacked from '../demos/DataTableRowGroupsStacked.tsx?raw';
 import { DataTableScrollable } from '../demos/DataTableScrollable';
 import sourceScrollable from '../demos/DataTableScrollable.tsx?raw';
 import { DataTableSortable } from '../demos/DataTableSortable';
@@ -15,8 +19,9 @@ import { DataTableStackedHeaders } from '../demos/DataTableStackedHeaders';
 import sourceStackedHeaders from '../demos/DataTableStackedHeaders.tsx?raw';
 import { DataTableStickyHeader } from '../demos/DataTableStickyHeader';
 import sourceStickyHeader from '../demos/DataTableStickyHeader.tsx?raw';
-import { people, personColumns } from '../demos/sampleData';
+import { people, personColumns, type Person } from '../demos/sampleData';
 import { DataTable } from '../src/DataTable';
+import type { DataTableBaseProps } from '../types';
 
 const meta = {
   title: 'Data & Display/DataTable',
@@ -53,7 +58,7 @@ const meta = {
     stackedStyle: { control: 'radio', options: ['default', 'headers'] },
     stickyHeader: { control: 'boolean' },
   },
-} satisfies Meta<typeof DataTable>;
+} satisfies Meta<typeof DataTable<Person>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -82,7 +87,10 @@ export const Playground: Story = {
     stackedStyle: 'default',
     stickyHeader: false,
   },
-  render: args => <DataTable {...args} columns={personColumns} data={people} />,
+  // The controls only cover the shared props; the rows always come from the demo data.
+  render: args => (
+    <DataTable {...(args as DataTableBaseProps<Person>)} columns={personColumns} data={people} />
+  ),
 };
 
 /** Pass `data` + `columns`; the `name` column is the row header. */
@@ -104,6 +112,29 @@ export const Sortable: Story = {
 export const ColumnGroups: Story = {
   render: () => <DataTableColumnGroups />,
   parameters: withSource(sourceColumnGroups),
+};
+
+/**
+ * Rows in groups, from data that arrives already grouped (`{ groupId, items }`).
+ * Each group is a `<tbody>` opened by a full-width `<th scope="rowgroup">`
+ * heading; `renderGroupHeading` decides what the heading shows. Sorting sorts
+ * the rows within each group.
+ */
+export const RowGroups: Story = {
+  render: () => <DataTableRowGroups />,
+  parameters: withSource(sourceRowGroups),
+};
+
+/**
+ * Grouped rows in stacked mode: each heading becomes a full-width bar above
+ * its group's cards. Resize the preview narrow to see it reflow.
+ */
+export const RowGroupsStacked: Story = {
+  render: () => <DataTableRowGroupsStacked />,
+  parameters: {
+    ...withSource(sourceRowGroupsStacked),
+    viewport: { defaultViewport: 'mobile2' },
+  },
 };
 
 /**

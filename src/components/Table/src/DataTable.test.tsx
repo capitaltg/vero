@@ -5,7 +5,17 @@ import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import type { DataTableColumnDef } from '../types';
-import { groupedPersonColumns, people, personColumns, type Person } from '../demos/sampleData';
+import { DataTableRowGroups } from '../demos/DataTableRowGroups';
+import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
+import {
+  departmentColumns,
+  departmentGroups,
+  groupedPersonColumns,
+  type DepartmentGroup,
+  people,
+  personColumns,
+  type Person,
+} from '../demos/sampleData';
 import { DataTable } from './DataTable';
 
 describe('DataTable', () => {
@@ -53,6 +63,16 @@ describe('DataTable', () => {
           stackedStyle="headers"
         />,
       );
+      expectNoViolations(await axe(container));
+    });
+
+    it('has no violations with row groups', async () => {
+      const { container } = render(<DataTableRowGroups />);
+      expectNoViolations(await axe(container));
+    });
+
+    it('has no violations with row groups in stacked mode', async () => {
+      const { container } = render(<DataTableRowGroupsStacked />);
       expectNoViolations(await axe(container));
     });
 
@@ -132,6 +152,119 @@ describe('DataTable', () => {
       await user.click(screen.getByRole('button', { name: 'Name' }));
       const rowHeaders = screen.getAllByRole('rowheader').map(el => el.textContent);
       expect(rowHeaders).toEqual([...rowHeaders].sort());
+    });
+  });
+
+  describe('row groups', () => {
+    const headings = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll<HTMLTableCellElement>('th[scope="rowgroup"]'));
+    const namesIn = (body: Element) =>
+      Array.from(body.querySelectorAll('th[scope="row"]')).map(el => el.textContent);
+
+    it('renders one <tbody> per group, opened by a full-width rowgroup heading', () => {
+      const { container } = render(<DataTableRowGroups />);
+      const bodies = container.querySelectorAll('tbody');
+      expect(bodies).toHaveLength(3);
+
+      bodies.forEach(body => {
+        const firstRow = body.querySelector('tr')!;
+        const heading = firstRow.children[0];
+        expect(firstRow.children).toHaveLength(1);
+        expect(heading.tagName).toBe('TH');
+        expect(heading).toHaveAttribute('scope', 'rowgroup');
+        expect(heading).toHaveAttribute('colspan', String(departmentColumns.length));
+      });
+      expect(headings(container).map(h => h.textContent)).toEqual([
+        'Engineering (3 people)',
+        'Research (1 person)',
+        'Analytics (1 person)',
+      ]);
+    });
+
+    it("puts each group's rows in its own body, in order", () => {
+      const { container } = render(<DataTableRowGroups />);
+      const bodies = container.querySelectorAll('tbody');
+      expect(namesIn(bodies[0])).toEqual(['Ada Lovelace', 'Grace Hopper', 'Mary Jackson']);
+      expect(namesIn(bodies[1])).toEqual(['Alan Turing']);
+      expect(namesIn(bodies[2])).toEqual(['Katherine Johnson']);
+    });
+
+    it('passes the whole group to renderGroupHeading', () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groups={departmentGroups}
+          renderGroupHeading={group => <a href={`#dept-${group.groupId}`}>{group.groupId}</a>}
+        />,
+      );
+      expect(screen.getByRole('link', { name: '101' })).toHaveAttribute('href', '#dept-101');
+      expect(headings(container)).toHaveLength(3);
+    });
+
+    it('sorts rows within their groups, keeping the groups in order', async () => {
+      const user = userEvent.setup();
+      const { container } = render(<DataTableRowGroups />);
+
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      const bodies = container.querySelectorAll('tbody');
+      expect(namesIn(bodies[0])).toEqual(['Mary Jackson', 'Grace Hopper', 'Ada Lovelace']);
+      expect(headings(container)[0]).toHaveTextContent('Engineering');
+      expect(namesIn(bodies[1])).toEqual(['Alan Turing']);
+    });
+
+    it('keeps the heading of an empty group', () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groups={[...departmentGroups, { groupId: 104, items: [] }]}
+          renderGroupHeading={group => `Group ${group.groupId}`}
+        />,
+      );
+      const last = Array.from(container.querySelectorAll('tbody')).at(-1)!;
+      expect(last.querySelectorAll('tr')).toHaveLength(1);
+      expect(last).toHaveTextContent('Group 104');
+    });
+
+    it('shows the empty state when no group has rows', () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          emptyState="Nobody here"
+          getGroupRows={group => group.items}
+          groups={[{ groupId: 1, items: [] as Person[] }]}
+          renderGroupHeading={group => group.groupId}
+        />,
+      );
+      expect(screen.getByText('Nobody here')).toBeInTheDocument();
+      expect(headings(container)).toHaveLength(0);
+    });
+
+    it('styles the headings as stacked bars, not cards', () => {
+      const { container } = render(<DataTableRowGroupsStacked />);
+      const heading = headings(container)[0];
+      expect(heading).toHaveClass('max-md:block', 'max-md:border-t-4');
+      expect(heading.parentElement).not.toHaveClass('vero-table-row');
+    });
+
+    it('rejects data and groups together', () => {
+      render(
+        // @ts-expect-error -- pass either `data` or `groups`, not both
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          data={people}
+          getGroupRows={(group: DepartmentGroup) => group.items}
+          groups={departmentGroups}
+          renderGroupHeading={() => 'Group'}
+        />,
+      );
+      expect(screen.getByRole('table')).toBeInTheDocument();
     });
   });
 

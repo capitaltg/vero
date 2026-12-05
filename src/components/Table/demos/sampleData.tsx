@@ -86,3 +86,27 @@ export const groupedPersonColumns: DataTableColumnDef<Person>[] = [
     ],
   },
 ];
+
+/** People grouped by department, shaped like a typical API response. */
+export interface DepartmentGroup {
+  groupId: number;
+  items: Person[];
+}
+
+export const departmentGroups: DepartmentGroup[] = [
+  { groupId: 101, items: [people[0], people[2], people[4]] },
+  { groupId: 102, items: [people[1]] },
+  { groupId: 103, items: [people[3]] },
+];
+
+/** Department names, looked up by `groupId` (the API sends only the id). */
+export const departmentNames: Record<number, string> = {
+  101: 'Engineering',
+  102: 'Research',
+  103: 'Analytics',
+};
+
+/** `personColumns` without `role`, which the department headings already cover. */
+export const departmentColumns = personColumns.filter(
+  column => !('accessorKey' in column) || column.accessorKey !== 'role',
+);

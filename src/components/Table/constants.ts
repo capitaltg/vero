@@ -115,8 +115,22 @@ export const tableCellVariants = cva('', {
   },
 });
 
-/** Tints every other body row's data cells for `striped` tables. */
-export const tableStripeClass = tw`[tr:nth-child(even)>&]:bg-muted`;
+/**
+ * Tints every other body row's data cells for `striped` tables. Rows are
+ * counted with `nth-child(even of .vero-table-row)`, so a group's heading row
+ * ({@link tableRowGroupHeaderClasses}) doesn't shift the stripes, and each group
+ * starts unstriped.
+ */
+export const tableStripeClass = tw`[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`;
+
+/**
+ * A group heading's own styling, on top of the body `<th>` classes from
+ * {@link tableCellVariants}: a shaded, full-width bar in both variants. Row
+ * headers share the shading, so a heavier top rule marks where each group
+ * starts (stacked mode swaps it for the card rule).
+ */
+export const tableRowGroupHeaderClasses = tw`border-t-2 border-t-base-500 bg-muted text-left
+align-middle font-bold`;
 
 /** Classes each primitive applies to itself while its table is stacked. */
 export interface TableStackClasses {
@@ -141,6 +155,11 @@ export interface TableStackClasses {
   headingCell: string;
   /** Extra classes on labels for `stackedStyle="headers"`. */
   headingLabel: string;
+  /**
+   * A group's heading (`TableRowGroupHeader`): a full-width bar opened by the
+   * same heavy rule that separates cards.
+   */
+  rowGroupHeader: string;
 }
 
 /**
@@ -182,12 +201,13 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     cell: tw`max-sm:block max-sm:w-full max-sm:border-b-0 max-sm:text-left max-sm:first:border-t-0
     max-sm:[tr:first-child>&]:first:border-t-4 max-sm:[tr:first-child>&]:first:border-base-500`,
     headerCell: tw`max-sm:bg-transparent`,
-    stripe: tw`sm:[tr:nth-child(even)>&]:bg-muted`,
+    stripe: tw`sm:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-sm:pb-3`,
     label: tw`hidden pb-1 font-bold max-sm:block`,
     headingCell: tw`max-sm:first:bg-muted max-sm:first:px-4 max-sm:first:py-3 max-sm:first:text-lg
     max-sm:first:font-bold`,
     headingLabel: tw`max-sm:[tr>:first-child>&]:hidden`,
+    rowGroupHeader: tw`max-sm:block max-sm:w-full max-sm:border-t-4 max-sm:border-base-500`,
   },
   md: {
     header: tw`max-md:hidden`,
@@ -195,12 +215,13 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     cell: tw`max-md:block max-md:w-full max-md:border-b-0 max-md:text-left max-md:first:border-t-0
     max-md:[tr:first-child>&]:first:border-t-4 max-md:[tr:first-child>&]:first:border-base-500`,
     headerCell: tw`max-md:bg-transparent`,
-    stripe: tw`md:[tr:nth-child(even)>&]:bg-muted`,
+    stripe: tw`md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-md:pb-3`,
     label: tw`hidden pb-1 font-bold max-md:block`,
     headingCell: tw`max-md:first:bg-muted max-md:first:px-4 max-md:first:py-3 max-md:first:text-lg
     max-md:first:font-bold`,
     headingLabel: tw`max-md:[tr>:first-child>&]:hidden`,
+    rowGroupHeader: tw`max-md:block max-md:w-full max-md:border-t-4 max-md:border-base-500`,
   },
   lg: {
     header: tw`max-lg:hidden`,
@@ -208,11 +229,12 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     cell: tw`max-lg:block max-lg:w-full max-lg:border-b-0 max-lg:text-left max-lg:first:border-t-0
     max-lg:[tr:first-child>&]:first:border-t-4 max-lg:[tr:first-child>&]:first:border-base-500`,
     headerCell: tw`max-lg:bg-transparent`,
-    stripe: tw`lg:[tr:nth-child(even)>&]:bg-muted`,
+    stripe: tw`lg:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-lg:pb-3`,
     label: tw`hidden pb-1 font-bold max-lg:block`,
     headingCell: tw`max-lg:first:bg-muted max-lg:first:px-4 max-lg:first:py-3 max-lg:first:text-lg
     max-lg:first:font-bold`,
     headingLabel: tw`max-lg:[tr>:first-child>&]:hidden`,
+    rowGroupHeader: tw`max-lg:block max-lg:w-full max-lg:border-t-4 max-lg:border-base-500`,
   },
 };

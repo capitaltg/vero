@@ -198,7 +198,8 @@ and `stackedStyle` (`default` | `headers`). Everything else lands on the `<table
 
 The children are thin wrappers over the native elements: `TableCaption` (`<caption>`, with
 `hidden` for a screen-reader-only caption), `TableHeader` (`<thead>`), `TableBody` (`<tbody>` —
-use several for row-group sections), `TableFooter` (`<tfoot>`), `TableRow` (`<tr>`), `TableHead`
+use several for row groups), `TableRowGroupHeader` (a row group's full-width
+`<th scope="rowgroup">` heading row), `TableFooter` (`<tfoot>`), `TableRow` (`<tr>`), `TableHead`
 (`<th>`, with `scope` defaulting to `col`) and `TableCell` (`<td>`). Both cell components accept a
 `label`, shown above the value while the table is stacked. The [API reference](#api-reference) at
 the end of this page lists the props of `Table`, `TableCaption`, `TableHead` and `TableCell`.
@@ -223,7 +224,55 @@ the end of this page lists the props of `Table`, `TableCaption`, `TableHead` and
         <code>TData[]</code>
       </td>
       <td>—</td>
-      <td>The rows to render.</td>
+      <td>
+        The rows to render. Pass either <code>data</code> or <code>groups</code>.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>groups</code>
+      </td>
+      <td>
+        <code>TGroup[]</code>
+      </td>
+      <td>—</td>
+      <td>
+        Rows in groups, in whatever shape your data has. See <a href="#row-groups">Row groups</a>.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>getGroupRows</code>
+      </td>
+      <td>
+        <code>(group) =&gt; TData[]</code>
+      </td>
+      <td>—</td>
+      <td>
+        Returns a group's rows. Required with <code>groups</code>.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>renderGroupHeading</code>
+      </td>
+      <td>
+        <code>(group) =&gt; ReactNode</code>
+      </td>
+      <td>—</td>
+      <td>
+        The content of a group's heading row. Any content works. Required with <code>groups</code>.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>getGroupId</code>
+      </td>
+      <td>
+        <code>(group, index) =&gt; string</code>
+      </td>
+      <td>the index</td>
+      <td>A stable key for each group.</td>
     </tr>
     <tr>
       <td>
@@ -378,9 +427,7 @@ the end of this page lists the props of `Table`, `TableCaption`, `TableHead` and
       <td>
         <code>'No data available'</code>
       </td>
-      <td>
-        Shown in place of rows when <code>data</code> is empty.
-      </td>
+      <td>Shown in place of rows when there are none.</td>
     </tr>
     <tr>
       <td>
@@ -587,12 +634,42 @@ With the primitives you write the spanning headers yourself:
 
 <Canvas of={TableStories.ColumnGroups} />
 
-## Row-group sections
+## Row groups
 
-Several `<TableBody>` blocks give you visual sections, each introduced by a spanning header. This
-is markup-only — no collapsing or aggregation yet.
+To show rows under group headings, pass `groups` instead of `data`. The groups can be in whatever
+shape your API returns: `getGroupRows` says where each group's rows are, and `renderGroupHeading`
+renders its heading, with any content you like.
+
+```tsx
+// The API returns [{ groupId: 101, items: [...] }, ...]
+<DataTable
+  caption="Employees by department"
+  columns={columns}
+  groups={response}
+  getGroupRows={group => group.items}
+  getGroupId={group => String(group.groupId)}
+  renderGroupHeading={group => departmentNames[group.groupId]}
+/>
+```
+
+Each group becomes its own `<tbody>`, opened by a heading row: one `<th scope="rowgroup">` that
+spans every column. That makes the heading the header of every row in its group, not just a bold
+row, so assistive technology can tie each cell to its group. Groups keep the order you pass them
+in. Sorting sorts the rows within each group. A group with no rows still shows its heading; when no
+group has rows, the table shows `emptyState`.
+
+<Canvas of={DataTableStories.RowGroups} />
+
+When the table stacks, each heading becomes a full-width bar above its group's cards:
+
+<Canvas of={DataTableStories.RowGroupsStacked} />
+
+With the primitives, put a `TableRowGroupHeader` first in each `TableBody`, and give it the table's
+column count as `colSpan`:
 
 <Canvas of={TableStories.RowGroupSections} />
+
+Groups are static: they don't collapse, and there are no group totals yet.
 
 ## Style variants
 
@@ -757,7 +834,8 @@ rows inside — so most markup ports across unchanged.
   and screen readers' table navigation works.
 - **Headers are associated with their cells.** `TableHead` defaults to `scope="col"`. In
   `DataTable`, spanning group headers get `scope="colgroup"` and the right `colSpan`, and the
-  column marked `meta.isRowHeader` renders `<th scope="row">`. The empty corner cells that keep
+  column marked `meta.isRowHeader` renders `<th scope="row">`. Each row group's heading is a
+  `<th scope="rowgroup">` that spans the table and heads every row in its `<tbody>`. The empty corner cells that keep
   grouped columns aligned are `aria-hidden` cells, not empty headers.
 - **The caption names the table.** `caption` renders a `<caption>`, which is the table's
   accessible name. `captionHidden` hides it visually but keeps it for screen readers. An
@@ -785,8 +863,8 @@ rows inside — so most markup ports across unchanged.
 - **Forced colors:** text, grid lines, sort icons and focus stay visible. Striping and header
   shading are dropped, as expected in that mode.
 - **Tested with `vitest-axe`**: basic, grouped, row-group, style variant and stacked tables, and
-  `DataTable` with a caption, sorting, grouped columns, stacking, card headings and the empty
-  state.
+  `DataTable` with a caption, sorting, grouped columns, row groups (also stacked), stacking, card
+  headings and the empty state.
 
 </DocsA11yCard>
 
@@ -799,7 +877,8 @@ rows inside — so most markup ports across unchanged.
 - **Mark one row header per row** when a column identifies the row: `meta.isRowHeader` in
   `DataTable`, or `<TableHead scope="row">` with the primitives.
 - **With the primitives, write the header scopes yourself.** Spanning column headers need
-  `scope="colgroup"` and a `colSpan`. Keep to two levels of headers; tables with more need `id`
+  `scope="colgroup"` and a `colSpan`. For row groups, use `TableRowGroupHeader` rather than a styled
+  cell, so the heading is a real header for its rows. Keep to two levels of headers; tables with more need `id`
   on each header and `headers` on each cell, which Vero doesn't add.
 - **Use plain-text headers on sortable columns.** When a header is JSX, the sort announcement
   uses the column's id instead of its label

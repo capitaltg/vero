@@ -244,9 +244,23 @@ export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
  * @experimental Exported for early feedback; the API may change or be
  * removed without a major version bump. See https://capitaltg.github.io/vero/
  */
-export interface DataTableProps<TData> extends TableVariantProps {
-  /** The rows to render. */
-  data: TData[];
+export interface TableRowGroupHeaderProps
+  extends Omit<ThHTMLAttributes<HTMLTableCellElement>, 'scope' | 'colSpan'> {
+  /**
+   * How many columns the heading spans: the table's number of leaf columns, so
+   * it runs the full width. `DataTable` fills this in for you.
+   */
+  colSpan: number;
+}
+
+/**
+ * @experimental Exported for early feedback; the API may change or be
+ * removed without a major version bump. See https://capitaltg.github.io/vero/
+ *
+ * The props shared by every `DataTable`, whether it takes flat `data` or
+ * `groups`.
+ */
+export interface DataTableBaseProps<TData> extends TableVariantProps {
   /**
    * TanStack Table column definitions. Type them as {@link DataTableColumnDef}
    * to get checking on the `meta` options; plain `ColumnDef` arrays and
@@ -299,12 +313,63 @@ export interface DataTableProps<TData> extends TableVariantProps {
    * @default 'default'
    */
   stackedStyle?: TableStackedStyle;
-  /** Content shown when `data` is empty. */
+  /** Content shown when there are no rows. */
   emptyState?: ReactNode;
   /** Optional footer content rendered in a `<tfoot>`. */
   footer?: ReactNode;
-  /** Returns a stable id for a row (forwarded to TanStack `getRowId`). */
+  /**
+   * Returns a stable id for a row (forwarded to TanStack `getRowId`). With
+   * `groups`, ids must be unique across all groups, and `index` counts rows
+   * across all groups in order.
+   */
   getRowId?: (row: TData, index: number) => string;
   /** Additional class names for the `<table>` element. */
   className?: string;
 }
+
+/** A `DataTable` that renders one flat list of rows. */
+interface DataTableFlatProps<TData> {
+  /** The rows to render. */
+  data: TData[];
+  groups?: never;
+  getGroupRows?: never;
+  getGroupId?: never;
+  renderGroupHeading?: never;
+}
+
+/**
+ * A `DataTable` that renders its rows in groups: one `<tbody>` per group,
+ * each opened by a full-width heading row (`<th scope="rowgroup">`).
+ */
+interface DataTableGroupedProps<TData, TGroup> {
+  data?: never;
+  /**
+   * The groups to render, in order. Each group is whatever your data has (for
+   * example `{ groupId, items }` from an API); `getGroupRows` tells the table
+   * where its rows are.
+   */
+  groups: TGroup[];
+  /** Returns a group's rows, e.g. `group => group.items`. */
+  getGroupRows: (group: TGroup) => TData[];
+  /**
+   * Renders the content of a group's heading row. Any content works; it fills
+   * a `<th scope="rowgroup">` that spans every column and heads the group's
+   * rows for assistive technology.
+   */
+  renderGroupHeading: (group: TGroup) => ReactNode;
+  /**
+   * Returns a stable key for a group, e.g. `group => String(group.groupId)`.
+   * Defaults to the group's position.
+   */
+  getGroupId?: (group: TGroup, index: number) => string;
+}
+
+/**
+ * @experimental Exported for early feedback; the API may change or be
+ * removed without a major version bump. See https://capitaltg.github.io/vero/
+ *
+ * Pass either `data` (one list of rows) or `groups` with `getGroupRows` and
+ * `renderGroupHeading` (rows in labelled groups).
+ */
+export type DataTableProps<TData, TGroup = unknown> = DataTableBaseProps<TData> &
+  (DataTableFlatProps<TData> | DataTableGroupedProps<TData, TGroup>);

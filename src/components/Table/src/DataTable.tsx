@@ -7,10 +7,11 @@ import {
   useReactTable,
   type Column,
   type OnChangeFn,
+  type Row,
   type SortingState,
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DataTableColumnMeta, DataTableProps } from '../types';
 import {
   Table,
@@ -20,6 +21,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowGroupHeader,
 } from './Table';
 
 const alignClass = {
@@ -61,9 +63,13 @@ function SortIcon({ state }: { state: false | 'asc' | 'desc' }) {
   );
 }
 
-function DataTableInner<TData>(
+function DataTableInner<TData, TGroup>(
   {
     data,
+    groups,
+    getGroupRows,
+    getGroupId,
+    renderGroupHeading,
     columns,
     caption,
     captionHidden = false,
@@ -83,9 +89,24 @@ function DataTableInner<TData>(
     getRowId,
     className,
     ...props
-  }: DataTableProps<TData>,
+  }: DataTableProps<TData, TGroup>,
   ref: React.ForwardedRef<HTMLTableElement>,
 ) {
+  // With `groups`, TanStack gets every group's rows as one flat list, so it
+  // sorts them in one pass; `rowGroup` maps each row's index back to its group.
+  const { rowData, rowGroup } = useMemo(() => {
+    if (!groups || !getGroupRows) return { rowData: data ?? [], rowGroup: null };
+    const flat: TData[] = [];
+    const owner: number[] = [];
+    groups.forEach((group, index) => {
+      for (const row of getGroupRows(group)) {
+        flat.push(row);
+        owner.push(index);
+      }
+    });
+    return { rowData: flat, rowGroup: owner };
+  }, [data, groups, getGroupRows]);
+
   const ariaLabelProp = props['aria-label'];
   const ariaLabelledby = props['aria-labelledby'];
 
@@ -104,7 +125,7 @@ function DataTableInner<TData>(
   );
 
   const table = useReactTable({
-    data,
+    data: rowData,
     columns,
     state: { sorting },
     enableSorting,
@@ -136,6 +157,40 @@ function DataTableInner<TData>(
 
   const rows = table.getRowModel().rows;
   const leafColumnCount = table.getVisibleLeafColumns().length;
+
+  const renderRow = (row: Row<TData>) => (
+    <TableRow key={row.id}>
+      {row.getVisibleCells().map(cell => {
+        const meta = getMeta(cell.column);
+        const isRowHeader = meta?.isRowHeader;
+        const align = meta?.align ?? 'left';
+        const content = flexRender(cell.column.columnDef.cell, cell.getContext());
+
+        // Each cell takes its column's label; the primitives only
+        // render it while the table is stacked.
+        const label = getStackLabel(cell.column);
+
+        return isRowHeader ? (
+          <TableHead key={cell.id} className={alignClass[align]} label={label} scope="row">
+            {content}
+          </TableHead>
+        ) : (
+          <TableCell key={cell.id} className={alignClass[align]} label={label}>
+            {content}
+          </TableCell>
+        );
+      })}
+    </TableRow>
+  );
+
+  // Split the sorted rows back into their groups. `row.index` is the row's
+  // position in `rowData`, so sorting keeps each row with its own group.
+  const groupedRows = useMemo(() => {
+    if (!rowGroup || !groups) return null;
+    const buckets: Row<TData>[][] = groups.map(() => []);
+    for (const row of rows) buckets[rowGroup[row.index]].push(row);
+    return buckets;
+  }, [rows, rowGroup, groups]);
 
   return (
     <>
@@ -217,45 +272,26 @@ function DataTableInner<TData>(
           ))}
         </TableHeader>
 
-        <TableBody>
-          {rows.length === 0 ? (
+        {rows.length === 0 ? (
+          <TableBody>
             <TableRow>
               <TableCell className="text-center text-muted-foreground" colSpan={leafColumnCount}>
                 {emptyState}
               </TableCell>
             </TableRow>
-          ) : (
-            rows.map(row => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map(cell => {
-                  const meta = getMeta(cell.column);
-                  const isRowHeader = meta?.isRowHeader;
-                  const align = meta?.align ?? 'left';
-                  const content = flexRender(cell.column.columnDef.cell, cell.getContext());
-
-                  // Each cell takes its column's label; the primitives only
-                  // render it while the table is stacked.
-                  const label = getStackLabel(cell.column);
-
-                  return isRowHeader ? (
-                    <TableHead
-                      key={cell.id}
-                      className={alignClass[align]}
-                      label={label}
-                      scope="row"
-                    >
-                      {content}
-                    </TableHead>
-                  ) : (
-                    <TableCell key={cell.id} className={alignClass[align]} label={label}>
-                      {content}
-                    </TableCell>
-                  );
-                })}
-              </TableRow>
-            ))
-          )}
-        </TableBody>
+          </TableBody>
+        ) : groupedRows && groups && renderGroupHeading ? (
+          groups.map((group, index) => (
+            <TableBody key={getGroupId?.(group, index) ?? index}>
+              <TableRowGroupHeader colSpan={leafColumnCount}>
+                {renderGroupHeading(group)}
+              </TableRowGroupHeader>
+              {groupedRows[index].map(renderRow)}
+            </TableBody>
+          ))
+        ) : (
+          <TableBody>{rows.map(renderRow)}</TableBody>
+        )}
 
         {footer != null ? (
           <TableFooter>
@@ -283,10 +319,12 @@ DataTableBase.displayName = 'DataTable';
  *
  * Config-driven, accessible table. Pass `data` + `columns` and it renders
  * through the `Table` primitives — with column grouping, row headers,
- * sorting, and scroll / stacked responsive behavior built in.
+ * sorting, and scroll / stacked responsive behavior built in. Pass `groups`
+ * (with `getGroupRows` and `renderGroupHeading`) instead of `data` to render
+ * the rows in labelled groups.
  */
-const DataTable = DataTableBase as unknown as <TData>(
-  props: DataTableProps<TData> & { ref?: React.ForwardedRef<HTMLTableElement> },
+const DataTable = DataTableBase as unknown as <TData, TGroup = unknown>(
+  props: DataTableProps<TData, TGroup> & { ref?: React.ForwardedRef<HTMLTableElement> },
 ) => React.ReactElement;
 
 export { DataTable };

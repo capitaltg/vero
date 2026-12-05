@@ -5,6 +5,7 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   tableCaptionClasses,
   tableCellVariants,
+  tableRowGroupHeaderClasses,
   tableStackClasses,
   tableStripeClass,
   tableVariants,
@@ -15,6 +16,7 @@ import type {
   TableCellProps,
   TableHeadProps,
   TableProps,
+  TableRowGroupHeaderProps,
   TableRowProps,
   TableSectionProps,
   TableStackedStyle,
@@ -356,4 +358,50 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
 );
 TableCell.displayName = 'TableCell';
 
-export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow };
+/**
+ * The heading row of a row group: a `<tr>` holding one full-width
+ * `<th scope="rowgroup">`, which heads every row in its `<tbody>` for
+ * assistive technology. Put it first in a `TableBody`, one group per body.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
+ */
+const TableRowGroupHeader = React.forwardRef<HTMLTableCellElement, TableRowGroupHeaderProps>(
+  ({ className, ...props }, ref) => {
+    const { variant, density, stickyHeader } = useContext(TableContext);
+    const stacked = useStackClasses('body');
+    // Not a `TableRow`: the heading row stays out of the card styling and out
+    // of the striping count (which counts `.vero-table-row`s).
+    return (
+      <tr className="vero-table-row-group-header-row">
+        <th
+          ref={ref}
+          className={cn(
+            'vero-table-row-group-header',
+            tableCellVariants({ kind: 'th', section: 'body', variant, density, stickyHeader }),
+            tableRowGroupHeaderClasses,
+            stacked?.rowGroupHeader,
+            className,
+          )}
+          scope="rowgroup"
+          {...props}
+        />
+      </tr>
+    );
+  },
+);
+TableRowGroupHeader.displayName = 'TableRowGroupHeader';
+
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableRowGroupHeader,
+};

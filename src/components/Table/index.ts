@@ -12,9 +12,11 @@ export {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowGroupHeader,
 } from './src/Table';
 
 export type {
+  DataTableBaseProps,
   DataTableColumnDef,
   DataTableColumnMeta,
   DataTableProps,
@@ -23,6 +25,7 @@ export type {
   TableHeadProps,
   TableProps,
   TableResponsive,
+  TableRowGroupHeaderProps,
   TableRowProps,
   TableSectionProps,
   TableStackBreakpoint,

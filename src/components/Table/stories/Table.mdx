@@ -512,8 +512,37 @@ the end of this page lists the props of `Table`, `TableCaption`, `TableHead` and
         the header is JSX, or when the header is too long to repeat on every card.
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>headerClassName</code>
+      </td>
+      <td>
+        <code>string</code>
+      </td>
+      <td>
+        Classes for the column's header cell, merged after Vero's own. On a column group, they apply
+        to the group's header.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>cellClassName</code>
+      </td>
+      <td>
+        <code>string</code>
+      </td>
+      <td>
+        Classes for each of the column's body cells (row headers included), merged after Vero's own.
+      </td>
+    </tr>
   </tbody>
 </table>
+
+`headerClassName` and `cellClassName` style the cell itself, so a background fills the whole cell,
+padding included. Styling the `header` or `cell` content instead only colors the text's own box.
+Here they shade the row-header column and tint the salary column:
+
+<Canvas of={DataTableStories.ColumnClasses} />
 
 Type your column array as `DataTableColumnDef<T>[]` (exported from Vero) to get autocomplete and
 typo checking on these fields. Plain TanStack `ColumnDef` arrays and `createColumnHelper` output

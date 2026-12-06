@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { DataTableAccent } from '../demos/DataTableAccent';
 import sourceAccent from '../demos/DataTableAccent.tsx?raw';
+import { DataTableColumnClasses } from '../demos/DataTableColumnClasses';
+import sourceColumnClasses from '../demos/DataTableColumnClasses.tsx?raw';
 import { DataTableColumnGroups } from '../demos/DataTableColumnGroups';
 import sourceColumnGroups from '../demos/DataTableColumnGroups.tsx?raw';
 import { DataTableDefault } from '../demos/DataTableDefault';
@@ -110,6 +112,15 @@ export const Default: Story = {
 export const Sortable: Story = {
   render: () => <DataTableSortable />,
   parameters: withSource(sourceSortable),
+};
+
+/**
+ * Per-column classes: `meta.headerClassName` and `meta.cellClassName` style a
+ * column's header and body cells, merged after Vero's own classes.
+ */
+export const ColumnClasses: Story = {
+  render: () => <DataTableColumnClasses />,
+  parameters: withSource(sourceColumnClasses),
 };
 
 /** Nested column definitions produce multi-level headers. */

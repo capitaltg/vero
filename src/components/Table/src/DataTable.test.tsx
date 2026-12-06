@@ -6,6 +6,7 @@ import { axe } from 'vitest-axe';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import type { DataTableColumnDef } from '../types';
 import { DataTableAccent } from '../demos/DataTableAccent';
+import { DataTableColumnClasses } from '../demos/DataTableColumnClasses';
 import { DataTableRowGroups } from '../demos/DataTableRowGroups';
 import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
 import {
@@ -445,6 +446,40 @@ describe('DataTable', () => {
         />,
       );
       expect(screen.getByRole('columnheader', { name: 'Salary' })).toBeInTheDocument();
+    });
+  });
+  describe('column classes', () => {
+    it('merges meta.headerClassName and meta.cellClassName onto the cells', () => {
+      render(<DataTableColumnClasses />);
+      expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveClass('bg-muted');
+      expect(screen.getByRole('rowheader', { name: 'Ada Lovelace' })).toHaveClass('bg-muted');
+      expect(screen.getByRole('cell', { name: '$145,000' })).toHaveClass(
+        'font-semibold',
+        'text-primary',
+        'text-right',
+      );
+      expect(screen.getByRole('columnheader', { name: 'Salary' })).not.toHaveClass('text-primary');
+    });
+
+    it("applies a group column's headerClassName to the group header", () => {
+      render(
+        <DataTable
+          aria-label="Grouped"
+          columns={[
+            { accessorKey: 'name', header: 'Name' },
+            {
+              header: 'Pay',
+              meta: { headerClassName: 'group-header-class' },
+              columns: [{ accessorKey: 'salary', header: 'Salary' }],
+            },
+          ]}
+          data={[{ name: 'Ada', salary: 1 }]}
+        />,
+      );
+      expect(screen.getByRole('columnheader', { name: 'Pay' })).toHaveClass('group-header-class');
+      expect(screen.getByRole('columnheader', { name: 'Salary' })).not.toHaveClass(
+        'group-header-class',
+      );
     });
   });
 });

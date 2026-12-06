@@ -234,7 +234,7 @@ function DataTableInner<TData, TGroup>(
           return isRowHeader ? (
             <TableHead
               key={cell.id}
-              className={alignClass[align]}
+              className={cn(alignClass[align], meta?.cellClassName)}
               headers={headers}
               id={ownId}
               label={label}
@@ -243,7 +243,12 @@ function DataTableInner<TData, TGroup>(
               {content}
             </TableHead>
           ) : (
-            <TableCell key={cell.id} className={alignClass[align]} headers={headers} label={label}>
+            <TableCell
+              key={cell.id}
+              className={cn(alignClass[align], meta?.cellClassName)}
+              headers={headers}
+              label={label}
+            >
               {content}
             </TableCell>
           );
@@ -285,7 +290,8 @@ function DataTableInner<TData, TGroup>(
               {headerGroup.headers.map(header => {
                 const canSort = enableSorting && header.column.getCanSort();
                 const sorted = header.column.getIsSorted();
-                const align = getMeta(header.column)?.align ?? 'left';
+                const meta = getMeta(header.column);
+                const align = meta?.align ?? 'left';
                 const scope = header.colSpan > 1 ? 'colgroup' : 'col';
 
                 // A placeholder header exists only to keep grouped columns
@@ -308,7 +314,7 @@ function DataTableInner<TData, TGroup>(
                             ? 'descending'
                             : 'none'
                     }
-                    className={alignClass[align]}
+                    className={cn(alignClass[align], meta?.headerClassName)}
                     colSpan={header.colSpan}
                     id={headerIds.get(header.column.id)}
                     scope={scope}

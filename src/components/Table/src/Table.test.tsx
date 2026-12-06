@@ -113,7 +113,7 @@ describe('Table (primitives)', () => {
       const row = screen.getByText('Engineering').parentElement;
       expect(row).not.toHaveClass('vero-table-row', 'max-md:border-b-4');
       expect(screen.getByRole('cell', { name: /Ada/ })).toHaveClass(
-        'md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted',
+        'md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200',
       );
     });
   });
@@ -367,7 +367,8 @@ describe('Table (primitives)', () => {
     it('stripes body cells, only above the breakpoint when stacked', () => {
       const { rerender } = renderTable({ striped: true });
       expect(screen.getByRole('cell', { name: /Engineer/ })).toHaveClass(
-        '[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted',
+        '[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200',
+        'dark:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted',
       );
 
       rerender(
@@ -380,8 +381,8 @@ describe('Table (primitives)', () => {
         </Table>,
       );
       const cell = screen.getByRole('cell', { name: /Engineer/ });
-      expect(cell).toHaveClass('md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted');
-      expect(cell).not.toHaveClass('[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted');
+      expect(cell).toHaveClass('md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200');
+      expect(cell).not.toHaveClass('[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200');
     });
 
     it("does not pass a table's settings to a table nested inside it", () => {

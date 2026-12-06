@@ -140,12 +140,17 @@ export const tableCellVariants = cva('', {
 });
 
 /**
- * Tints every other body row's data cells for `striped` tables. Rows are
+ * Tints every other body row's cells for `striped` tables. Rows are
  * counted with `nth-child(even of .vero-table-row)`, so a group's heading row
  * ({@link tableRowGroupHeaderVariants}) doesn't shift the stripes, and each group
  * starts unstriped.
+ *
+ * The tint is `base-200`, the same light gray as USWDS's stripe
+ * (`base-lightest`). The base colors don't change in dark mode, so `.dark`
+ * uses `muted` instead.
  */
-export const tableStripeClass = tw`[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`;
+export const tableStripeClass = tw`[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
+dark:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`;
 
 /**
  * A group heading's own styling, on top of the body `<th>` classes from
@@ -237,7 +242,8 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     row: tw`max-sm:border-0 max-sm:border-b-4 max-sm:border-base-500`,
     cell: tw`max-sm:block max-sm:w-full max-sm:border-b-0 max-sm:text-left max-sm:first:border-t-0
     max-sm:[tr:first-child>&]:first:border-t-4 max-sm:[tr:first-child>&]:first:border-base-500`,
-    stripe: tw`sm:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
+    stripe: tw`sm:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
+    dark:sm:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-sm:pb-3`,
     label: tw`hidden pb-1 font-bold max-sm:block`,
     headingCell: tw`max-sm:first:px-4 max-sm:first:py-3 max-sm:first:text-lg max-sm:first:font-bold`,
@@ -250,7 +256,8 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     row: tw`max-md:border-0 max-md:border-b-4 max-md:border-base-500`,
     cell: tw`max-md:block max-md:w-full max-md:border-b-0 max-md:text-left max-md:first:border-t-0
     max-md:[tr:first-child>&]:first:border-t-4 max-md:[tr:first-child>&]:first:border-base-500`,
-    stripe: tw`md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
+    stripe: tw`md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
+    dark:md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-md:pb-3`,
     label: tw`hidden pb-1 font-bold max-md:block`,
     headingCell: tw`max-md:first:px-4 max-md:first:py-3 max-md:first:text-lg max-md:first:font-bold`,
@@ -263,7 +270,8 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     row: tw`max-lg:border-0 max-lg:border-b-4 max-lg:border-base-500`,
     cell: tw`max-lg:block max-lg:w-full max-lg:border-b-0 max-lg:text-left max-lg:first:border-t-0
     max-lg:[tr:first-child>&]:first:border-t-4 max-lg:[tr:first-child>&]:first:border-base-500`,
-    stripe: tw`lg:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
+    stripe: tw`lg:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
+    dark:lg:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-lg:pb-3`,
     label: tw`hidden pb-1 font-bold max-lg:block`,
     headingCell: tw`max-lg:first:px-4 max-lg:first:py-3 max-lg:first:text-lg max-lg:first:font-bold`,

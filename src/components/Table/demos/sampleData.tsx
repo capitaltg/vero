@@ -107,6 +107,6 @@ export const departmentNames: Record<number, string> = {
 };
 
 /** `personColumns` without `role`, which the department headings already cover. */
-export const departmentColumns = personColumns.filter(
+export const departmentColumns: DataTableColumnDef<Person>[] = personColumns.filter(
   column => !('accessorKey' in column) || column.accessorKey !== 'role',
 );

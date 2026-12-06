@@ -135,8 +135,8 @@ export type TableStackedStyle = 'default' | 'headers';
  * - `all`: a line around every cell, as USWDS draws a table by default.
  * - `inner`: lines between rows and columns, but no outer edge. For a table
  *   inside a container that draws its own edge.
- * - `rows` (default): a line under each row, with a heavier rule under the
- *   headers (USWDS `usa-table--borderless`).
+ * - `rows` (default): a line under the headers and under each row (USWDS
+ *   `usa-table--borderless`).
  * - `columns`: lines between columns only.
  * - `none`: no lines.
  */

@@ -51,6 +51,16 @@ export interface DataTableColumnMeta {
    * otherwise the column id.
    */
   stackedLabel?: string;
+  /**
+   * Classes for this column's header cell, merged after Vero's own (so they win
+   * where two conflict). On a column group, they apply to the group's header.
+   */
+  headerClassName?: string;
+  /**
+   * Classes for each of this column's body cells, merged after Vero's own (so
+   * they win where two conflict). Applies to row headers too.
+   */
+  cellClassName?: string;
 }
 
 /**

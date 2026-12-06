@@ -86,7 +86,8 @@ function DataTableInner<TData, TGroup>(
     responsive = 'scroll',
     stackBreakpoint = 'md',
     stackedStyle = 'default',
-    variant,
+    borders,
+    accent,
     striped,
     density,
     stickyHeader,
@@ -264,8 +265,10 @@ function DataTableInner<TData, TGroup>(
     <>
       <Table
         ref={ref}
+        accent={accent}
         aria-label={ariaLabelProp}
         aria-labelledby={ariaLabelledby}
+        borders={borders}
         caption={caption}
         captionHidden={captionHidden}
         className={className}
@@ -275,7 +278,6 @@ function DataTableInner<TData, TGroup>(
         stackedStyle={stackedStyle}
         stickyHeader={stickyHeader}
         striped={striped}
-        variant={variant}
       >
         <TableHeader>
           {headerGroups.map(headerGroup => (

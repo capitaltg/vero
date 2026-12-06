@@ -38,10 +38,11 @@ const meta = {
     },
   },
   argTypes: {
-    variant: {
+    borders: {
       control: 'radio',
-      options: ['bordered', 'borderless'],
+      options: ['all', 'inner', 'rows', 'columns', 'none'],
     },
+    accent: { control: 'boolean' },
     striped: { control: 'boolean' },
     density: {
       control: 'radio',
@@ -75,11 +76,17 @@ const withSource = (code: string) => ({
 });
 
 /**
- * Interactive example — change `variant`, `striped`, `density`, and
+ * Interactive example — change `borders`, `accent`, `striped`, `density`, and
  * `responsive` in the Controls panel to see them applied live.
  */
 export const Playground: Story = {
-  args: { variant: 'bordered', striped: false, density: 'default', responsive: 'none' },
+  args: {
+    borders: 'all',
+    accent: false,
+    striped: false,
+    density: 'default',
+    responsive: 'none',
+  },
   render: args => (
     <Table {...args} aria-label="Fruit inventory">
       <TableCaption>Fruit inventory</TableCaption>
@@ -143,7 +150,7 @@ export const RowGroupSections: Story = {
 };
 
 /**
- * The `variant` (bordered / borderless), `striped`, and `density` style
+ * The `borders`, `accent`, `striped`, and `density` style
  * options.
  */
 export const StyleVariants: Story = {

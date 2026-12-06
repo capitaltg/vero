@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import type { DataTableColumnDef } from '../types';
+import { DataTableAccent } from '../demos/DataTableAccent';
 import { DataTableRowGroups } from '../demos/DataTableRowGroups';
 import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
 import {
@@ -24,6 +25,11 @@ describe('DataTable', () => {
       const { container } = render(
         <DataTable caption="Team roster" columns={personColumns} data={people} />,
       );
+      expectNoViolations(await axe(container));
+    });
+
+    it('has no violations with row borders and accent', async () => {
+      const { container } = render(<DataTableAccent />);
       expectNoViolations(await axe(container));
     });
 

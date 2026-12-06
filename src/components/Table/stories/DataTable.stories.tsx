@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { DataTableAccent } from '../demos/DataTableAccent';
+import sourceAccent from '../demos/DataTableAccent.tsx?raw';
 import { DataTableColumnGroups } from '../demos/DataTableColumnGroups';
 import sourceColumnGroups from '../demos/DataTableColumnGroups.tsx?raw';
 import { DataTableDefault } from '../demos/DataTableDefault';
@@ -50,7 +52,8 @@ const meta = {
   args: { data: [], columns: [] },
   argTypes: {
     enableSorting: { control: 'boolean', description: 'Enable column sorting.' },
-    variant: { control: 'radio', options: ['bordered', 'borderless'] },
+    borders: { control: 'radio', options: ['all', 'inner', 'rows', 'columns', 'none'] },
+    accent: { control: 'boolean' },
     striped: { control: 'boolean' },
     density: { control: 'radio', options: ['default', 'compact'] },
     responsive: { control: 'radio', options: ['scroll', 'stack', 'none'] },
@@ -72,14 +75,15 @@ const withSource = (code: string) => ({
 });
 
 /**
- * Interactive example — toggle `enableSorting`, `striped`, `variant`,
+ * Interactive example — toggle `enableSorting`, `striped`, `borders`, `accent`,
  * `density`, and `responsive` in the Controls panel to see them applied live.
  */
 export const Playground: Story = {
   args: {
     caption: 'Team roster',
     enableSorting: false,
-    variant: 'bordered',
+    borders: 'all',
+    accent: false,
     striped: false,
     density: 'default',
     responsive: 'scroll',
@@ -135,6 +139,15 @@ export const RowGroupsStacked: Story = {
     ...withSource(sourceRowGroupsStacked),
     viewport: { defaultViewport: 'mobile2' },
   },
+};
+
+/**
+ * `borders="rows"` with `accent`, on row groups: row lines only, with the header rule and
+ * group headings in the theme's primary color.
+ */
+export const Accent: Story = {
+  render: () => <DataTableAccent />,
+  parameters: withSource(sourceAccent),
 };
 
 /**

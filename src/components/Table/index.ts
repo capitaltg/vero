@@ -20,6 +20,7 @@ export type {
   DataTableColumnDef,
   DataTableColumnMeta,
   DataTableProps,
+  TableBorders,
   TableCaptionProps,
   TableCellProps,
   TableHeadProps,
@@ -30,4 +31,5 @@ export type {
   TableSectionProps,
   TableStackBreakpoint,
   TableStackedStyle,
+  TableStyleProps,
 } from './types';

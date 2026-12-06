@@ -22,9 +22,12 @@ export const tableVariants = cva(
   tw`vero-table w-full border-collapse text-left align-top text-sm text-foreground`,
   {
     variants: {
-      variant: {
-        bordered: '',
-        borderless: '',
+      borders: {
+        all: '',
+        inner: '',
+        rows: '',
+        columns: '',
+        none: '',
       },
       striped: {
         true: '',
@@ -47,11 +50,11 @@ export const tableVariants = cva(
     },
     compoundVariants: [
       // border-collapse: separate drops the table's own outer edge, so a
-      // bordered sticky table draws it back on the <table> itself.
-      { stickyHeader: true, variant: 'bordered', class: tw`border border-base-500` },
+      // fully bordered sticky table draws it back on the <table> itself.
+      { stickyHeader: true, borders: 'all', class: tw`border border-base-500` },
     ],
     defaultVariants: {
-      variant: 'bordered',
+      borders: 'all',
       striped: false,
       density: 'default',
       stickyHeader: false,
@@ -81,9 +84,27 @@ export const tableCellVariants = cva('', {
       body: '',
       foot: '',
     },
-    variant: {
-      bordered: tw`border border-base-500`,
-      borderless: tw`border-0`,
+    /**
+     * Which lines the table draws. `inner` is `all` without the table's outer
+     * edge: the cells along each edge drop that side. The tables collapse their
+     * borders, where a drawn line beats a missing one, so dropping a side never
+     * hides a line the neighbouring cell draws (a header row's rule, or the
+     * line beside a cell that spans rows).
+     */
+    borders: {
+      all: tw`border border-base-500`,
+      inner: tw`border border-base-500 first:border-l-0 last:border-r-0
+      [tbody:first-of-type>tr:first-child>&]:border-t-0
+      [tbody:last-of-type>tr:last-child>&]:border-b-0 [tfoot>tr:last-child>&]:border-b-0
+      [thead>tr:first-child>&]:border-t-0`,
+      rows: tw`border-0`,
+      columns: tw`border-0 border-x border-base-500 first:border-l-0 last:border-r-0`,
+      none: tw`border-0`,
+    },
+    /** Draws the rule under the column headers in the primary color. */
+    accent: {
+      true: '',
+      false: '',
     },
     density: {
       default: tw`px-4 py-2`,
@@ -95,21 +116,32 @@ export const tableCellVariants = cva('', {
     },
   },
   compoundVariants: [
-    { kind: 'th', section: 'head', class: tw`bg-muted text-foreground` },
-    { kind: 'th', section: 'body', class: tw`bg-muted align-middle` },
-    { variant: 'borderless', section: 'body', class: tw`border-b border-input` },
-    { variant: 'borderless', kind: 'th', section: 'body', class: tw`bg-transparent` },
+    { kind: 'th', section: 'head', class: tw`text-foreground` },
+    { kind: 'th', section: 'body', class: tw`align-middle` },
+    // rows (USWDS `usa-table--borderless`): a heavier rule under the headers,
+    // and a line under every body row.
+    // The line uses `muted`, which is the same light gray in the default and
+    // USWDS themes (`--input` is a dark form-border gray under USWDS).
+    { borders: 'rows', section: 'body', class: tw`border-b border-muted` },
     {
-      variant: 'borderless',
+      borders: 'rows',
       kind: 'th',
       section: 'head',
-      class: tw`border-b-2 border-base-500 bg-transparent`,
+      class: tw`border-b-2 border-base-500`,
+    },
+    // After the rows rule, so the primary color wins it.
+    {
+      accent: true,
+      kind: 'th',
+      section: 'head',
+      class: tw`border-b-2 border-b-primary dark:border-b-primary-300`,
     },
     { stickyHeader: true, kind: 'th', section: 'head', class: tw`sticky top-0 z-10` },
     { stickyHeader: true, section: 'body', class: tw`[tr:last-child>&]:border-b-0` },
   ],
   defaultVariants: {
-    variant: 'bordered',
+    borders: 'all',
+    accent: false,
     density: 'default',
     stickyHeader: false,
   },
@@ -118,19 +150,37 @@ export const tableCellVariants = cva('', {
 /**
  * Tints every other body row's data cells for `striped` tables. Rows are
  * counted with `nth-child(even of .vero-table-row)`, so a group's heading row
- * ({@link tableRowGroupHeaderClasses}) doesn't shift the stripes, and each group
+ * ({@link tableRowGroupHeaderVariants}) doesn't shift the stripes, and each group
  * starts unstriped.
  */
 export const tableStripeClass = tw`[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`;
 
 /**
  * A group heading's own styling, on top of the body `<th>` classes from
- * {@link tableCellVariants}: a shaded, full-width bar in both variants. Row
- * headers share the shading, so a heavier top rule marks where each group
- * starts (stacked mode swaps it for the card rule).
+ * {@link tableCellVariants}: bold text across the full width. With grid lines a
+ * heavier top rule marks where each group starts; with `rows` or `none`, extra
+ * room above it does. `accent` sets the text in the primary color. Stacked mode
+ * swaps the top rule for the card rule.
+ *
+ * The primary color is too dark to read as text on the `.dark` background, so
+ * it steps up to `primary-300` there (about 6:1).
  */
-export const tableRowGroupHeaderClasses = tw`border-t-2 border-t-base-500 bg-muted text-left
-align-middle font-bold`;
+export const tableRowGroupHeaderVariants = cva(tw`text-left align-middle font-bold`, {
+  variants: {
+    borders: {
+      all: tw`border-t-2 border-t-base-500`,
+      inner: tw`border-t-2 border-t-base-500`,
+      columns: tw`border-t-2 border-t-base-500`,
+      rows: tw`pt-5`,
+      none: tw`pt-5`,
+    },
+    accent: {
+      true: tw`text-primary dark:text-primary-300`,
+      false: '',
+    },
+  },
+  defaultVariants: { borders: 'all', accent: false },
+});
 
 /** Classes each primitive applies to itself while its table is stacked. */
 export interface TableStackClasses {
@@ -140,8 +190,6 @@ export interface TableStackClasses {
   row: string;
   /** Every body cell (`<td>` and row-header `<th>`). */
   cell: string;
-  /** Body `<th>` (row headers) only. */
-  headerCell: string;
   /**
    * The `striped` tint, scoped to at and above the breakpoint so a card never
    * carries a stripe — and so there is nothing for the card heading to undo.
@@ -160,6 +208,11 @@ export interface TableStackClasses {
    * same heavy rule that separates cards.
    */
   rowGroupHeader: string;
+  /**
+   * Body cells when `borders` isn't `all`: drops the side lines, which would
+   * otherwise leave stray edges on some cells of a card.
+   */
+  sidelessCell: string;
 }
 
 /**
@@ -200,41 +253,38 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     row: tw`max-sm:border-0 max-sm:border-b-4 max-sm:border-base-500`,
     cell: tw`max-sm:block max-sm:w-full max-sm:border-b-0 max-sm:text-left max-sm:first:border-t-0
     max-sm:[tr:first-child>&]:first:border-t-4 max-sm:[tr:first-child>&]:first:border-base-500`,
-    headerCell: tw`max-sm:bg-transparent`,
     stripe: tw`sm:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-sm:pb-3`,
     label: tw`hidden pb-1 font-bold max-sm:block`,
-    headingCell: tw`max-sm:first:bg-muted max-sm:first:px-4 max-sm:first:py-3 max-sm:first:text-lg
-    max-sm:first:font-bold`,
+    headingCell: tw`max-sm:first:px-4 max-sm:first:py-3 max-sm:first:text-lg max-sm:first:font-bold`,
     headingLabel: tw`max-sm:[tr>:first-child>&]:hidden`,
     rowGroupHeader: tw`max-sm:block max-sm:w-full max-sm:border-t-4 max-sm:border-base-500`,
+    sidelessCell: tw`max-sm:border-x-0`,
   },
   md: {
     header: tw`max-md:hidden`,
     row: tw`max-md:border-0 max-md:border-b-4 max-md:border-base-500`,
     cell: tw`max-md:block max-md:w-full max-md:border-b-0 max-md:text-left max-md:first:border-t-0
     max-md:[tr:first-child>&]:first:border-t-4 max-md:[tr:first-child>&]:first:border-base-500`,
-    headerCell: tw`max-md:bg-transparent`,
     stripe: tw`md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-md:pb-3`,
     label: tw`hidden pb-1 font-bold max-md:block`,
-    headingCell: tw`max-md:first:bg-muted max-md:first:px-4 max-md:first:py-3 max-md:first:text-lg
-    max-md:first:font-bold`,
+    headingCell: tw`max-md:first:px-4 max-md:first:py-3 max-md:first:text-lg max-md:first:font-bold`,
     headingLabel: tw`max-md:[tr>:first-child>&]:hidden`,
     rowGroupHeader: tw`max-md:block max-md:w-full max-md:border-t-4 max-md:border-base-500`,
+    sidelessCell: tw`max-md:border-x-0`,
   },
   lg: {
     header: tw`max-lg:hidden`,
     row: tw`max-lg:border-0 max-lg:border-b-4 max-lg:border-base-500`,
     cell: tw`max-lg:block max-lg:w-full max-lg:border-b-0 max-lg:text-left max-lg:first:border-t-0
     max-lg:[tr:first-child>&]:first:border-t-4 max-lg:[tr:first-child>&]:first:border-base-500`,
-    headerCell: tw`max-lg:bg-transparent`,
     stripe: tw`lg:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-lg:pb-3`,
     label: tw`hidden pb-1 font-bold max-lg:block`,
-    headingCell: tw`max-lg:first:bg-muted max-lg:first:px-4 max-lg:first:py-3 max-lg:first:text-lg
-    max-lg:first:font-bold`,
+    headingCell: tw`max-lg:first:px-4 max-lg:first:py-3 max-lg:first:text-lg max-lg:first:font-bold`,
     headingLabel: tw`max-lg:[tr>:first-child>&]:hidden`,
     rowGroupHeader: tw`max-lg:block max-lg:w-full max-lg:border-t-4 max-lg:border-base-500`,
+    sidelessCell: tw`max-lg:border-x-0`,
   },
 };

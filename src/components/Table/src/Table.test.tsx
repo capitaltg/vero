@@ -81,6 +81,26 @@ describe('Table (primitives)', () => {
       expect(container.querySelector('tbody tr')).toContainElement(heading);
     });
 
+    it('is unshaded, with a top rule under grid lines and room above it under row lines', () => {
+      const heading = (props: React.ComponentProps<typeof Table>) => {
+        const { unmount } = render(
+          <Table aria-label="Employees" {...props}>
+            <TableBody>
+              <TableRowGroupHeader colSpan={1}>Engineering</TableRowGroupHeader>
+            </TableBody>
+          </Table>,
+        );
+        const classes = screen.getByText('Engineering').className;
+        unmount();
+        return classes;
+      };
+      expect(heading({})).not.toContain('bg-muted');
+      expect(heading({})).toContain('border-t-2');
+      expect(heading({ borders: 'rows' })).toContain('pt-5');
+      expect(heading({ borders: 'rows', accent: true })).toContain('text-primary');
+      expect(heading({ accent: true })).toContain('dark:text-primary-300');
+    });
+
     it('does not shift the stripes or count as a card', () => {
       render(
         <Table striped aria-label="Employees" responsive="stack">
@@ -259,7 +279,7 @@ describe('Table (primitives)', () => {
       expect(screen.getByRole('cell', { name: 'Engineer' })).toHaveClass('border', 'px-4');
 
       rerender(
-        <Table aria-label="Employees" density="compact" variant="borderless">
+        <Table aria-label="Employees" borders="rows" density="compact">
           <TableBody>
             <TableRow>
               <TableCell>Engineer</TableCell>
@@ -268,8 +288,69 @@ describe('Table (primitives)', () => {
         </Table>,
       );
       const cell = screen.getByRole('cell', { name: 'Engineer' });
-      expect(cell).toHaveClass('border-b', 'border-input', 'px-3');
+      expect(cell).toHaveClass('border-b', 'border-muted', 'px-3');
       expect(cell).not.toHaveClass('border-base-500');
+    });
+
+    it('drops the outer edge for inner borders', () => {
+      renderTable({ borders: 'inner' });
+      const cell = screen.getByRole('cell', { name: 'Engineer' });
+      expect(cell).toHaveClass(
+        'border',
+        'first:border-l-0',
+        'last:border-r-0',
+        '[tbody:first-of-type>tr:first-child>&]:border-t-0',
+        '[tbody:last-of-type>tr:last-child>&]:border-b-0',
+      );
+      expect(screen.getByRole('columnheader', { name: 'Role' })).toHaveClass(
+        '[thead>tr:first-child>&]:border-t-0',
+      );
+    });
+
+    it('draws only the lines between columns for column borders', () => {
+      renderTable({ borders: 'columns' });
+      const cell = screen.getByRole('cell', { name: 'Engineer' });
+      expect(cell).toHaveClass('border-x', 'first:border-l-0', 'last:border-r-0');
+      expect(cell).not.toHaveClass('border', 'border-b');
+    });
+
+    it('draws no lines for borders="none"', () => {
+      renderTable({ borders: 'none' });
+      expect(screen.getByRole('cell', { name: 'Engineer' })).toHaveClass('border-0');
+      expect(screen.getByRole('columnheader', { name: 'Role' })).not.toHaveClass('border-b-2');
+    });
+
+    it('draws the header rule in the primary color with accent, under any borders', () => {
+      const { rerender } = renderTable({ accent: true, borders: 'rows' });
+      const header = () => screen.getByRole('columnheader', { name: 'Role' });
+      expect(header()).toHaveClass('border-b-2', 'border-b-primary', 'dark:border-b-primary-300');
+
+      rerender(
+        <Table accent aria-label="Employees">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Role</TableHead>
+            </TableRow>
+          </TableHeader>
+        </Table>,
+      );
+      expect(header()).toHaveClass('border', 'border-b-2', 'border-b-primary');
+    });
+
+    it('drops side lines on stacked cards unless every cell is bordered', () => {
+      const { rerender } = renderTable({ borders: 'inner', responsive: 'stack' });
+      expect(screen.getByRole('cell', { name: /Engineer/ })).toHaveClass('max-md:border-x-0');
+
+      rerender(
+        <Table aria-label="Employees" responsive="stack">
+          <TableBody>
+            <TableRow>
+              <TableCell label="Role">Engineer</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      expect(screen.getByRole('cell', { name: /Engineer/ })).not.toHaveClass('max-md:border-x-0');
     });
 
     it("lets a cell's own classes override the base styling", () => {
@@ -301,7 +382,7 @@ describe('Table (primitives)', () => {
 
     it("does not pass a table's settings to a table nested inside it", () => {
       render(
-        <Table striped aria-label="Outer" density="compact" variant="borderless">
+        <Table striped aria-label="Outer" borders="rows" density="compact">
           <TableBody>
             <TableRow>
               <TableCell>

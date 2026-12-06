@@ -245,8 +245,9 @@ export type TableRowProps = HTMLAttributes<HTMLTableRowElement>;
 export interface TableHeadProps extends ThHTMLAttributes<HTMLTableCellElement> {
   /**
    * The header's scope. Use `col` for column headers, `row` for row headers,
-   * and `colgroup`/`rowgroup` for headers that span a group.
-   * @default 'col'
+   * and `colgroup`/`rowgroup` for headers that span a group. Defaults from
+   * where the header sits: `col` in `TableHeader` (`colgroup` when it spans
+   * more than one column), and `row` in `TableBody` and `TableFooter`.
    */
   scope?: 'col' | 'row' | 'colgroup' | 'rowgroup';
   /**

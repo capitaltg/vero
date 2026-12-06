@@ -309,8 +309,9 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
 TableRow.displayName = 'TableRow';
 
 /**
- * `<th>` for a `Table`. Set `scope="row"` on the header cell of each row,
- * and `label` on body cells when the table stacks.
+ * `<th>` for a `Table`. Its `scope` defaults from where it sits: `col` in
+ * `TableHeader` (`colgroup` when it spans columns), and `row` in `TableBody`
+ * and `TableFooter`. Set `label` on body cells when the table stacks.
  *
  * Exported for early feedback; the API may change or be removed without a major
  * version bump. See https://capitaltg.github.io/vero/
@@ -318,13 +319,20 @@ TableRow.displayName = 'TableRow';
  * @experimental
  */
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
-  ({ className, scope = 'col', label, children, ...props }, ref) => {
+  ({ className, scope, label, children, ...props }, ref) => {
     const cell = useCellStyles('th', label);
+    const section = useContext(TableSectionContext);
+    const defaultScope =
+      section === 'body' || section === 'foot'
+        ? 'row'
+        : Number(props.colSpan ?? 1) > 1
+          ? 'colgroup'
+          : 'col';
     return (
       <th
         ref={ref}
         className={cn('vero-table-head', cell.className, className)}
-        scope={scope}
+        scope={scope ?? defaultScope}
         {...props}
       >
         {cell.labelElement}

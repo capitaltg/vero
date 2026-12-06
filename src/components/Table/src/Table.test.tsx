@@ -12,6 +12,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -69,6 +70,65 @@ describe('Table (primitives)', () => {
     const firstHalf = screen.getByRole('columnheader', { name: 'First half' });
     expect(firstHalf).toHaveAttribute('scope', 'colgroup');
     expect(firstHalf).toHaveAttribute('colspan', '2');
+  });
+
+  describe('TableHead scope', () => {
+    it('defaults from the section the header sits in', () => {
+      render(
+        <Table aria-label="Revenue">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Quarter</TableHead>
+              <TableHead colSpan={2}>Revenue</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableHead>Q1</TableHead>
+              <TableCell>1</TableCell>
+              <TableCell>2</TableCell>
+            </TableRow>
+          </TableBody>
+          <TableFooter>
+            <TableRow>
+              <TableHead>Total</TableHead>
+              <TableCell>1</TableCell>
+              <TableCell>2</TableCell>
+            </TableRow>
+          </TableFooter>
+        </Table>,
+      );
+      expect(screen.getByText('Quarter')).toHaveAttribute('scope', 'col');
+      expect(screen.getByText('Revenue')).toHaveAttribute('scope', 'colgroup');
+      expect(screen.getByText('Q1')).toHaveAttribute('scope', 'row');
+      expect(screen.getByText('Total')).toHaveAttribute('scope', 'row');
+    });
+
+    it('lets an explicit scope win', () => {
+      render(
+        <Table aria-label="Revenue">
+          <TableBody>
+            <TableRow>
+              <TableHead scope="col">Quarter</TableHead>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      expect(screen.getByText('Quarter')).toHaveAttribute('scope', 'col');
+    });
+
+    it('defaults to col outside any section', () => {
+      render(
+        <Table aria-label="Revenue">
+          <tbody>
+            <TableRow>
+              <TableHead>Quarter</TableHead>
+            </TableRow>
+          </tbody>
+        </Table>,
+      );
+      expect(screen.getByText('Quarter')).toHaveAttribute('scope', 'col');
+    });
   });
 
   describe('TableRowGroupHeader', () => {

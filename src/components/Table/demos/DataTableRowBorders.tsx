@@ -2,8 +2,8 @@ import { DataTable } from '../src/DataTable';
 import { departmentColumns, departmentGroups, departmentNames } from './sampleData';
 
 /**
- * `borders="rows"` on grouped rows: a heavier rule under the headers, a light
- * line under each row, and room above each group's heading.
+ * `borders="rows"` on grouped rows: a light line under the headers and under
+ * each row, and room above each group's heading.
  */
 export const DataTableRowBorders = () => (
   <DataTable

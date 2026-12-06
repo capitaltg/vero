@@ -24,5 +24,5 @@ const columns: DataTableColumnDef<Person>[] = personColumns.map(column => {
 });
 
 export const DataTableColumnClasses = () => (
-  <DataTable borders="inner" caption="Team roster" columns={columns} data={people} />
+  <DataTable borders="columns" caption="Team roster" columns={columns} data={people} />
 );

@@ -183,6 +183,33 @@ describe('Table (primitives)', () => {
     const labelOf = (cell: HTMLElement) =>
       cell.querySelector('.vero-table-stacked-label')?.textContent ?? null;
 
+    it('separates cards with a primary-400 rule, primary-300 in dark mode', () => {
+      render(
+        <Table aria-label="Employees" responsive="stack">
+          <TableBody>
+            <TableRowGroupHeader colSpan={1}>Engineering</TableRowGroupHeader>
+            <TableRow>
+              <TableCell label="Name">Ada</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      const row = screen.getByRole('cell', { name: /Ada/ }).parentElement;
+      expect(row).toHaveClass(
+        'max-md:border-b-4',
+        'max-md:border-primary-400',
+        'dark:max-md:border-primary-300',
+      );
+      // Only the top rule is colored; the heading's bottom line stays light.
+      expect(screen.getByText('Engineering')).toHaveClass(
+        'max-md:border-t-4',
+        'max-md:border-t-primary-400',
+        'dark:max-md:border-t-primary-300',
+        // A later group's heading relies on the previous card's rule instead.
+        'max-md:[tbody+tbody>tr>&]:border-t-0',
+      );
+    });
+
     it('renders each cell label above its value', () => {
       render(<TableStacked />);
       const revenue = screen.getByRole('cell', { name: /\$1\.2M/ });
@@ -351,8 +378,8 @@ describe('Table (primitives)', () => {
         </Table>,
       );
       const cell = screen.getByRole('cell', { name: 'Engineer' });
-      expect(cell).toHaveClass('border', 'border-base-500', 'px-3');
-      expect(cell).not.toHaveClass('border-muted');
+      expect(cell).toHaveClass('border', 'border-muted', 'px-3');
+      expect(cell).not.toHaveClass('border-b', 'px-4');
     });
 
     it('sets 16px text by default and 14px when compact', () => {
@@ -372,6 +399,17 @@ describe('Table (primitives)', () => {
       expect(cell).toHaveClass('px-4', 'py-4');
       expect(cell).not.toHaveClass('py-2');
       expect(screen.getByRole('table', { name: 'Employees' })).toHaveClass('text-base');
+    });
+
+    it('draws every line in the muted color, with no thicker rule under the headers', () => {
+      for (const borders of ['all', 'inner', 'rows', 'columns'] as const) {
+        const { unmount } = renderTable({ borders });
+        expect(screen.getByRole('cell', { name: 'Engineer' })).toHaveClass('border-muted');
+        const header = screen.getByRole('columnheader', { name: 'Role' });
+        expect(header).toHaveClass('border-muted');
+        expect(header).not.toHaveClass('border-b-2', 'border-base-500');
+        unmount();
+      }
     });
 
     it('drops the outer edge for inner borders', () => {
@@ -466,7 +504,7 @@ describe('Table (primitives)', () => {
       );
       const nested = screen.getByRole('cell', { name: 'Nested' });
       expect(nested).toHaveClass('border-b', 'border-muted', 'px-4');
-      expect(nested).not.toHaveClass('px-3', 'border-base-500');
+      expect(nested).not.toHaveClass('px-3', 'border');
     });
   });
 

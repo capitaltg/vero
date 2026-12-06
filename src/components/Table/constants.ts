@@ -9,10 +9,13 @@ import type { TableStackBreakpoint } from './types';
  * look never leaks into a table nested inside a cell and every class on a cell
  * carries the same weight as a consumer's own.
  *
- * Colors use theme-adaptive tokens where possible (`muted`, `foreground`,
- * `input`) so the table works in the default, `.dark`, and `.theme-uswds`
- * themes. Grid lines use `base-500` (a mid gray) so they remain visible on both
- * light and dark surfaces.
+ * Colors use theme-adaptive tokens where possible (`muted`, `foreground`) so
+ * the table works in the default, `.dark`, and `.theme-uswds` themes. Table
+ * lines use `muted`, which is the same light gray in the default and USWDS
+ * themes and a dark gray in `.dark` (`--input` is a dark form-border gray under
+ * USWDS). Stacked mode's heavier card separators use `primary-400` (the USWDS
+ * primary blue), stepping up to `primary-300` in `.dark`, where `primary-400`
+ * is too dark to see well; the base and primary scales don't change by theme.
  *
  * Note: those tokens are raw `var(--token)` colors, so Tailwind cannot apply an
  * opacity modifier to them — `bg-muted/40` compiles to nothing at all. Use the
@@ -52,7 +55,7 @@ export const tableVariants = cva(
     compoundVariants: [
       // border-collapse: separate drops the table's own outer edge, so a
       // fully bordered sticky table draws it back on the <table> itself.
-      { stickyHeader: true, borders: 'all', class: tw`border border-base-500` },
+      { stickyHeader: true, borders: 'all', class: tw`border border-muted` },
     ],
     defaultVariants: {
       borders: 'rows',
@@ -93,13 +96,13 @@ export const tableCellVariants = cva('', {
      * line beside a cell that spans rows).
      */
     borders: {
-      all: tw`border border-base-500`,
-      inner: tw`border border-base-500 first:border-l-0 last:border-r-0
+      all: tw`border border-muted`,
+      inner: tw`border border-muted first:border-l-0 last:border-r-0
       [tbody:first-of-type>tr:first-child>&]:border-t-0
       [tbody:last-of-type>tr:last-child>&]:border-b-0 [tfoot>tr:last-child>&]:border-b-0
       [thead>tr:first-child>&]:border-t-0`,
       rows: tw`border-0`,
-      columns: tw`border-0 border-x border-base-500 first:border-l-0 last:border-r-0`,
+      columns: tw`border-0 border-x border-muted first:border-l-0 last:border-r-0`,
       none: tw`border-0`,
     },
     density: {
@@ -118,17 +121,10 @@ export const tableCellVariants = cva('', {
   compoundVariants: [
     { kind: 'th', section: 'head', class: tw`text-foreground` },
     { kind: 'th', section: 'body', class: tw`align-middle` },
-    // rows (USWDS `usa-table--borderless`): a heavier rule under the headers,
-    // and a line under every body row.
-    // The line uses `muted`, which is the same light gray in the default and
-    // USWDS themes (`--input` is a dark form-border gray under USWDS).
+    // rows (USWDS `usa-table--borderless`): a line under the headers and
+    // under every body row.
     { borders: 'rows', section: 'body', class: tw`border-b border-muted` },
-    {
-      borders: 'rows',
-      kind: 'th',
-      section: 'head',
-      class: tw`border-b-2 border-base-500`,
-    },
+    { borders: 'rows', kind: 'th', section: 'head', class: tw`border-b border-muted` },
     { stickyHeader: true, kind: 'th', section: 'head', class: tw`sticky top-0 z-10` },
     { stickyHeader: true, section: 'body', class: tw`[tr:last-child>&]:border-b-0` },
   ],
@@ -155,15 +151,15 @@ dark:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`;
 /**
  * A group heading's own styling, on top of the body `<th>` classes from
  * {@link tableCellVariants}: bold text across the full width. With grid lines a
- * heavier top rule marks where each group starts; with `rows` or `none`, extra
+ * thicker top rule marks where each group starts; with `rows` or `none`, extra
  * room above it does. Stacked mode swaps the top rule for the card rule.
  */
 export const tableRowGroupHeaderVariants = cva(tw`text-left align-middle font-bold`, {
   variants: {
     borders: {
-      all: tw`border-t-2 border-t-base-500`,
-      inner: tw`border-t-2 border-t-base-500`,
-      columns: tw`border-t-2 border-t-base-500`,
+      all: tw`border-t-2 border-t-muted`,
+      inner: tw`border-t-2 border-t-muted`,
+      columns: tw`border-t-2 border-t-muted`,
       rows: tw`pt-5`,
       none: tw`pt-5`,
     },
@@ -194,7 +190,8 @@ export interface TableStackClasses {
   headingLabel: string;
   /**
    * A group's heading (`TableRowGroupHeader`): a full-width bar opened by the
-   * same heavy rule that separates cards.
+   * same heavy rule that separates cards. Later groups drop that rule, since the
+   * previous group's last card already ends with it.
    */
   rowGroupHeader: string;
   /**
@@ -239,44 +236,53 @@ export interface TableStackClasses {
 export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> = {
   sm: {
     header: tw`max-sm:hidden`,
-    row: tw`max-sm:border-0 max-sm:border-b-4 max-sm:border-base-500`,
+    row: tw`max-sm:border-0 max-sm:border-b-4 max-sm:border-primary-400
+    dark:max-sm:border-primary-300`,
     cell: tw`max-sm:block max-sm:w-full max-sm:border-b-0 max-sm:text-left max-sm:first:border-t-0
-    max-sm:[tr:first-child>&]:first:border-t-4 max-sm:[tr:first-child>&]:first:border-base-500`,
+    max-sm:[tr:first-child>&]:first:border-t-4 max-sm:[tr:first-child>&]:first:border-t-primary-400
+    dark:max-sm:[tr:first-child>&]:first:border-t-primary-300`,
     stripe: tw`sm:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
     dark:sm:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-sm:pb-3`,
     label: tw`hidden pb-1 font-bold max-sm:block`,
     headingCell: tw`max-sm:first:px-4 max-sm:first:py-3 max-sm:first:text-lg max-sm:first:font-bold`,
     headingLabel: tw`max-sm:[tr>:first-child>&]:hidden`,
-    rowGroupHeader: tw`max-sm:block max-sm:w-full max-sm:border-t-4 max-sm:border-base-500`,
+    rowGroupHeader: tw`max-sm:block max-sm:w-full max-sm:border-t-4 max-sm:border-t-primary-400
+    dark:max-sm:border-t-primary-300 max-sm:[tbody+tbody>tr>&]:border-t-0`,
     sidelessCell: tw`max-sm:border-x-0`,
   },
   md: {
     header: tw`max-md:hidden`,
-    row: tw`max-md:border-0 max-md:border-b-4 max-md:border-base-500`,
+    row: tw`max-md:border-0 max-md:border-b-4 max-md:border-primary-400
+    dark:max-md:border-primary-300`,
     cell: tw`max-md:block max-md:w-full max-md:border-b-0 max-md:text-left max-md:first:border-t-0
-    max-md:[tr:first-child>&]:first:border-t-4 max-md:[tr:first-child>&]:first:border-base-500`,
+    max-md:[tr:first-child>&]:first:border-t-4 max-md:[tr:first-child>&]:first:border-t-primary-400
+    dark:max-md:[tr:first-child>&]:first:border-t-primary-300`,
     stripe: tw`md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
     dark:md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-md:pb-3`,
     label: tw`hidden pb-1 font-bold max-md:block`,
     headingCell: tw`max-md:first:px-4 max-md:first:py-3 max-md:first:text-lg max-md:first:font-bold`,
     headingLabel: tw`max-md:[tr>:first-child>&]:hidden`,
-    rowGroupHeader: tw`max-md:block max-md:w-full max-md:border-t-4 max-md:border-base-500`,
+    rowGroupHeader: tw`max-md:block max-md:w-full max-md:border-t-4 max-md:border-t-primary-400
+    dark:max-md:border-t-primary-300 max-md:[tbody+tbody>tr>&]:border-t-0`,
     sidelessCell: tw`max-md:border-x-0`,
   },
   lg: {
     header: tw`max-lg:hidden`,
-    row: tw`max-lg:border-0 max-lg:border-b-4 max-lg:border-base-500`,
+    row: tw`max-lg:border-0 max-lg:border-b-4 max-lg:border-primary-400
+    dark:max-lg:border-primary-300`,
     cell: tw`max-lg:block max-lg:w-full max-lg:border-b-0 max-lg:text-left max-lg:first:border-t-0
-    max-lg:[tr:first-child>&]:first:border-t-4 max-lg:[tr:first-child>&]:first:border-base-500`,
+    max-lg:[tr:first-child>&]:first:border-t-4 max-lg:[tr:first-child>&]:first:border-t-primary-400
+    dark:max-lg:[tr:first-child>&]:first:border-t-primary-300`,
     stripe: tw`lg:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
     dark:lg:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
     labelledCell: tw`max-lg:pb-3`,
     label: tw`hidden pb-1 font-bold max-lg:block`,
     headingCell: tw`max-lg:first:px-4 max-lg:first:py-3 max-lg:first:text-lg max-lg:first:font-bold`,
     headingLabel: tw`max-lg:[tr>:first-child>&]:hidden`,
-    rowGroupHeader: tw`max-lg:block max-lg:w-full max-lg:border-t-4 max-lg:border-base-500`,
+    rowGroupHeader: tw`max-lg:block max-lg:w-full max-lg:border-t-4 max-lg:border-t-primary-400
+    dark:max-lg:border-t-primary-300 max-lg:[tbody+tbody>tr>&]:border-t-0`,
     sidelessCell: tw`max-lg:border-x-0`,
   },
 };

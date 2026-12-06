@@ -9,15 +9,7 @@ import { TableStacked } from '../demos/TableStacked';
 import sourceStacked from '../demos/TableStacked.tsx?raw';
 import { TableStyleVariants } from '../demos/TableStyleVariants';
 import sourceStyleVariants from '../demos/TableStyleVariants.tsx?raw';
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '../src/Table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../src/Table';
 
 const meta = {
   title: 'Data & Display/Table',
@@ -38,6 +30,7 @@ const meta = {
     },
   },
   argTypes: {
+    showCaption: { control: 'boolean' },
     borders: {
       control: 'radio',
       options: ['all', 'inner', 'rows', 'columns', 'none'],
@@ -75,8 +68,8 @@ const withSource = (code: string) => ({
 });
 
 /**
- * Interactive example — change `borders`, `striped`, `density`, and
- * `responsive` in the Controls panel to see them applied live.
+ * Interactive example — change `borders`, `striped`, `density`, `showCaption`
+ * and `responsive` in the Controls panel to see them applied live.
  */
 export const Playground: Story = {
   args: {
@@ -84,10 +77,10 @@ export const Playground: Story = {
     striped: false,
     density: 'default',
     responsive: 'none',
+    showCaption: true,
   },
   render: args => (
-    <Table {...args} aria-label="Fruit inventory">
-      <TableCaption>Fruit inventory</TableCaption>
+    <Table {...args} caption="Fruit inventory">
       <TableHeader>
         <TableRow>
           <TableHead scope="col">Fruit</TableHead>

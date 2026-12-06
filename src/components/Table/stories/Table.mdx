@@ -183,21 +183,21 @@ const columns: DataTableColumnDef<Person>[] = [
 <DataTable caption="Team roster" columns={columns} data={people} />;
 ```
 
-Every table needs an accessible name. Prefer a visible `caption`; if a heading beside the table
-already names it, pass `captionHidden` to keep the caption for screen readers only, or use
-`aria-label`.
+Every table needs an accessible name. The `caption` provides it, and is visually hidden by
+default so it doesn't repeat a heading the page already shows. Pass `showCaption` to show it on
+screen when nothing else titles the table. You can also use `aria-label` or `aria-labelledby`.
 
 ## `Table` props
 
 <Controls of={TableStories.Playground} />
 
-Alongside `caption` / `captionHidden`, `Table` takes the styling and responsive props shared with
+Alongside `caption` / `showCaption`, `Table` takes the styling and responsive props shared with
 `DataTable`: `borders` (`all` | `inner` | `rows` | `columns` | `none`), `striped`, `density` (`compact` | `default` | `comfortable`),
 `stickyHeader`, `responsive` (`scroll` | `stack` | `none`), `stackBreakpoint` (`sm` | `md` | `lg`)
 and `stackedStyle` (`default` | `headers`). Everything else lands on the `<table>` element.
 
-The children are thin wrappers over the native elements: `TableCaption` (`<caption>`, with
-`hidden` for a screen-reader-only caption), `TableHeader` (`<thead>`), `TableBody` (`<tbody>` —
+The children are thin wrappers over the native elements: `TableCaption` (`<caption>`,
+visually hidden unless you pass `visible`), `TableHeader` (`<thead>`), `TableBody` (`<tbody>` —
 use several for row groups), `TableRowGroupHeader` (a row group's full-width
 `<th scope="rowgroup">` heading row), `TableFooter` (`<tfoot>`), `TableRow` (`<tr>`), `TableHead`
 (`<th>`, with `scope` defaulting to `col` in the header and `row` in the body and footer) and `TableCell` (`<td>`). Both cell components accept a
@@ -289,13 +289,18 @@ the end of this page lists the props of `Table`, `TableCaption`, `TableHead` and
     </tr>
     <tr>
       <td>
-        <code>caption</code> / <code>captionHidden</code>
+        <code>caption</code> / <code>showCaption</code>
       </td>
       <td>
         <code>ReactNode</code> / <code>boolean</code>
       </td>
-      <td>—</td>
-      <td>The table's caption and accessible name; optionally screen-reader only.</td>
+      <td>
+        — / <code>false</code>
+      </td>
+      <td>
+        The table's caption and accessible name. Hidden on screen unless <code>showCaption</code> is
+        set.
+      </td>
     </tr>
     <tr>
       <td>
@@ -896,7 +901,7 @@ rows inside — so most markup ports across unchanged.
   readers support `scope="rowgroup"` and `scope="colgroup"` unevenly; `headers` doesn't depend on
   them. Simple tables rely on `scope` alone, which is enough there.
 - **The caption names the table.** `caption` renders a `<caption>`, which is the table's
-  accessible name. `captionHidden` hides it visually but keeps it for screen readers. An
+  accessible name. It's visually hidden by default, and `showCaption` shows it on screen. An
   `aria-label` or `aria-labelledby` you pass goes on the `<table>`.
 - **Sortable headers are buttons** (`DataTable` with `enableSorting`). Each is a `<button>`
   inside the `<th>`, named by the header text; the arrow icons are hidden from screen readers.
@@ -929,8 +934,9 @@ rows inside — so most markup ports across unchanged.
 
 <DocsA11yCard kind="your-responsibility">
 
-- **Give every table a name.** Prefer a visible `caption`. If a heading beside the table already
-  names it, pass `captionHidden`, or use `aria-labelledby` pointing at the heading. If the
+- **Give every table a name.** Pass a `caption`; it's visually hidden by default. Pass
+  `showCaption` when nothing else on the page titles the table, or use `aria-labelledby` pointing
+  at a heading that does. If the
   caption isn't plain text (JSX), also pass `aria-label`: otherwise a table that scrolls gets a
   focusable wrapper with no name.
 - **Mark one row header per row** when a column identifies the row: `meta.isRowHeader` in

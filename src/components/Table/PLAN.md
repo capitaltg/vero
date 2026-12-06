@@ -26,7 +26,7 @@ Status: **v1 implemented — exported as experimental** · Owner: TBD
 > Naming (settled before release, while nothing is exported): the primitives' root is `Table`
 > and the config-driven component is `DataTable`. `Table` is what react-uswds calls its
 > composable wrapper and what the `Table*` children belong to; `DataTable` is the common name
-> for the config/TanStack-driven kind. `Table` also gained `caption` / `captionHidden`
+> for the config/TanStack-driven kind. `Table` also gained `caption` / `showCaption`
 > convenience props — `DataTable` now forwards its own caption straight through to them
 > instead of rendering `<TableCaption>` itself.
 
@@ -68,7 +68,7 @@ Styled wrappers around native table elements. Used directly for small/static/bes
 tables; also the render target for `DataTable`.
 
 - `Table` — `<table>` + scrollable/stacked responsive wrapper, `vero-table` marker
-- `TableCaption` — `<caption>` (supports visually-hidden)
+- `TableCaption` — `<caption>` (visually hidden unless `visible`)
 - `TableHeader` — `<thead>`
 - `TableBody` — `<tbody>` (multiple allowed → visual row-group sections)
 - `TableFooter` — `<tfoot>`

@@ -11,6 +11,7 @@ import { TableStyleVariants } from '../demos/TableStyleVariants';
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableFooter,
   TableHead,
@@ -477,9 +478,9 @@ describe('Table (primitives)', () => {
       expect(table.firstElementChild).toHaveTextContent('Quarterly revenue');
     });
 
-    it('keeps a hidden caption available to assistive technology', () => {
+    it('hides the caption on screen by default, keeping it as the accessible name', () => {
       render(
-        <Table captionHidden caption="Quarterly revenue" responsive="none">
+        <Table caption="Quarterly revenue" responsive="none">
           <TableBody>
             <TableRow>
               <TableCell>$1.2M</TableCell>
@@ -489,6 +490,36 @@ describe('Table (primitives)', () => {
       );
       const caption = screen.getByRole('table', { name: 'Quarterly revenue' }).firstElementChild;
       expect(caption).toHaveClass('sr-only');
+    });
+
+    it('shows the caption with showCaption', () => {
+      render(
+        <Table showCaption caption="Quarterly revenue" responsive="none">
+          <TableBody>
+            <TableRow>
+              <TableCell>$1.2M</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      const caption = screen.getByRole('table', { name: 'Quarterly revenue' }).firstElementChild;
+      expect(caption).not.toHaveClass('sr-only');
+    });
+
+    it('shows a composed TableCaption only when visible', () => {
+      const { rerender } = render(
+        <Table aria-label="Revenue" responsive="none">
+          <TableCaption>Quarterly revenue</TableCaption>
+        </Table>,
+      );
+      expect(screen.getByText('Quarterly revenue')).toHaveClass('sr-only');
+
+      rerender(
+        <Table aria-label="Revenue" responsive="none">
+          <TableCaption visible>Quarterly revenue</TableCaption>
+        </Table>,
+      );
+      expect(screen.getByText('Quarterly revenue')).not.toHaveClass('sr-only');
     });
   });
 });

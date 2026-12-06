@@ -78,7 +78,7 @@ function DataTableInner<TData, TGroup>(
     renderGroupHeading,
     columns,
     caption,
-    captionHidden = false,
+    showCaption = false,
     enableSorting = false,
     initialSorting,
     sorting: controlledSorting,
@@ -273,10 +273,10 @@ function DataTableInner<TData, TGroup>(
         aria-labelledby={ariaLabelledby}
         borders={borders}
         caption={caption}
-        captionHidden={captionHidden}
         className={className}
         density={density}
         responsive={responsive}
+        showCaption={showCaption}
         stackBreakpoint={stackBreakpoint}
         stackedStyle={stackedStyle}
         stickyHeader={stickyHeader}

@@ -53,6 +53,7 @@ const meta = {
   // props on the shared meta type.
   args: { data: [], columns: [] },
   argTypes: {
+    showCaption: { control: 'boolean' },
     enableSorting: { control: 'boolean', description: 'Enable column sorting.' },
     borders: { control: 'radio', options: ['all', 'inner', 'rows', 'columns', 'none'] },
     striped: { control: 'boolean' },
@@ -82,6 +83,7 @@ const withSource = (code: string) => ({
 export const Playground: Story = {
   args: {
     caption: 'Team roster',
+    showCaption: true,
     enableSorting: false,
     borders: 'rows',
     striped: false,

@@ -135,7 +135,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
       stackBreakpoint = 'md',
       stackedStyle = 'default',
       caption,
-      captionHidden = false,
+      showCaption = false,
       children,
       ...props
     },
@@ -175,7 +175,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
         className={cn(tableVariants({ borders, striped, density, stickyHeader }), className)}
         {...props}
       >
-        {caption != null ? <TableCaption hidden={captionHidden}>{caption}</TableCaption> : null}
+        {caption != null ? <TableCaption visible={showCaption}>{caption}</TableCaption> : null}
         {/* Reset the section so a table nested in a cell starts fresh. */}
         <TableContext.Provider value={context}>
           <TableSectionContext.Provider value={null}>{children}</TableSectionContext.Provider>
@@ -216,8 +216,8 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
 Table.displayName = 'Table';
 
 /**
- * `<caption>` for a `Table`. Every table should have one (visible, or
- * visually hidden via the `hidden` prop) so it has an accessible name.
+ * `<caption>` for a `Table`. Every table should have one so it has an
+ * accessible name. It is visually hidden unless `visible` is set.
  *
  * Exported for early feedback; the API may change or be removed without a major
  * version bump. See https://capitaltg.github.io/vero/
@@ -225,10 +225,10 @@ Table.displayName = 'Table';
  * @experimental
  */
 const TableCaption = React.forwardRef<HTMLTableCaptionElement, TableCaptionProps>(
-  ({ className, hidden = false, ...props }, ref) => (
+  ({ className, visible = false, ...props }, ref) => (
     <caption
       ref={ref}
-      className={cn('vero-table-caption', tableCaptionClasses, hidden && 'sr-only', className)}
+      className={cn('vero-table-caption', tableCaptionClasses, !visible && 'sr-only', className)}
       {...props}
     />
   ),

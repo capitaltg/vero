@@ -200,8 +200,12 @@ export interface TableProps
    * markup or has to sit somewhere specific.
    */
   caption?: ReactNode;
-  /** Visually hide `caption` while keeping it available to screen readers. */
-  captionHidden?: boolean;
+  /**
+   * Shows `caption` on screen. By default the caption is visually hidden but
+   * still names the table for screen readers.
+   * @default false
+   */
+  showCaption?: boolean;
   /**
    * Accessible name for the scroll region (used when `responsive="scroll"`).
    * A table should always have an accessible name via a `<caption>`; provide
@@ -218,12 +222,11 @@ export interface TableProps
  */
 export type TableCaptionProps = HTMLAttributes<HTMLTableCaptionElement> & {
   /**
-   * Visually hide the caption while keeping it available to assistive
-   * technology, so the table still has an accessible name without a visible
-   * title.
+   * Shows the caption on screen. By default it is visually hidden but still
+   * names the table for assistive technology.
    * @default false
    */
-  hidden?: boolean;
+  visible?: boolean;
 };
 
 /**
@@ -306,8 +309,12 @@ export interface DataTableBaseProps<TData> extends TableStyleProps {
    * should have one.
    */
   caption?: ReactNode;
-  /** Visually hide the caption while keeping it available to screen readers. */
-  captionHidden?: boolean;
+  /**
+   * Shows the caption on screen. By default it is visually hidden but still
+   * names the table for screen readers.
+   * @default false
+   */
+  showCaption?: boolean;
   /**
    * Explicit accessible name, used when {@link caption} is not provided (for
    * example when a visible heading already describes the table).

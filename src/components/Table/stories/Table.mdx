@@ -191,8 +191,10 @@ For an accessibility review, see
   intro={
     <>
       Each part's props, as declared in Vero's types. Props inherited from standard HTML attributes
-      aren't listed. <code>TableHeader</code>, <code>TableBody</code>, <code>TableFooter</code> and{' '}
-      <code>TableRow</code> take only standard HTML attributes, so they have no entry.
+      aren't listed; each part passes them to its element, so <code>Table</code>'s go on the{' '}
+      <code>&lt;table&gt;</code>. <code>TableHeader</code>, <code>TableBody</code>,{' '}
+      <code>TableFooter</code> and <code>TableRow</code> take only standard HTML attributes, so they
+      have no entry.
     </>
   }
   title="API reference"

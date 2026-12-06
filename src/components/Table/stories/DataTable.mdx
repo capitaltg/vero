@@ -59,6 +59,8 @@ import * as DataTableStories from './DataTable.stories';
 <DocsWhenToUseCard kind="avoid">
 
 - **Small, static or bespoke tables:** compose a [Table](?path=/docs/data-display-table--docs).
+- **Mixing in Table parts:** don't. Customize a DataTable through its own options instead: each
+  column's `cell` renderer and `meta`, and the `caption`, `footer` and `emptyState` props.
 - **Data that isn't tabular**, page layout or long text: see the
   [Table guidance](?path=/docs/data-display-table--docs#guidance).
 - **Editing, selecting rows, filtering or paging:** DataTable doesn't do these yet.
@@ -181,15 +183,31 @@ For an accessibility review, see
   intro={
     <>
       DataTable's props, as declared in Vero's types. Props inherited from standard HTML attributes
-      aren't listed. For rows in groups, pass these instead of <code>data</code>, as in the Row
-      Groups example: <code>groups</code> (your groups, in order), <code>getGroupRows</code>{' '}
-      (returns a group's rows), <code>renderGroupHeading</code> (returns a group heading's content)
-      and an optional <code>getGroupId</code> (returns a stable key). Each column's{' '}
-      <code>meta</code> options are described under <code>columns</code>; to add them to TanStack's
-      own <code>ColumnMeta</code> type, extend it with <code>DataTableColumnMeta</code> in your app.
+      aren't listed; they go on the <code>&lt;table&gt;</code>. Pass the rows as{' '}
+      <code>data</code>, an array with one item per row. For rows in groups, pass these instead
+      of <code>data</code>, as in the Row Groups example: <code>groups</code> (your groups, in
+      order), <code>getGroupRows</code> (returns a group's rows), <code>renderGroupHeading</code>{' '}
+      (returns a group heading's content) and an optional <code>getGroupId</code> (returns a
+      stable key). Storybook can't list those five props, so they're described here. Each
+      column's <code>meta</code> options are described under <code>columns</code>.
     </>
   }
   title="API reference"
 >
+
+Vero types those `meta` options on `DataTableColumnDef` rather than adding them to TanStack's
+own `ColumnMeta`, which would change the types of every app that imports Vero and clash with any
+`meta` fields an app already defines. To check them on `ColumnMeta` everywhere, for example with
+`createColumnHelper`, opt in from your app:
+
+```ts
+import type { DataTableColumnMeta } from '@capitaltg/vero';
+import type { RowData } from '@tanstack/react-table';
+
+declare module '@tanstack/react-table' {
+  interface ColumnMeta<TData extends RowData, TValue> extends DataTableColumnMeta {}
+}
+```
+
   <ApiReference components={[DataTable]} />
 </DocsSection>

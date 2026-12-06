@@ -306,7 +306,8 @@ export interface DataTableBaseProps<TData> extends TableStyleProps {
    * column's cells as row headers; mark one column), `align`
    * (`left` | `center` | `right`), `stackedLabel` (the label on stacked cards,
    * when the header is JSX or too long), and `headerClassName` /
-   * `cellClassName` (classes on the cells themselves). Type the array as
+   * `cellClassName` (classes on the cells themselves; on a column group,
+   * `headerClassName` styles the group's header). Type the array as
    * {@link DataTableColumnDef} to get checking on `meta`; plain `ColumnDef`
    * arrays and `createColumnHelper` output work too.
    */

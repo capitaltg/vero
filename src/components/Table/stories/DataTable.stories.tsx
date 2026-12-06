@@ -205,7 +205,8 @@ export const StackedHeaders: Story = {
 /**
  * `stickyHeader` keeps the column headers in view while the rows scroll. It needs a
  * scrolling ancestor: the page, or a container with a fixed height, as here. Pair it with
- * `responsive="none"`, so the scroll wrapper doesn't become the sticky container. The pinned
+ * `responsive="none"`, so the scroll wrapper doesn't become the sticky container. USWDS
+ * advises against combining a sticky header with a scrolling or stacked table. The pinned
  * header uses the page background; on a container with a different background, match it
  * with `meta.headerClassName`.
  */

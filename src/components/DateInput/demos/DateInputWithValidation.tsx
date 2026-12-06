@@ -44,9 +44,14 @@ export const DateInputWithValidation = () => {
           minDate={today}
           name="deliveryDate"
           value={date}
-          // Check the date when the user leaves the field, not while they're typing. An empty
-          // field is left for the submit check.
-          onBlur={() => setError(status === 'empty' ? undefined : messages[status])}
+          // Check the date when the user leaves the field, not while they're typing. Moving to
+          // the field's own calendar button isn't leaving it. An empty field is left for the
+          // submit check.
+          onBlur={event => {
+            const field = event.currentTarget.closest('[data-component="date-input"]');
+            if (field?.contains(event.relatedTarget)) return;
+            setError(status === 'empty' ? undefined : messages[status]);
+          }}
           onChange={(next, details) => {
             setDate(next);
             setStatus(details.status);

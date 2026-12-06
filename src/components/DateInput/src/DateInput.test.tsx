@@ -5,6 +5,9 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { FormItem } from '../../FormItem';
+import { Label } from '../../Label';
+import { DateInputFormats } from '../demos/DateInputFormats';
+import { DateInputWithValidation } from '../demos/DateInputWithValidation';
 import type { DateInputChangeDetails, DateInputProps } from '../types';
 import { DateInput } from './DateInput';
 
@@ -74,6 +77,30 @@ describe('DateInput', () => {
       expect(
         screen.getByRole('button', { name: 'Appointment date Change date, March 14, 2024' }),
       ).toBeInTheDocument();
+    });
+
+    it("uses a plain label's text in the button's name", () => {
+      render(
+        <>
+          <Label htmlFor="start">Start date</Label>
+          <DateInput id="start" onChange={() => {}} />
+        </>,
+      );
+      expect(screen.getByRole('button', { name: 'Start date Choose date' })).toBeInTheDocument();
+    });
+
+    it("updates the button's name when the input's id changes", () => {
+      const Fields = ({ id }: { id: string }) => (
+        <>
+          <Label htmlFor="start">Start date</Label>
+          <Label htmlFor="end">End date</Label>
+          <DateInput id={id} onChange={() => {}} />
+        </>
+      );
+      const { rerender } = render(<Fields id="start" />);
+      expect(screen.getByRole('button', { name: 'Start date Choose date' })).toBeInTheDocument();
+      rerender(<Fields id="end" />);
+      expect(screen.getByRole('button', { name: 'End date Choose date' })).toBeInTheDocument();
     });
 
     it("uses the input's aria-label in the button's name", () => {
@@ -154,6 +181,20 @@ describe('DateInput', () => {
       render(<Harness onChange={onChange} />);
       fireEvent.paste(input(), { clipboardData: { getData: () => '2024-03-14' } });
       expect(input()).toHaveValue('03/14/2024');
+      expect(onChange.mock.lastCall?.[0]).toEqual(new Date(2024, 2, 14));
+    });
+  });
+
+  describe('a whole date inserted at once', () => {
+    // Autofill, drag and drop and some dictation change the value in one go, without a paste.
+    it.each([
+      ['2024-03-14', '03/14/2024'],
+      ['3/14/2024', '03/14/2024'],
+    ])('reads %j as a date', (inserted, expected) => {
+      const onChange = vi.fn();
+      render(<Harness onChange={onChange} />);
+      fireEvent.change(input(), { target: { value: inserted } });
+      expect(input()).toHaveValue(expected);
       expect(onChange.mock.lastCall?.[0]).toEqual(new Date(2024, 2, 14));
     });
   });
@@ -250,6 +291,51 @@ describe('DateInput', () => {
     it('puts required on the text input', () => {
       render(<Harness required />);
       expect(input()).toBeRequired();
+    });
+
+    it.each([
+      ['0314', 'Enter the full date.'],
+      ['02302024', 'Enter a real date.'],
+      ['01012026', 'Enter an available date.'],
+    ])("tells the browser's validation that %j isn't usable", async (typed, message) => {
+      const user = setup();
+      render(<Harness maxDate={new Date(2025, 11, 31)} />);
+      await user.type(input(), typed);
+      expect((input() as HTMLInputElement).validationMessage).toBe(message);
+      expect(input()).toBeInvalid();
+    });
+
+    it('is valid once the date is', async () => {
+      const user = setup();
+      render(<Harness />);
+      await user.type(input(), '03142024');
+      expect(input()).toBeValid();
+    });
+  });
+
+  describe('demos', () => {
+    it("doesn't show an error when moving from the input to its calendar button", async () => {
+      const user = setup();
+      render(<DateInputWithValidation />);
+      const field = screen.getByRole('textbox', { name: /Delivery date/ });
+      await user.type(field, '03');
+      await user.tab();
+      expect(screen.getByRole('button', { name: /Delivery date.*Choose date/ })).toHaveFocus();
+      expect(field).not.toHaveAttribute('aria-invalid', 'true');
+
+      // Leaving the input for anything else checks it.
+      await user.click(field);
+      await user.tab({ shift: true });
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('keeps each format field to its own date', async () => {
+      const user = setup();
+      render(<DateInputFormats />);
+      const iso = screen.getByRole('textbox', { name: 'ISO' });
+      await user.type(iso, '{Backspace}');
+      expect(iso).toHaveValue('2024-03-1');
+      expect(screen.getByRole('textbox', { name: 'With dots' })).toHaveValue('14.03.2024');
     });
   });
 });

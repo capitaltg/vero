@@ -77,13 +77,15 @@ import * as DateInputStories from './DateInput.stories';
 - **Use the format your users expect.** `MM/dd/yyyy` is the US default. For an international
   audience, consider separate fields instead, so the order can't be misread.
 - **Let the mask do the separators.** Users type digits and the separators are added; typing
-  `3/` gives `03/`. Pasting `2024-03-14` or `3/14/2024` is converted to the format.
+  `3/` gives `03/`. A whole date pasted, dropped or filled in by the browser, such as
+  `2024-03-14` or `3/14/2024`, is converted to the format.
 - **Limit the dates with `minDate`, `maxDate` and `excludeDates`**, and explain the limits in
   hint text, such as "A weekday in the next 30 days". The calendar disables other days, and a
   typed one gives the status `unavailable`.
 - **Check the date when the user leaves the field**, not while they type. Use `onChange`'s
   `details.status` to say what's wrong: "Enter the full date", "Enter a real date", or what's
-  allowed. Show the message with FormItem's `errorText`.
+  allowed. Show the message with FormItem's `errorText`. Moving from the input to its own
+  calendar button isn't leaving the field; the With validation example shows how to skip it.
 - **Keep the field the width of a date.** A short field signals a short answer; wrap it in a
   container such as `max-w-xs`.
 - **Don't submit the form or start another action when a date is entered or picked.**
@@ -107,8 +109,10 @@ import * as DateInputStories from './DateInput.stories';
 <DocsSubheading id="built-in">Built in</DocsSubheading>
 
 - **It's a native text input**, so its `<label>`, `aria-describedby` and `aria-invalid` from a
-  [FormItem](?path=/docs/inputs-forms-formitem--docs) work as on any text field, and `required`
-  is checked by the browser.
+  [FormItem](?path=/docs/inputs-forms-formitem--docs) work as on any text field.
+- **The browser's form validation checks the date.** `required` blocks an empty field, and a
+  part-typed, impossible or unavailable date is blocked too, with a short message such as
+  "Enter a real date." A form with `noValidate` skips this, so check `details.status` yourself.
 - **The mask adds no placeholder characters**, such as underscores, which screen readers
   would read out. `inputMode="numeric"` brings up a number keypad on phones, and `maxLength`
   stops typing at a full date.

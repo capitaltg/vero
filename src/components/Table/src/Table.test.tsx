@@ -1,7 +1,7 @@
 import type * as React from 'react';
 import { expectNoViolations } from '@/test/utils';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { TableColumnGroups } from '../demos/TableColumnGroups';
 import { TableBasic } from '../demos/TableBasic';
@@ -467,6 +467,52 @@ describe('Table (primitives)', () => {
       const nested = screen.getByRole('cell', { name: 'Nested' });
       expect(nested).toHaveClass('border-b', 'border-muted', 'px-4');
       expect(nested).not.toHaveClass('px-3', 'border-base-500');
+    });
+  });
+
+  describe('accessible name warning', () => {
+    const unnamedWarnings = (warn: { mock: { calls: unknown[][] } }) =>
+      warn.mock.calls.filter(([message]) => String(message).includes('no accessible name'));
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('warns when a table has no caption, aria-label or aria-labelledby', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      render(
+        <Table responsive="none">
+          <TableBody>
+            <TableRow>
+              <TableCell>$1.2M</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      expect(unnamedWarnings(warn)).toHaveLength(1);
+    });
+
+    it('accepts a composed TableCaption, even a hidden one', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      render(
+        <Table responsive="none">
+          <TableCaption>Quarterly revenue</TableCaption>
+        </Table>,
+      );
+      expect(unnamedWarnings(warn)).toHaveLength(0);
+    });
+
+    it('accepts aria-labelledby only when it points at text', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { unmount } = render(<Table aria-labelledby="missing-heading" responsive="none" />);
+      expect(unnamedWarnings(warn)).toHaveLength(1);
+      unmount();
+
+      render(
+        <>
+          <h2 id="revenue-heading">Quarterly revenue</h2>
+          <Table aria-labelledby="revenue-heading" responsive="none" />
+        </>,
+      );
+      expect(unnamedWarnings(warn)).toHaveLength(1);
     });
   });
 

@@ -1,4 +1,5 @@
 import { warnExperimental } from '@/lib/experimental';
+import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import { styles } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -45,6 +46,31 @@ function useHorizontalOverflow(ref: React.RefObject<HTMLElement>) {
   }, [ref]);
 
   return overflowing;
+}
+
+/**
+ * Logs a development warning when a table has no accessible name. It checks the
+ * rendered `<table>` rather than the props, so it also sees a composed
+ * `TableCaption` and catches apps that don't use TypeScript. An
+ * `aria-labelledby` counts only if an element it points at has text.
+ */
+function warnIfUnnamed(table: HTMLTableElement | null) {
+  // The bare `process.env.NODE_ENV` form lets consumers' bundlers drop this from
+  // production builds (see `warnExperimental`).
+  if (process.env.NODE_ENV === 'production' || !table) return;
+
+  const fromCaption = table.caption?.textContent?.trim();
+  const fromLabel = table.getAttribute('aria-label')?.trim();
+  const fromLabelledby = (table.getAttribute('aria-labelledby') ?? '')
+    .split(/\s+/)
+    .some(id => id && document.getElementById(id)?.textContent?.trim());
+  if (fromCaption || fromLabel || fromLabelledby) return;
+
+  console.warn(
+    '[vero] Table: this table has no accessible name. Pass `caption` (visually hidden unless ' +
+      '`showCaption` is set), `aria-labelledby` pointing at a visible heading, or `aria-label`.',
+    table,
+  );
 }
 
 /** Settings `Table` shares with the primitives inside it. */
@@ -146,6 +172,9 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
       warnExperimental('Table', '`Table`, `DataTable`, and the other table components are');
     }, []);
 
+    const tableRef = useRef<HTMLTableElement>(null);
+    const composedRef = useComposedRefs(ref, tableRef);
+
     const scrollRef = useRef<HTMLDivElement>(null);
     const overflowing = useHorizontalOverflow(scrollRef);
 
@@ -166,12 +195,18 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
     // name, so it reuses an explicit aria-label when there is one and falls
     // back to the caption's text.
     const captionText = typeof caption === 'string' ? caption : undefined;
-    const regionLabel = props['aria-label'] ?? captionText;
+    const ariaLabel = props['aria-label'];
+    const regionLabel = ariaLabel ?? captionText;
     const ariaLabelledby = props['aria-labelledby'];
+
+    // After mount, and whenever a naming prop changes.
+    useEffect(() => {
+      warnIfUnnamed(tableRef.current);
+    }, [caption, ariaLabel, ariaLabelledby]);
 
     const table = (
       <table
-        ref={ref}
+        ref={composedRef}
         className={cn(tableVariants({ borders, striped, density, stickyHeader }), className)}
         {...props}
       >

@@ -20,6 +20,7 @@ export type {
   DataTableColumnDef,
   DataTableColumnMeta,
   DataTableProps,
+  TableAccessibleName,
   TableBorders,
   TableCaptionProps,
   TableCellProps,

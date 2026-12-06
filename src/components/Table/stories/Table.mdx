@@ -183,9 +183,19 @@ const columns: DataTableColumnDef<Person>[] = [
 <DataTable caption="Team roster" columns={columns} data={people} />;
 ```
 
-Every table needs an accessible name. The `caption` provides it, and is visually hidden by
-default so it doesn't repeat a heading the page already shows. Pass `showCaption` to show it on
-screen when nothing else titles the table. You can also use `aria-label` or `aria-labelledby`.
+Every table needs an accessible name, so a screen reader can announce it and list it among the
+page's tables. Give it one of:
+
+- `aria-labelledby` pointing at the visible heading that titles the table. This is the best
+  choice when there is one, because the title people see is the name screen readers announce.
+- `caption`: visually hidden by default, so it doesn't repeat a heading. Pass `showCaption` to show
+  it when nothing else on the page titles the table.
+- `aria-label`, when there's no visible title at all.
+
+They can be combined, for example a JSX `caption` with a plain-text `aria-label`. `DataTable`'s
+types require at least one. In development, both components also log a warning when a rendered
+table ends up with no name. That catches a composed `TableCaption`, an `aria-labelledby` pointing
+at nothing, and apps that don't use TypeScript.
 
 ## `Table` props
 
@@ -903,6 +913,9 @@ rows inside — so most markup ports across unchanged.
 - **The caption names the table.** `caption` renders a `<caption>`, which is the table's
   accessible name. It's visually hidden by default, and `showCaption` shows it on screen. An
   `aria-label` or `aria-labelledby` you pass goes on the `<table>`.
+- **Unnamed tables are flagged.** `DataTable`'s types require a `caption`, `aria-labelledby` or
+  `aria-label`, and in development both components warn in the console when a rendered table has
+  no accessible name.
 - **Sortable headers are buttons** (`DataTable` with `enableSorting`). Each is a `<button>`
   inside the `<th>`, named by the header text; the arrow icons are hidden from screen readers.
   The `<th>` carries `aria-sort` (`ascending`, `descending` or `none`), and each change is
@@ -934,11 +947,11 @@ rows inside — so most markup ports across unchanged.
 
 <DocsA11yCard kind="your-responsibility">
 
-- **Give every table a name.** Pass a `caption`; it's visually hidden by default. Pass
-  `showCaption` when nothing else on the page titles the table, or use `aria-labelledby` pointing
-  at a heading that does. If the
-  caption isn't plain text (JSX), also pass `aria-label`: otherwise a table that scrolls gets a
-  focusable wrapper with no name.
+- **Give every table a name.** When a visible heading titles the table, point `aria-labelledby`
+  at it. Otherwise pass a `caption`, with `showCaption` if nothing else on the page titles the
+  table. If the caption isn't plain text (JSX), also pass `aria-label`: otherwise a table that
+  scrolls gets a focusable wrapper with no name. With the primitives, the types can't require
+  this, so watch for the console warning in development.
 - **Mark one row header per row** when a column identifies the row: `meta.isRowHeader` in
   `DataTable`, or a `TableHead` in each body row with the primitives (it gets `scope="row"`).
 - **With the primitives, check the header scopes.** `TableHead` picks `col`, `colgroup` (when it

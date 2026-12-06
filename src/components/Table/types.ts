@@ -406,8 +406,23 @@ interface DataTableGroupedProps<TData, TGroup> {
  * @experimental Exported for early feedback; the API may change or be
  * removed without a major version bump. See https://capitaltg.github.io/vero/
  *
+ * The ways to give a table its accessible name: at least one of `caption`,
+ * `aria-labelledby` or `aria-label`. They can be combined, for example a JSX
+ * `caption` with a plain-text `aria-label` for the scroll region.
+ */
+export type TableAccessibleName =
+  | { caption: ReactNode }
+  | { 'aria-labelledby': string }
+  | { 'aria-label': string };
+
+/**
+ * @experimental Exported for early feedback; the API may change or be
+ * removed without a major version bump. See https://capitaltg.github.io/vero/
+ *
  * Pass either `data` (one list of rows) or `groups` with `getGroupRows` and
- * `renderGroupHeading` (rows in labelled groups).
+ * `renderGroupHeading` (rows in labelled groups), and at least one way to name
+ * the table (see {@link TableAccessibleName}).
  */
 export type DataTableProps<TData, TGroup = unknown> = DataTableBaseProps<TData> &
-  (DataTableFlatProps<TData> | DataTableGroupedProps<TData, TGroup>);
+  (DataTableFlatProps<TData> | DataTableGroupedProps<TData, TGroup>) &
+  TableAccessibleName;

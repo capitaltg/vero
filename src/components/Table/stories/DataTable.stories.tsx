@@ -7,8 +7,8 @@ import { DataTableDefault } from '../demos/DataTableDefault';
 import sourceDefault from '../demos/DataTableDefault.tsx?raw';
 import { DataTableEmpty } from '../demos/DataTableEmpty';
 import sourceEmpty from '../demos/DataTableEmpty.tsx?raw';
-import { DataTableRowBorders } from '../demos/DataTableRowBorders';
-import sourceRowBorders from '../demos/DataTableRowBorders.tsx?raw';
+import { DataTableEmptyValues } from '../demos/DataTableEmptyValues';
+import sourceEmptyValues from '../demos/DataTableEmptyValues.tsx?raw';
 import { DataTableRowGroups } from '../demos/DataTableRowGroups';
 import sourceRowGroups from '../demos/DataTableRowGroups.tsx?raw';
 import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
@@ -30,31 +30,32 @@ import type { DataTableBaseProps } from '../types';
 const meta = {
   title: 'Data & Display/DataTable',
   component: DataTable,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   parameters: {
     docs: {
-      // No "On this page" list: this page only lists its stories, and its guide is on the
-      // Table page.
-      toc: false,
       description: {
         component:
-          '⚠️ **Experimental** — exported for early feedback. The API may change, or this component ' +
-          'may be removed, without a major version bump. Not yet recommended for ' +
-          'production use; see the [Table plan](https://github.com/capitaltg/vero/blob/main/src/components/Table/PLAN.md) for status.\n\n' +
-          'Config-driven table built on TanStack Table. Pass `data` and `columns` and it ' +
-          'renders through the accessible `Table` primitives — with column grouping, row ' +
-          'headers (`meta.isRowHeader`), sorting (`aria-sort` + live announcements), and ' +
-          'scroll / stacked responsive behavior. The full guide for both components lives ' +
-          'on the [Table docs page](?path=/docs/data-display-table--docs).',
+          '⚠️ **Experimental** — exported for early feedback. The API may change, or this ' +
+          'component may be removed, without a major version bump. It is tagged ' +
+          '`@experimental`, and the first table to mount logs a one-time warning in ' +
+          'development builds. See the ' +
+          '[Table plan](https://github.com/capitaltg/vero/blob/main/src/components/Table/PLAN.md) ' +
+          'for status.\n\n' +
+          'A table built from your data. Pass `data` (or `groups`) and TanStack Table ' +
+          '`columns`, and it renders an accessible table styled after the ' +
+          '[USWDS table](https://designsystem.digital.gov/components/table/), with sorting, ' +
+          'grouped headers, row groups, row headers, an empty state and both responsive modes. ' +
+          'It renders through the [Table](?path=/docs/data-display-table--docs) primitives; ' +
+          'compose those yourself when the content is static or bespoke.',
       },
     },
   },
-  // The stories below render self-contained demos; these satisfy the required
-  // props on the shared meta type.
+  // The examples render self-contained demos; these satisfy the required props on the
+  // shared meta type.
   args: { data: [], columns: [], caption: 'Team roster' },
   argTypes: {
     showCaption: { control: 'boolean' },
-    enableSorting: { control: 'boolean', description: 'Enable column sorting.' },
+    enableSorting: { control: 'boolean' },
     borders: { control: 'radio', options: ['all', 'inner', 'rows', 'columns', 'none'] },
     striped: { control: 'boolean' },
     density: { control: 'radio', options: ['compact', 'default', 'comfortable'] },
@@ -68,17 +69,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Static example stories show copy-pasteable source and don't consume args, so
-// hide the (non-functional) controls panel on them. Use Playground to explore
-// the props interactively.
+// The examples show copy-pasteable source and don't use args, so their controls panel is
+// hidden. Use Try it to explore the props.
 const withSource = (code: string) => ({
   controls: { disable: true },
   docs: { source: { code, language: 'tsx' } },
 });
 
 /**
- * Interactive example — toggle `enableSorting`, `striped`, `borders`,
- * `density`, and `responsive` in the Controls panel to see them applied live.
+ * Use the controls to try each option. The docs page shows it under "Try it"; keep it the
+ * first story, since the Examples section skips the first one.
  */
 export const Playground: Story = {
   args: {
@@ -104,15 +104,23 @@ export const Playground: Story = {
   ),
 };
 
-/** Pass `data` + `columns`; the `name` column is the row header. */
+/**
+ * Pass `data` and `columns`. Mark the column that identifies each row with
+ * `meta: { isRowHeader: true }`, so its cells are row headers, and right-align numbers with
+ * `meta: { align: 'right' }`. Format values in the column's `cell` renderer. Type the columns
+ * as `DataTableColumnDef<T>[]` to get checking on `meta`.
+ */
 export const Default: Story = {
   render: () => <DataTableDefault />,
   parameters: withSource(sourceDefault),
 };
 
 /**
- * Sortable columns. Headers are buttons; the `<th>` carries `aria-sort` and
- * changes are announced to screen readers.
+ * `enableSorting` makes each header a button. Each click cycles through ascending,
+ * descending and unsorted; text columns start ascending and number columns descending. The
+ * header carries `aria-sort`, and each change is announced, such as "Sorted by Role,
+ * ascending". Pass `initialSorting` for a starting sort, or `sorting` and `onSortingChange`
+ * to control it. A column opts out with `enableSorting: false`.
  */
 export const Sortable: Story = {
   render: () => <DataTableSortable />,
@@ -120,25 +128,24 @@ export const Sortable: Story = {
 };
 
 /**
- * Per-column classes: `meta.headerClassName` and `meta.cellClassName` style a
- * column's header and body cells, merged after Vero's own classes.
+ * Nest `columns` to group headers under a shared heading. Spanning headers get
+ * `scope="colgroup"` and the right `colSpan`, and every cell lists all the headers that apply
+ * to it in its `headers` attribute. When the table stacks, a card shows only the leaf header,
+ * so set `meta.stackedLabel` to include the group, such as "Q1 revenue".
  */
-export const ColumnClasses: Story = {
-  render: () => <DataTableColumnClasses />,
-  parameters: withSource(sourceColumnClasses),
-};
-
-/** Nested column definitions produce multi-level headers. */
 export const ColumnGroups: Story = {
   render: () => <DataTableColumnGroups />,
   parameters: withSource(sourceColumnGroups),
 };
 
 /**
- * Rows in groups, from data that arrives already grouped (`{ groupId, items }`).
- * Each group is a `<tbody>` opened by a full-width `<th scope="rowgroup">`
- * heading; `renderGroupHeading` decides what the heading shows. Sorting sorts
- * the rows within each group.
+ * Pass `groups` instead of `data` to show rows under group headings. The groups can be in
+ * whatever shape your API returns, here `{ groupId, items }`: `getGroupRows` says where each
+ * group's rows are, `renderGroupHeading` renders its heading with any content, and
+ * `getGroupId` gives it a stable key. Each group is a `<tbody>` opened by a full-width
+ * `<th scope="rowgroup">`, which heads its rows for assistive technology. Groups keep the
+ * order you pass, sorting sorts rows within each group, and a group with no rows still shows
+ * its heading. Groups don't collapse, and there are no group totals yet.
  */
 export const RowGroups: Story = {
   render: () => <DataTableRowGroups />,
@@ -146,8 +153,8 @@ export const RowGroups: Story = {
 };
 
 /**
- * Grouped rows in stacked mode: each heading becomes a full-width bar above
- * its group's cards. Resize the preview narrow to see it reflow.
+ * Row groups in a stacked table: each heading becomes a full-width bar above its group's
+ * cards. Resize the preview narrower than 768px to see it reflow.
  */
 export const RowGroupsStacked: Story = {
   render: () => <DataTableRowGroupsStacked />,
@@ -158,17 +165,12 @@ export const RowGroupsStacked: Story = {
 };
 
 /**
- * `borders="rows"` on grouped rows: a light line under the headers and under
- * each row, and room above each group's heading.
- */
-export const RowBorders: Story = {
-  render: () => <DataTableRowBorders />,
-  parameters: withSource(sourceRowBorders),
-};
-
-/**
- * Scrollable (default) responsive mode: a keyboard-focusable, labeled scroll
- * region appears when the table overflows its container.
+ * The default, `responsive="scroll"`. When the table is wider than its container, it
+ * scrolls sideways, and the wrapper becomes a focusable, named region so keyboard users can
+ * scroll it with the arrow keys. A table that fits adds no tab stop. Text in cells wraps; add
+ * `whitespace-nowrap` to columns that shouldn't, or to the table's `className` to keep every
+ * row on one line. On a table that also stacks, scope it to the breakpoint, such as
+ * `md:whitespace-nowrap`.
  */
 export const Scrollable: Story = {
   render: () => <DataTableScrollable />,
@@ -176,10 +178,12 @@ export const Scrollable: Story = {
 };
 
 /**
- * Stacked responsive mode (USWDS `usa-table--stacked`): rows become labeled
- * cards below the breakpoint, with each cell's column header rendered above its
- * value. `DataTable` derives those labels from the column definitions, so this
- * works with no extra markup. Resize the preview narrow to see it reflow.
+ * `responsive="stack"` turns each row into a card below `stackBreakpoint`: `sm` (640px),
+ * `md` (768px, the default) or `lg` (1024px). Each value gets its column header as a label,
+ * filled in from the columns, or from `meta.stackedLabel` when the header is JSX or too
+ * long. The header row is hidden while stacked, so sorting isn't available. Use it for
+ * directories and record-style data, and keep `scroll` for wide numeric tables. Resize the
+ * preview narrower than 768px to see it reflow.
  */
 export const Stacked: Story = {
   render: () => <DataTableStacked />,
@@ -187,8 +191,8 @@ export const Stacked: Story = {
 };
 
 /**
- * Stacked with card headings (USWDS `usa-table--stacked-header`): the first
- * cell of each row becomes the card's heading instead of a labeled field.
+ * `stackedStyle="headers"` makes the first cell of each row the card's heading instead of a
+ * labelled field. Use it when the first column identifies the record, such as a name.
  */
 export const StackedHeaders: Story = {
   render: () => <DataTableStackedHeaders />,
@@ -199,17 +203,42 @@ export const StackedHeaders: Story = {
 };
 
 /**
- * `stickyHeader` keeps the column headers in view while the rows scroll. It
- * needs a scrolling ancestor — the page, or a height-constrained container as
- * shown here.
+ * `stickyHeader` keeps the column headers in view while the rows scroll. It needs a
+ * scrolling ancestor: the page, or a container with a fixed height, as here. Pair it with
+ * `responsive="none"`, so the scroll wrapper doesn't become the sticky container. The pinned
+ * header uses the page background; on a container with a different background, match it
+ * with `meta.headerClassName`.
  */
 export const StickyHeader: Story = {
   render: () => <DataTableStickyHeader />,
   parameters: withSource(sourceStickyHeader),
 };
 
-/** Empty state shown when there are no rows. */
+/**
+ * `meta.headerClassName` and `meta.cellClassName` add classes to a column's header and body
+ * cells, after Vero's own. They style the cell itself, so a background fills it edge to
+ * edge, which styling the `header` or `cell` content can't do. Here they shade the name
+ * column and color the salary column.
+ */
+export const ColumnClasses: Story = {
+  render: () => <DataTableColumnClasses />,
+  parameters: withSource(sourceColumnClasses),
+};
+
+/** With no rows, the table shows `emptyState` in place of them: "No data available" unless you pass your own. */
 export const Empty: Story = {
   render: () => <DataTableEmpty />,
   parameters: withSource(sourceEmpty),
+};
+
+/**
+ * A missing value renders as an empty cell. To show a placeholder, return one from the
+ * column's `cell` renderer, as this example's `orEmpty` helper does: a dash for sighted users
+ * and visually hidden text for screen readers. Check for `null`, `undefined` and `''` only,
+ * so a real `0` still shows. Don't put `aria-label` on a plain `<span>`; screen readers may
+ * not announce it.
+ */
+export const EmptyValues: Story = {
+  render: () => <DataTableEmptyValues />,
+  parameters: withSource(sourceEmptyValues),
 };

@@ -19,13 +19,21 @@ const meta = {
     docs: {
       description: {
         component:
-          '⚠️ **Experimental** — exported for early feedback. The API may change, or these components ' +
-          'may be removed, without a major version bump. Not yet recommended for ' +
-          'production use; see the [Table plan](https://github.com/capitaltg/vero/blob/main/src/components/Table/PLAN.md) for status.\n\n' +
-          'Accessible, USWDS-styled table primitives. Compose `Table` with `TableCaption`, ' +
-          '`TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, and `TableCell` ' +
-          'for small or bespoke tables. For data-driven tables, see `DataTable`, which renders ' +
-          'through these same primitives.',
+          '⚠️ **Experimental** — exported for early feedback. The API may change, or these ' +
+          'components may be removed, without a major version bump. Each export is tagged ' +
+          '`@experimental`, and the first table to mount logs a one-time warning in ' +
+          'development builds. See the ' +
+          '[Table plan](https://github.com/capitaltg/vero/blob/main/src/components/Table/PLAN.md) ' +
+          'for status.\n\n' +
+          'An accessible table styled after the ' +
+          '[USWDS table](https://designsystem.digital.gov/components/table/), composed from ' +
+          'parts that wrap the native elements: `Table`, `TableCaption`, `TableHeader`, ' +
+          '`TableBody`, `TableRowGroupHeader`, `TableFooter`, `TableRow`, `TableHead` and ' +
+          '`TableCell`. Use it when the content is static or bespoke and reads more clearly as ' +
+          'markup. When you have rows of data and a column definition, use ' +
+          '[DataTable](?path=/docs/data-display-datatable--docs), which renders through these ' +
+          "parts and adds sorting, grouping and headers for you. Don't mix the two in one " +
+          'table.',
       },
     },
   },
@@ -59,17 +67,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Static example stories show copy-pasteable source and don't consume args, so
-// hide the (non-functional) controls panel on them. Use Playground to explore
-// the props interactively.
+// The examples show copy-pasteable source and don't use args, so their controls panel is
+// hidden. Use Try it to explore the props.
 const withSource = (code: string) => ({
   controls: { disable: true },
   docs: { source: { code, language: 'tsx' } },
 });
 
 /**
- * Interactive example — change `borders`, `striped`, `density`, `showCaption`
- * and `responsive` in the Controls panel to see them applied live.
+ * Use the controls to try each option. The docs page shows it under "Try it"; keep it the
+ * first story, since the Examples section skips the first one.
  */
 export const Playground: Story = {
   args: {
@@ -114,8 +121,10 @@ export const Playground: Story = {
 };
 
 /**
- * A basic table composed from the primitives, with a `<caption>`, column
- * headers (`scope="col"`), and a row header per row (`scope="row"`).
+ * Compose the parts as you would the native elements. A `TableHead` in the header row gets
+ * `scope="col"`, and one in a body row gets `scope="row"`, so make the cell that identifies
+ * each row a `TableHead`. `caption` names the table; it's visually hidden unless you pass
+ * `showCaption`. Compose a `TableCaption` instead when the caption needs its own markup.
  */
 export const Default: Story = {
   render: () => <TableBasic />,
@@ -123,8 +132,10 @@ export const Default: Story = {
 };
 
 /**
- * Multi-level column headers using `colSpan` + `scope="colgroup"` for the group
- * headers and `scope="col"` for the leaf headers.
+ * Give a header a `colSpan` to group the columns under it; a `TableHead` with a `colSpan`
+ * gets `scope="colgroup"`. Unlike `DataTable`, the parts don't add `id` and `headers`, so for
+ * complex tables give each header an `id` and each cell a `headers` list yourself, or use
+ * `DataTable`.
  */
 export const ColumnGroups: Story = {
   render: () => <TableColumnGroups />,
@@ -132,8 +143,9 @@ export const ColumnGroups: Story = {
 };
 
 /**
- * Row groups: multiple `<TableBody>` blocks, each opened by a
- * `TableRowGroupHeader` (a full-width `<th scope="rowgroup">`).
+ * Use one `TableBody` per group, and open each with a `TableRowGroupHeader`: a full-width
+ * `<th scope="rowgroup">` that heads the group's rows for assistive technology. Give it the
+ * table's column count as `colSpan`. Its content can be anything.
  */
 export const RowGroupSections: Story = {
   render: () => <TableRowGroups />,
@@ -141,8 +153,12 @@ export const RowGroupSections: Story = {
 };
 
 /**
- * The `borders`, `striped`, and `density` style
- * options.
+ * `borders` sets which lines the table draws. `rows`, the default, draws a line under the
+ * headers and each row, like USWDS's borderless table. `all` draws a line around every cell,
+ * like USWDS's default table. `inner` drops the outer edge, for a table inside a card or
+ * panel that draws its own. `columns` draws lines between columns, and `none` draws none;
+ * pair it with `striped`. `density` sets the padding and text size: `compact` (14px text,
+ * rows about 28px), `default` (16px, about 40px) or `comfortable` (16px, about 56px).
  */
 export const StyleVariants: Story = {
   render: () => <TableStyleVariants />,
@@ -150,11 +166,12 @@ export const StyleVariants: Story = {
 };
 
 /**
- * Stacked (card) mode with the primitives — the USWDS `usa-table--stacked`
- * variant. Set `responsive="stack"` and give each body cell a `label` (usually
- * its column header); below the breakpoint each row becomes a card with the
- * label above every value. Add `stackedStyle="headers"` to promote each row's
- * first cell to the card's heading.
+ * `responsive="stack"` turns each row into a card below `stackBreakpoint`: `sm` (640px),
+ * `md` (768px, the default) or `lg` (1024px). Give each body cell a `label`, usually its
+ * column header, to show above its value; it renders only while stacked, and can hold any
+ * content. Add `stackedStyle="headers"` to make each row's first cell the card's heading. The
+ * header row is hidden while stacked. Resize the preview narrower than 768px to see it
+ * reflow.
  */
 export const Stacked: Story = {
   render: () => <TableStacked />,

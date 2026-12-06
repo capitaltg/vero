@@ -1,0 +1,195 @@
+import { Canvas, Controls, Description, Meta } from '@storybook/blocks';
+import {
+  ApiReference,
+  DocsA11yCard,
+  DocsA11yCards,
+  DocsA11yReview,
+  DocsExamples,
+  DocsOnThisPage,
+  DocsSection,
+  DocsSubheading,
+  DocsWhenToUse,
+  DocsWhenToUseCard,
+} from '../../../stories/docs/DocsLayout';
+import { DataTable } from '../src/DataTable';
+import * as DataTableStories from './DataTable.stories';
+
+<Meta of={DataTableStories} />
+
+# DataTable
+
+<Description of={DataTableStories} />
+
+<DocsOnThisPage />
+
+<DocsSection
+  id="try-it"
+  intro="Change the values below to see how the table responds."
+  title="Try it"
+>
+  <Canvas of={DataTableStories.Playground} />
+  <Controls of={DataTableStories.Playground} />
+</DocsSection>
+
+<DocsSection
+  id="guidance"
+  intro={
+    <>
+      When to use DataTable instead of composing a Table, and how to set one up. The{' '}
+      <a href="?path=/docs/data-display-table--docs#guidance">Table guidance</a> on making tables
+      easy to read applies here too.
+    </>
+  }
+  title="Guidance"
+  variant="guidance"
+>
+
+<DocsWhenToUse>
+
+<DocsWhenToUseCard kind="use">
+
+- **For rows of data with the same fields**, such as API results, where you can describe the
+  columns once.
+- **When people need to sort**, or the rows come in groups.
+- **For tables with grouped headers or row groups**, where DataTable writes the header markup that
+  screen readers need for you.
+
+</DocsWhenToUseCard>
+
+<DocsWhenToUseCard kind="avoid">
+
+- **Small, static or bespoke tables:** compose a [Table](?path=/docs/data-display-table--docs).
+- **Data that isn't tabular**, page layout or long text: see the
+  [Table guidance](?path=/docs/data-display-table--docs#guidance).
+- **Editing, selecting rows, filtering or paging:** DataTable doesn't do these yet.
+
+</DocsWhenToUseCard>
+
+</DocsWhenToUse>
+
+<DocsSubheading id="usability">Usability guidance</DocsSubheading>
+
+- **Mark the row header column.** When one column identifies each row, such as a name, set
+  `meta: { isRowHeader: true }` on it.
+- **Right-align numbers** with `meta: { align: 'right' }`, and format values in the column's
+  `cell` renderer, such as currency or dates.
+- **Type your columns** as `DataTableColumnDef<T>[]` to get autocomplete and checking on `meta`.
+- **Sort when the order matters to people**, such as by name or amount, with `enableSorting`.
+  Give sortable columns plain-text headers. Start with a useful order using `initialSorting`.
+- **Choose a narrow-screen plan.** Keep the default horizontal scroll for wide numeric tables,
+  and use `responsive="stack"` for directories and record-style data. Don't stack a table people
+  need to sort: the header row and its sort buttons are hidden while it's stacked.
+- **Write a helpful empty state.** Say why there are no rows and what to do next, rather than
+  the default "No data available".
+- **Decide how missing values look.** A missing value renders empty. Show a placeholder from the
+  column's `cell` renderer where an empty cell could be mistaken for an error, as in the Empty
+  Values example.
+- **Keep group headings short.** `renderGroupHeading` takes any content; a name and a count is
+  usually enough.
+
+</DocsSection>
+
+<DocsSection
+  id="examples"
+  intro="Common setups, each with its source. Use Show code to copy one."
+  title="Examples"
+>
+  <DocsExamples />
+</DocsSection>
+
+<DocsSection
+  id="accessibility"
+  intro="What DataTable handles for you and what you need to add."
+  title="Accessibility"
+  variant="accessibility"
+>
+
+<DocsA11yCards>
+
+<DocsA11yCard kind="built-in">
+
+- **It renders through the Table parts**, so it gets everything listed under
+  [Table's accessibility](?path=/docs/data-display-table--docs#accessibility): a native table,
+  a hidden caption that names it, a keyboard-reachable scroll region and stacked cards that keep
+  their cell structure.
+- **Headers are associated with their cells.** Column headers get `scope="col"`, spanning group
+  headers `scope="colgroup"` with the right `colSpan`, and the column marked
+  `meta.isRowHeader` renders `<th scope="row">`. Each row group's heading is a
+  `<th scope="rowgroup">` that heads every row in its `<tbody>`. The empty corner cells that keep
+  grouped columns aligned are `aria-hidden`, not empty headers.
+- **Complex tables also spell out each cell's headers.** When the table has row groups or grouped
+  columns, every header gets an `id` and every body cell a `headers` attribute listing its group,
+  every level of its column, and its row header. Screen readers support `scope="rowgroup"` and
+  `scope="colgroup"` unevenly; `headers` doesn't depend on them.
+- **A name is required.** The types require a `caption`, `aria-labelledby` or `aria-label`, and in
+  development the table warns in the console when it renders with no accessible name.
+- **Sortable headers are buttons.** Each is a `<button>` inside the `<th>`, named by the header
+  text; the arrow icons are hidden from screen readers. The `<th>` carries `aria-sort`
+  (`ascending`, `descending` or `none`), and each change is announced through a polite live
+  region, such as "Sorted by Role, ascending". The initial sort isn't announced on load.
+- **Keyboard:** Tab reaches each sort button, and Enter or Space changes the sort.
+- **Focus is visible** on the sort buttons: a 3px ring outside a 3px white gap, 3.2:1 against the
+  gap, and a system-colored outline in forced colors.
+- **Stacked cards are labelled for you.** Each cell's label comes from its column header, or
+  `meta.stackedLabel`.
+- **Contrast:** the empty-state text is 5.1:1, and the faded icon on unsorted columns is at least
+  3.1:1. Sort icons stay visible in forced colors.
+- **Tested with `vitest-axe`**: a caption, sorting, grouped columns, row groups (also stacked),
+  stacking, card headings, empty values and the empty state.
+
+</DocsA11yCard>
+
+<DocsA11yCard kind="your-responsibility">
+
+- **Name the table well.** When a visible heading titles the table, point `aria-labelledby` at
+  it. Otherwise pass a `caption`, with `showCaption` if nothing else on the page titles the table.
+  If the caption isn't plain text (JSX), also pass `aria-label` to name the scroll region.
+- **Mark one row header column** with `meta.isRowHeader` when a column identifies the row.
+- **Use plain-text headers on sortable columns.** When a header is JSX, the sort announcement
+  uses the column's id instead of its label
+  ([#209](https://github.com/capitaltg/vero/issues/209)).
+- **Expect single-column sorting.** Holding Shift while sorting adds a second sort column, but
+  only the first is announced and both headers report a sort state
+  ([#208](https://github.com/capitaltg/vero/issues/208)).
+- **Include the group in stacked labels.** With grouped columns, a card shows only the leaf
+  header, so set `meta.stackedLabel` to include the group, such as "Q1 revenue".
+- **Show empty values in words for screen readers.** Use visually hidden text, as in the Empty
+  Values example, not `aria-label` on a `<span>`.
+- **Check a sticky header against your layout.** A fixed navbar or another sticky element on your
+  page can cover focused content.
+- **Name links and buttons in cells for their row.** Write "Edit Ada Lovelace", or add visually
+  hidden text, rather than a column of identical "Edit" links.
+- **Test it in your page.** Run the
+  [USWDS table accessibility tests](https://designsystem.digital.gov/components/table/accessibility-tests/)
+  on your own tables, including a screen reader pass, especially for stacked tables.
+
+</DocsA11yCard>
+
+</DocsA11yCards>
+
+<DocsA11yReview>
+
+For an accessibility review, see
+[all open accessibility issues for Table and DataTable](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+%28in%3Atitle+Table+OR+in%3Atitle+DataTable%29).
+
+</DocsA11yReview>
+
+</DocsSection>
+
+<DocsSection
+  id="api-reference"
+  intro={
+    <>
+      DataTable's props, as declared in Vero's types. Props inherited from standard HTML attributes
+      aren't listed. For rows in groups, pass these instead of <code>data</code>, as in the Row
+      Groups example: <code>groups</code> (your groups, in order), <code>getGroupRows</code>{' '}
+      (returns a group's rows), <code>renderGroupHeading</code> (returns a group heading's content)
+      and an optional <code>getGroupId</code> (returns a stable key). Each column's{' '}
+      <code>meta</code> options are described under <code>columns</code>; to add them to TanStack's
+      own <code>ColumnMeta</code> type, extend it with <code>DataTableColumnMeta</code> in your app.
+    </>
+  }
+  title="API reference"
+>
+  <ApiReference components={[DataTable]} />
+</DocsSection>

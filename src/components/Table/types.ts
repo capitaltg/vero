@@ -159,9 +159,10 @@ export interface TableStyleProps {
    */
   density?: 'compact' | 'default' | 'comfortable' | null;
   /**
-   * Pins the header row to the top of the scrolling area while the rows scroll past it. Pair it
-   * with `responsive="none"`, so the scroll wrapper doesn't become the sticky container.
-   * Defaults to `false`.
+   * Pins the header row to the top of the scrolling area while the rows scroll past it. It needs
+   * a scrolling ancestor: the page, or a container with a fixed height. Pair it with
+   * `responsive="none"`, so the scroll wrapper doesn't become the sticky container. The pinned
+   * header uses the page background. Defaults to `false`.
    */
   stickyHeader?: boolean | null;
 }
@@ -175,15 +176,17 @@ export interface TableProps
     TableStyleProps {
   /**
    * How the table adapts to narrow viewports.
-   * - `scroll` (default): wrap the table in a keyboard-focusable horizontal
-   *   scroll region.
-   * - `stack`: collapse rows into stacked cards below `stackBreakpoint`.
+   * - `scroll` (default): wrap the table in a horizontal scroll region. It
+   *   becomes focusable and named only when the table overflows.
+   * - `stack`: below `stackBreakpoint`, each row becomes a card with every
+   *   value labelled. The header row is hidden, so sorting isn't available.
    * - `none`: no responsive treatment.
    * @default 'scroll'
    */
   responsive?: TableResponsive;
   /**
-   * Breakpoint at which a `stack` table returns to a normal grid layout.
+   * The width below which a `stack` table becomes cards: `sm` (640px), `md`
+   * (768px) or `lg` (1024px).
    * @default 'md'
    */
   stackBreakpoint?: TableStackBreakpoint;
@@ -207,12 +210,14 @@ export interface TableProps
    */
   showCaption?: boolean;
   /**
-   * Accessible name for the scroll region (used when `responsive="scroll"`).
-   * A table should always have an accessible name via a `<caption>`; provide
-   * this so the scroll region is also named for screen-reader users.
+   * The table's accessible name when there's no visible title. Also names the
+   * scroll region, so pass it alongside a JSX `caption`.
    */
   'aria-label'?: string;
-  /** Id of an element that labels the scroll region. */
+  /**
+   * The id of a visible heading that titles the table. The best way to name a
+   * table that has one.
+   */
   'aria-labelledby'?: string;
 }
 
@@ -296,17 +301,22 @@ export interface TableRowGroupHeaderProps
  */
 export interface DataTableBaseProps<TData> extends TableStyleProps {
   /**
-   * TanStack Table column definitions. Type them as {@link DataTableColumnDef}
-   * to get checking on the `meta` options; plain `ColumnDef` arrays and
-   * `createColumnHelper` output work too.
+   * TanStack Table column definitions. Nest `columns` for grouped headers. Vero
+   * reads these options from each column's `meta`: `isRowHeader` (render the
+   * column's cells as row headers; mark one column), `align`
+   * (`left` | `center` | `right`), `stackedLabel` (the label on stacked cards,
+   * when the header is JSX or too long), and `headerClassName` /
+   * `cellClassName` (classes on the cells themselves). Type the array as
+   * {@link DataTableColumnDef} to get checking on `meta`; plain `ColumnDef`
+   * arrays and `createColumnHelper` output work too.
    */
   // `any` is what TanStack recommends for a column array: each column has its
   // own value type, and `unknown` would reject typed (e.g. helper) columns.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   columns: DataTableColumnDef<TData, any>[];
   /**
-   * The table's caption / accessible name. Strongly recommended — every table
-   * should have one.
+   * The table's `<caption>` and accessible name. Pass this, `aria-labelledby`
+   * or `aria-label`: the types require at least one.
    */
   caption?: ReactNode;
   /**
@@ -316,15 +326,20 @@ export interface DataTableBaseProps<TData> extends TableStyleProps {
    */
   showCaption?: boolean;
   /**
-   * Explicit accessible name, used when {@link caption} is not provided (for
-   * example when a visible heading already describes the table).
+   * The table's accessible name when there's no visible title. Also names the
+   * scroll region, so pass it alongside a JSX `caption`.
    */
   'aria-label'?: string;
-  /** Id of an element that labels the table. */
+  /**
+   * The id of a visible heading that titles the table. The best way to name a
+   * table that has one.
+   */
   'aria-labelledby'?: string;
   /**
-   * Enable column sorting. Individual columns can opt out with
-   * `enableSorting: false` in their `ColumnDef`.
+   * Turns on column sorting. Each header becomes a button that cycles through
+   * ascending, descending and unsorted; text columns start ascending and number
+   * columns descending. A column opts out with `enableSorting: false`. With
+   * `groups`, rows are sorted within each group.
    * @default false
    */
   enableSorting?: boolean;
@@ -336,11 +351,17 @@ export interface DataTableBaseProps<TData> extends TableStyleProps {
   onSortingChange?: OnChangeFn<SortingState>;
   /**
    * How the table adapts to narrow viewports.
+   * - `scroll` (default): wrap the table in a horizontal scroll region. It
+   *   becomes focusable and named only when the table overflows.
+   * - `stack`: below `stackBreakpoint`, each row becomes a card with every
+   *   value labelled. The header row is hidden, so sorting isn't available.
+   * - `none`: no responsive treatment.
    * @default 'scroll'
    */
   responsive?: TableResponsive;
   /**
-   * Breakpoint at which a `stack` table returns to a normal grid layout.
+   * The width below which a `stack` table becomes cards: `sm` (640px), `md`
+   * (768px) or `lg` (1024px).
    * @default 'md'
    */
   stackBreakpoint?: TableStackBreakpoint;
@@ -351,9 +372,12 @@ export interface DataTableBaseProps<TData> extends TableStyleProps {
    * @default 'default'
    */
   stackedStyle?: TableStackedStyle;
-  /** Content shown when there are no rows. */
+  /**
+   * Shown in place of the rows when there are none (or no group has any).
+   * @default 'No data available'
+   */
   emptyState?: ReactNode;
-  /** Optional footer content rendered in a `<tfoot>`. */
+  /** Content for a `<tfoot>` row that spans every column. */
   footer?: ReactNode;
   /**
    * Returns a stable id for a row (forwarded to TanStack `getRowId`). With

@@ -1,80 +1,42 @@
-import { Canvas, Controls, Meta } from '@storybook/blocks';
+import { Canvas, Controls, Description, Meta } from '@storybook/blocks';
 import {
   ApiReference,
   DocsA11yCard,
   DocsA11yCards,
   DocsA11yReview,
+  DocsExamples,
   DocsOnThisPage,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
-import { Table, TableCaption, TableCell, TableHead } from '../src/Table';
-import * as DataTableStories from './DataTable.stories';
+import { Table, TableCaption, TableCell, TableHead, TableRowGroupHeader } from '../src/Table';
 import * as TableStories from './Table.stories';
 
 <Meta of={TableStories} />
 
 # Table
 
-> **Experimental.** Both components are exported for early feedback. They are complete and covered
-> by tests, but the API may change, or they may be removed, without a major version bump. Each
-> export is tagged `@experimental`, and the first table to mount logs a one-time warning in
-> development builds. See the [Table plan](https://github.com/capitaltg/vero/blob/main/src/components/Table/PLAN.md)
-> for status.
-
-Accessible, 508-friendly tables styled after the
-[USWDS Table](https://designsystem.digital.gov/components/table/), with sorting, column grouping
-and responsive behavior built on [TanStack Table](https://tanstack.com/table).
-
-Vero ships two components over one render layer:
-
-<table>
-  <thead>
-    <tr>
-      <th>Component</th>
-      <th>Use it when</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>Table</code> — the primitives
-      </td>
-      <td>
-        The content is static or bespoke and writing it as markup is clearer than describing it as
-        data. Compose it with <code>TableHeader</code>, <code>TableBody</code>,{' '}
-        <code>TableRow</code>, <code>TableHead</code> and <code>TableCell</code>, exactly as you
-        would the native elements.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>DataTable</code> — config driven
-      </td>
-      <td>
-        You have rows and a column definition. Pass <code>data</code> and <code>columns</code> and
-        you get sorting, grouped headers, row headers, an empty state and both responsive modes with
-        nothing else to wire up. It renders through the same primitives.
-      </td>
-    </tr>
-  </tbody>
-</table>
-
-Don't mix the two inside one table: either compose the primitives yourself, or drive a
-`DataTable` and customize it through its seams (`ColumnDef.cell` renderers, `meta`, and the
-`caption` / `footer` / `emptyState` slots).
-
-<Canvas of={TableStories.Default} />
+<Description of={TableStories} />
 
 <DocsOnThisPage />
+
+<DocsSection
+  id="try-it"
+  intro="Change the values below to see how the table responds."
+  title="Try it"
+>
+  <Canvas of={TableStories.Playground} />
+  <Controls of={TableStories.Playground} />
+</DocsSection>
 
 <DocsSection
   id="guidance"
   intro={
     <>
-      When to use a table and how to make it easy to read. Adapted from the{' '}
+      When to use a table, when to use DataTable instead, and how to make a table easy to read.
+      Adapted from the{' '}
       <a href="https://designsystem.digital.gov/components/table/">USWDS table guidance</a>.
     </>
   }
@@ -90,11 +52,16 @@ Don't mix the two inside one table: either compose the primitives yourself, or d
   counts.
 - **For directories**: lists of people, offices or resources where every item has the same
   fields.
+- **When the content is static or bespoke**, and writing it as markup is clearer than describing
+  it as data.
 
 </DocsWhenToUseCard>
 
 <DocsWhenToUseCard kind="avoid">
 
+- **Rows from data with a column definition:** use
+  [DataTable](?path=/docs/data-display-datatable--docs). It adds sorting, row headers, grouped
+  headers and row groups for you.
 - **Data that isn't tabular:** use a list, or a description list (`<dl>`) for label and value
   pairs.
 - **Trends and relationships:** a chart may show them more clearly. A table of the same data is
@@ -110,785 +77,38 @@ Don't mix the two inside one table: either compose the primitives yourself, or d
 
 <DocsSubheading id="usability">Usability guidance</DocsSubheading>
 
-- **Keep it plain.** The default style is enough. Extra decoration makes data harder to
-  scan.
+- **Keep it plain.** The default style is enough. Extra decoration makes data harder to scan.
 - **Always have a header row**, with short labels that say what each column holds. When one
-  column identifies each row, such as a name, make it the row header (`meta.isRowHeader`, or a
-  `TableHead` in the body row).
+  column identifies each row, such as a name, make that cell a `TableHead` so it's the row's
+  header.
 - **Keep each column consistent.** Use one unit and one format per column, so values compare
   easily. Put the unit in the header, such as "Salary (USD)", rather than in every cell.
-- **Right-align numbers** (`meta: { align: 'right' }`, or `text-right` on the primitives) so the
-  digits line up. For amounts, percentages and counts, add `tabular-nums` so every digit has the
-  same width. Phone numbers, ZIP codes and dates don't need either.
-- **Say where the data comes from.** Put the source and the last-updated date in the caption,
+- **Right-align numbers** with `text-right` so the digits line up. For amounts, percentages and
+  counts, add `tabular-nums` so every digit has the same width. Phone numbers, ZIP codes and
+  dates don't need either.
+- **Say where the data comes from.** Put the source and the last-updated date near the table,
   especially for data that changes often.
 - **Plan for small screens.** Any table with more than two columns needs a narrow-screen plan.
   The default horizontal scroll suits numeric tables with many columns; `responsive="stack"`
-  suits directories and record-style data. See [Responsive behavior](#responsive-behavior).
+  suits directories and record-style data, as in the Stacked example.
 - **Use as few columns as you can.** People scan down a column more easily than across a row.
   Drop columns people don't need, or swap rows and columns.
-- **Sort long tables** when the order matters to people, such as alphabetical or by amount.
-  Don't count on sorting in a stacked table: the header row and its sort buttons are hidden while
-  the table is stacked.
+- **Match the lines to the setting** with `borders`. Use `inner` for a table inside a card or
+  panel that draws its own edge, and `all` where an app must match USWDS's default table.
 
 </DocsSection>
 
-## Quick start
-
-```tsx
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@capitaltg/vero';
-
-<Table caption="Quarterly revenue">
-  <TableHeader>
-    <TableRow>
-      <TableHead scope="col">Quarter</TableHead>
-      <TableHead scope="col">Revenue</TableHead>
-    </TableRow>
-  </TableHeader>
-  <TableBody>
-    <TableRow>
-      <TableHead scope="row">Q1</TableHead>
-      <TableCell>$1.2M</TableCell>
-    </TableRow>
-  </TableBody>
-</Table>;
-```
-
-The `caption` prop is a convenience for the common case; compose `<TableCaption>` yourself when
-the caption needs its own markup.
-
-The same table, config driven:
-
-```tsx
-import { DataTable, type DataTableColumnDef } from '@capitaltg/vero';
-
-interface Person {
-  name: string;
-  role: string;
-  salary: number;
-}
-
-const columns: DataTableColumnDef<Person>[] = [
-  // One column per table should be the row header.
-  { accessorKey: 'name', header: 'Name', meta: { isRowHeader: true } },
-  { accessorKey: 'role', header: 'Role' },
-  {
-    accessorKey: 'salary',
-    header: 'Salary',
-    meta: { align: 'right' },
-    cell: info => `$${info.getValue<number>().toLocaleString()}`,
-  },
-];
-
-<DataTable caption="Team roster" columns={columns} data={people} />;
-```
-
-Every table needs an accessible name, so a screen reader can announce it and list it among the
-page's tables. Give it one of:
-
-- `aria-labelledby` pointing at the visible heading that titles the table. This is the best
-  choice when there is one, because the title people see is the name screen readers announce.
-- `caption`: visually hidden by default, so it doesn't repeat a heading. Pass `showCaption` to show
-  it when nothing else on the page titles the table.
-- `aria-label`, when there's no visible title at all.
-
-They can be combined, for example a JSX `caption` with a plain-text `aria-label`. `DataTable`'s
-types require at least one. In development, both components also log a warning when a rendered
-table ends up with no name. That catches a composed `TableCaption`, an `aria-labelledby` pointing
-at nothing, and apps that don't use TypeScript.
-
-## `Table` props
-
-<Controls of={TableStories.Playground} />
-
-Alongside `caption` / `showCaption`, `Table` takes the styling and responsive props shared with
-`DataTable`: `borders` (`all` | `inner` | `rows` | `columns` | `none`), `striped`, `density` (`compact` | `default` | `comfortable`),
-`stickyHeader`, `responsive` (`scroll` | `stack` | `none`), `stackBreakpoint` (`sm` | `md` | `lg`)
-and `stackedStyle` (`default` | `headers`). Everything else lands on the `<table>` element.
-
-The children are thin wrappers over the native elements: `TableCaption` (`<caption>`,
-visually hidden unless you pass `visible`), `TableHeader` (`<thead>`), `TableBody` (`<tbody>` —
-use several for row groups), `TableRowGroupHeader` (a row group's full-width
-`<th scope="rowgroup">` heading row), `TableFooter` (`<tfoot>`), `TableRow` (`<tr>`), `TableHead`
-(`<th>`, with `scope` defaulting to `col` in the header and `row` in the body and footer) and `TableCell` (`<td>`). Both cell components accept a
-`label`, shown above the value while the table is stacked. The [API reference](#api-reference) at
-the end of this page lists the props of `Table`, `TableCaption`, `TableHead` and `TableCell`.
-
-## `DataTable` props
-
-<table>
-  <thead>
-    <tr>
-      <th>Prop</th>
-      <th>Type</th>
-      <th>Default</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>data</code>
-      </td>
-      <td>
-        <code>TData[]</code>
-      </td>
-      <td>—</td>
-      <td>
-        The rows to render. Pass either <code>data</code> or <code>groups</code>.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>groups</code>
-      </td>
-      <td>
-        <code>TGroup[]</code>
-      </td>
-      <td>—</td>
-      <td>
-        Rows in groups, in whatever shape your data has. See <a href="#row-groups">Row groups</a>.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>getGroupRows</code>
-      </td>
-      <td>
-        <code>(group) =&gt; TData[]</code>
-      </td>
-      <td>—</td>
-      <td>
-        Returns a group's rows. Required with <code>groups</code>.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>renderGroupHeading</code>
-      </td>
-      <td>
-        <code>(group) =&gt; ReactNode</code>
-      </td>
-      <td>—</td>
-      <td>
-        The content of a group's heading row. Any content works. Required with <code>groups</code>.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>getGroupId</code>
-      </td>
-      <td>
-        <code>(group, index) =&gt; string</code>
-      </td>
-      <td>the index</td>
-      <td>A stable key for each group.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>columns</code>
-      </td>
-      <td>
-        <code>DataTableColumnDef&lt;TData&gt;[]</code>
-      </td>
-      <td>—</td>
-      <td>
-        TanStack Table column definitions, with Vero's options on <code>meta</code>. Nest them to
-        get grouped headers. Plain <code>ColumnDef</code> arrays work too.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>caption</code> / <code>showCaption</code>
-      </td>
-      <td>
-        <code>ReactNode</code> / <code>boolean</code>
-      </td>
-      <td>
-        — / <code>false</code>
-      </td>
-      <td>
-        The table's caption and accessible name. Hidden on screen unless <code>showCaption</code> is
-        set.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>enableSorting</code>
-      </td>
-      <td>
-        <code>boolean</code>
-      </td>
-      <td>
-        <code>false</code>
-      </td>
-      <td>
-        Turn on column sorting. Individual columns opt out with <code>enableSorting: false</code>.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>initialSorting</code>
-      </td>
-      <td>
-        <code>SortingState</code>
-      </td>
-      <td>
-        <code>[]</code>
-      </td>
-      <td>Starting sort for the uncontrolled case.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>sorting</code> / <code>onSortingChange</code>
-      </td>
-      <td>
-        <code>SortingState</code> / <code>OnChangeFn</code>
-      </td>
-      <td>—</td>
-      <td>Controlled sorting state.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>responsive</code>
-      </td>
-      <td>
-        <code>'scroll' | 'stack' | 'none'</code>
-      </td>
-      <td>
-        <code>'scroll'</code>
-      </td>
-      <td>How the table adapts to narrow viewports. See below.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>stackBreakpoint</code>
-      </td>
-      <td>
-        <code>'sm' | 'md' | 'lg'</code>
-      </td>
-      <td>
-        <code>'md'</code>
-      </td>
-      <td>Width below which a stacked table becomes cards.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>stackedStyle</code>
-      </td>
-      <td>
-        <code>'default' | 'headers'</code>
-      </td>
-      <td>
-        <code>'default'</code>
-      </td>
-      <td>Whether each card gets a heading. Only applies while stacked.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>borders</code>
-      </td>
-      <td>
-        <code>'all' | 'inner' | 'rows' | 'columns' | 'none'</code>
-      </td>
-      <td>
-        <code>'rows'</code>
-      </td>
-      <td>
-        Which lines the table draws. See <a href="#style-variants">Style variants</a>.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>striped</code>
-      </td>
-      <td>
-        <code>boolean</code>
-      </td>
-      <td>
-        <code>false</code>
-      </td>
-      <td>Shade alternating body rows.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>density</code>
-      </td>
-      <td>
-        <code>'compact' | 'default' | 'comfortable'</code>
-      </td>
-      <td>
-        <code>'default'</code>
-      </td>
-      <td>
-        Cell padding and text size. <code>compact</code> has 14px text and rows about 28px tall,{' '}
-        <code>default</code> 16px text and about 40px, and <code>comfortable</code> 16px text and
-        about 56px, for tables people tap on or that show a few rows of key data.{' '}
-        <code>compact</code> is not recommended together with stacked mode.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>stickyHeader</code>
-      </td>
-      <td>
-        <code>boolean</code>
-      </td>
-      <td>
-        <code>false</code>
-      </td>
-      <td>Pin the header row while the rows scroll past it.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>emptyState</code>
-      </td>
-      <td>
-        <code>ReactNode</code>
-      </td>
-      <td>
-        <code>'No data available'</code>
-      </td>
-      <td>Shown in place of rows when there are none.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>footer</code>
-      </td>
-      <td>
-        <code>ReactNode</code>
-      </td>
-      <td>—</td>
-      <td>
-        Content for a <code>&lt;tfoot&gt;</code> row spanning every column.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>getRowId</code>
-      </td>
-      <td>
-        <code>(row, index) =&gt; string</code>
-      </td>
-      <td>—</td>
-      <td>Stable row identity, forwarded to TanStack.</td>
-    </tr>
-  </tbody>
-</table>
-
-### Per-column options (`meta`)
-
-<table>
-  <thead>
-    <tr>
-      <th>Field</th>
-      <th>Type</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>isRowHeader</code>
-      </td>
-      <td>
-        <code>boolean</code>
-      </td>
-      <td>
-        Render this column's cells as <code>&lt;th scope="row"&gt;</code>. Mark exactly one column
-        per table.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>align</code>
-      </td>
-      <td>
-        <code>'left' | 'center' | 'right'</code>
-      </td>
-      <td>Horizontal alignment of the header and its cells.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>stackedLabel</code>
-      </td>
-      <td>
-        <code>string</code>
-      </td>
-      <td>
-        Label used for this column's cells while stacked. Defaults to the header text — set it when
-        the header is JSX, or when the header is too long to repeat on every card.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>headerClassName</code>
-      </td>
-      <td>
-        <code>string</code>
-      </td>
-      <td>
-        Classes for the column's header cell, merged after Vero's own. On a column group, they apply
-        to the group's header.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>cellClassName</code>
-      </td>
-      <td>
-        <code>string</code>
-      </td>
-      <td>
-        Classes for each of the column's body cells (row headers included), merged after Vero's own.
-      </td>
-    </tr>
-  </tbody>
-</table>
-
-`headerClassName` and `cellClassName` style the cell itself, so a background fills the whole cell,
-padding included. Styling the `header` or `cell` content instead only colors the text's own box.
-Here they shade the row-header column and tint the salary column:
-
-<Canvas of={DataTableStories.ColumnClasses} />
-
-Type your column array as `DataTableColumnDef<T>[]` (exported from Vero) to get autocomplete and
-typo checking on these fields. Plain TanStack `ColumnDef` arrays and `createColumnHelper` output
-are accepted too, just without that checking on `meta`.
-
-Vero deliberately doesn't add these fields to TanStack's global `ColumnMeta` type: that would
-change the types of every app that imports Vero, and break apps that already define a field such
-as `align` of their own. If you'd rather have them on `ColumnMeta` everywhere, for example to use
-`createColumnHelper` with full checking, opt in from your own app:
-
-```ts
-import type { DataTableColumnMeta } from '@capitaltg/vero';
-import type { RowData } from '@tanstack/react-table';
-
-declare module '@tanstack/react-table' {
-  interface ColumnMeta<TData extends RowData, TValue> extends DataTableColumnMeta {}
-}
-```
-
-## Responsive behavior
-
-This is the part you get for free, and it works the same on both components.
-
-### Scrolling — the default
-
-Wide tables get a horizontal scroll container. It only becomes a focusable, labeled
-`role="region"` when the content actually overflows, so a table that fits never adds a stray tab
-stop, and one that doesn't fit stays reachable by keyboard.
-
-<Canvas of={DataTableStories.Scrollable} />
-
-Unlike USWDS we don't force `white-space: nowrap` on cells, so text wraps by default and narrow
-tables simply get narrower. Add `whitespace-nowrap` to the columns that should never be squeezed.
-To keep a whole table on one line per row and let it scroll instead, put the class on the table
-itself. Cells inherit it:
-
-```tsx
-<DataTable caption="Cases" className="whitespace-nowrap" columns={columns} data={cases} />
-```
-
-If the table also stacks, scope it to the stack breakpoint, so long values can still wrap inside
-the cards on narrow screens: `className="md:whitespace-nowrap"` for the default
-`stackBreakpoint="md"` (`sm:` or `lg:` to match the others).
-
-### Stacking into cards
-
-With `responsive="stack"`, each row below `stackBreakpoint` becomes a card and every cell renders
-its column header above its value. Resize your browser below 768px to watch these reflow — the
-docs canvas is rendered at the page's own width.
-
-<Canvas of={DataTableStories.Stacked} />
-
-The label comes from each cell's `label` prop. USWDS uses a `data-label` attribute drawn with
-`content: attr(data-label)`; here it is a real element, so it can hold any React content, and it
-is only rendered while the table is stacked.
-
-- `DataTable` fills `label` in from your column definitions (or `meta.stackedLabel`), so there is
-  nothing to wire up.
-- With the primitives, pass `label` on each body cell — usually its column header, or something
-  more specific when that reads better on a card.
-
-<Canvas of={TableStories.Stacked} />
-
-<table>
-  <thead>
-    <tr>
-      <th>
-        <code>stackBreakpoint</code>
-      </th>
-      <th>Stacks below</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>640px</td>
-    </tr>
-    <tr>
-      <td>
-        <code>md</code> (default)
-      </td>
-      <td>768px</td>
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>1024px</td>
-    </tr>
-  </tbody>
-</table>
-
-Two things to know before choosing this mode. Below the breakpoint the header row is hidden, so
-cells lose their column headers and the per-cell labels carry the meaning (see
-[Accessibility](#accessibility-built-in)) — that also means sortable headers are only reachable at wider widths. It suits
-record-style data; for wide numeric tables, `responsive="scroll"` keeps the grid intact.
-
-### Cards with headings
-
-`stackedStyle="headers"` promotes the first cell of each row to the card's heading instead of
-labeling it like the rest — good when that first column identifies the record.
-
-<Canvas of={DataTableStories.StackedHeaders} />
-
-### Sticky header
-
-`stickyHeader` keeps the column headers visible while the rows scroll. The table needs a scrolling
-ancestor for that: the page itself, or a height-constrained container. Pair it with
-`responsive="none"` so the default horizontal scroll wrapper doesn't become a non-scrolling sticky
-context. USWDS advises against combining it with scrollable or stacked variants.
-
-<Canvas of={DataTableStories.StickyHeader} />
-
-## Sorting
-
-Sortable headers render a real `<button>`; the `<th>` carries `aria-sort`, and each change is
-announced through a polite live region. Each click cycles through the two directions and back to
-unsorted. Text columns start ascending; number columns start descending (TanStack's default).
-
-<Canvas of={DataTableStories.Sortable} />
-
-## Grouped columns
-
-Nest `columns` to get multi-level headers. Spanning headers get `scope="colgroup"` and the right
-`colSpan` automatically.
-
-<Canvas of={DataTableStories.ColumnGroups} />
-
-With the primitives you write the spanning headers yourself:
-
-<Canvas of={TableStories.ColumnGroups} />
-
-## Row groups
-
-To show rows under group headings, pass `groups` instead of `data`. The groups can be in whatever
-shape your API returns: `getGroupRows` says where each group's rows are, and `renderGroupHeading`
-renders its heading, with any content you like.
-
-```tsx
-// The API returns [{ groupId: 101, items: [...] }, ...]
-<DataTable
-  caption="Employees by department"
-  columns={columns}
-  groups={response}
-  getGroupRows={group => group.items}
-  getGroupId={group => String(group.groupId)}
-  renderGroupHeading={group => departmentNames[group.groupId]}
-/>
-```
-
-Each group becomes its own `<tbody>`, opened by a heading row: one `<th scope="rowgroup">` that
-spans every column. That makes the heading the header of every row in its group, not just a bold
-row, so assistive technology can tie each cell to its group. Every cell also lists its group,
-column and row headers in a `headers` attribute (see [Accessibility](#accessibility)). Groups keep
-the order you pass them in. Sorting sorts the rows within each group. A group with no rows still shows its heading; when no
-group has rows, the table shows `emptyState`.
-
-<Canvas of={DataTableStories.RowGroups} />
-
-When the table stacks, each heading becomes a full-width bar above its group's cards:
-
-<Canvas of={DataTableStories.RowGroupsStacked} />
-
-With the primitives, put a `TableRowGroupHeader` first in each `TableBody`, and give it the table's
-column count as `colSpan`:
-
-<Canvas of={TableStories.RowGroupSections} />
-
-Groups are static: they don't collapse, and there are no group totals yet.
-
-## Style variants
-
-<Canvas of={TableStories.StyleVariants} />
-
-`borders` sets which lines the table draws:
-
-- `rows` (default): a line under the headers and under each row. This is USWDS's
-  `usa-table--borderless`.
-- `all`: a line around every cell, as USWDS draws a table by default. Use it to match USWDS's
-  default table exactly.
-- `inner`: lines between rows and columns, but no outer edge. Use it for a table inside a card,
-  panel or dialog that draws its own edge, so the table doesn't add a second one.
-- `columns`: lines between columns only.
-- `none`: no lines. Pair it with `striped` to keep long rows easy to follow.
-
-With row groups, `borders="rows"` gives an open, light table:
-
-<Canvas of={DataTableStories.RowBorders} />
-
-## Empty state
-
-<Canvas of={DataTableStories.Empty} />
-
-## Empty values
-
-A cell whose value is missing renders empty. Whether to show a placeholder instead, and what it
-says, is up to your app: "—", "Not provided" and "None on file" each fit different fields. Do it in
-the column's `cell` renderer, or in a helper your app's columns share:
-
-```tsx
-import type { DataTableColumnDef } from '@capitaltg/vero';
-
-// A dash for sighted users, words for screen readers.
-const EmptyValue = () => (
-  <>
-    <span aria-hidden="true">—</span>
-    <span className="sr-only">No value</span>
-  </>
-);
-
-// Only null, undefined and '' are empty: 0 and false are real values.
-const orEmpty = (value: unknown) =>
-  value == null || value === '' ? <EmptyValue /> : String(value);
-
-const columns: DataTableColumnDef<Driver>[] = [
-  { accessorKey: 'name', header: 'Name', meta: { isRowHeader: true } },
-  { accessorKey: 'points', header: 'Points', cell: info => orEmpty(info.getValue()) },
-  {
-    accessorKey: 'altBirthDate',
-    header: 'Alternate birth date',
-    cell: info => orEmpty(info.getValue()),
-  },
-];
-```
-
-Two things to avoid:
-
-- **A truthiness check** such as `value ? value : <EmptyValue />`. It turns a real `0` into a
-  dash.
-- **`aria-label` on a plain `<span>`.** ARIA doesn't allow a name on an element with no role, so
-  screen readers may not announce it. Use visually hidden text, as above.
-
-## Coming from react-uswds
-
-`Table` is the direct counterpart of react-uswds's `<Table>` — the wrapper you compose your own
-rows inside — so most markup ports across unchanged.
-
-<table>
-  <thead>
-    <tr>
-      <th>react-uswds</th>
-      <th>Vero</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>bordered</code>
-      </td>
-      <td>
-        <code>borders="all"</code> / <code>borders="rows"</code> (the default)
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>striped</code>
-      </td>
-      <td>
-        <code>striped</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>compact</code>
-      </td>
-      <td>
-        <code>density="compact"</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>scrollable</code>
-      </td>
-      <td>
-        <code>responsive="scroll"</code> — on by default, and only focusable when it overflows
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>stackedStyle="default"</code>
-      </td>
-      <td>
-        <code>responsive="stack"</code>, with <code>label</code> on each cell (
-        <code>DataTable</code> fills it in)
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>stackedStyle="headers"</code>
-      </td>
-      <td>
-        <code>responsive="stack" stackedStyle="headers"</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>stickyHeader</code>
-      </td>
-      <td>
-        <code>stickyHeader</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>caption</code>
-      </td>
-      <td>
-        <code>caption</code>, or compose <code>&lt;TableCaption&gt;</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>fullWidth</code>
-      </td>
-      <td>Not needed — Vero's table is always full width</td>
-    </tr>
-    <tr>
-      <td>
-        <code>fixed</code>
-      </td>
-      <td>
-        <code>className="table-fixed"</code>
-      </td>
-    </tr>
-    <tr>
-      <td>Sorting (USWDS JS)</td>
-      <td>
-        <code>DataTable</code> with <code>enableSorting</code>, powered by TanStack Table
-      </td>
-    </tr>
-  </tbody>
-</table>
+<DocsSection
+  id="examples"
+  intro="Common setups, each with its source. Use Show code to copy one."
+  title="Examples"
+>
+  <DocsExamples />
+</DocsSection>
 
 <DocsSection
   id="accessibility"
-  intro="What Table and DataTable handle for you and what you need to add."
+  intro="What the table handles for you and what you need to add."
   title="Accessibility"
   variant="accessibility"
 >
@@ -899,49 +119,33 @@ rows inside — so most markup ports across unchanged.
 
 - **It's a native HTML table**, so assistive technology gets table, row, header and cell roles,
   and screen readers' table navigation works.
-- **Headers are associated with their cells.** `TableHead` defaults to `scope="col"` in the
-  header (`colgroup` when it spans columns) and `scope="row"` in the body and footer. In
-  `DataTable`, spanning group headers get `scope="colgroup"` and the right `colSpan`, and the
-  column marked `meta.isRowHeader` renders `<th scope="row">`. Each row group's heading is a
-  `<th scope="rowgroup">` that spans the table and heads every row in its `<tbody>`. The empty
-  corner cells that keep grouped columns aligned are `aria-hidden` cells, not empty headers.
-- **Complex tables also spell out each cell's headers.** When a `DataTable` has row groups or
-  grouped columns, every header gets an `id` and every body cell a `headers` attribute listing the
-  headers that apply to it: its group, every level of its column, and its row header. Screen
-  readers support `scope="rowgroup"` and `scope="colgroup"` unevenly; `headers` doesn't depend on
-  them. Simple tables rely on `scope` alone, which is enough there.
+- **Headers get a scope from where they sit.** A `TableHead` in the header row gets
+  `scope="col"` (`colgroup` when it has a `colSpan`), and one in a body or footer row gets
+  `scope="row"`. Pass `scope` to override it. `TableRowGroupHeader` is a `<th scope="rowgroup">`
+  that heads every row in its `TableBody`.
 - **The caption names the table.** `caption` renders a `<caption>`, which is the table's
-  accessible name. It's visually hidden by default, and `showCaption` shows it on screen. An
-  `aria-label` or `aria-labelledby` you pass goes on the `<table>`.
-- **Unnamed tables are flagged.** `DataTable`'s types require a `caption`, `aria-labelledby` or
-  `aria-label`, and in development both components warn in the console when a rendered table has
-  no accessible name.
-- **Sortable headers are buttons** (`DataTable` with `enableSorting`). Each is a `<button>`
-  inside the `<th>`, named by the header text; the arrow icons are hidden from screen readers.
-  The `<th>` carries `aria-sort` (`ascending`, `descending` or `none`), and each change is
-  announced through a polite live region, such as "Sorted by Role, ascending". The initial sort
-  isn't announced on load.
-- **Keyboard:** Tab reaches each sort button, and Enter or Space changes the sort.
+  accessible name, visually hidden unless `showCaption` is set. An `aria-label` or
+  `aria-labelledby` goes on the `<table>`.
+- **Unnamed tables are flagged.** In development, the table warns in the console when it renders
+  with no accessible name: no caption with text, no `aria-label`, and no `aria-labelledby`
+  pointing at text.
 - **A scrolling table is reachable by keyboard.** When the table overflows its container, the
   wrapper becomes a focusable `role="region"`, named by your `aria-label` or a plain-text
   `caption`, and the arrow keys scroll it. A table that fits adds no tab stop.
-- **Focus is visible** on the sort buttons and the scroll region: a 3px ring outside a 3px white
-  gap, 3.2:1 against the gap. In forced colors (Windows High Contrast) the ring becomes a
-  system-colored outline.
+- **Focus is visible** on the scroll region: a 3px ring outside a 3px white gap, 3.2:1 against the
+  gap. In forced colors (Windows High Contrast) the ring becomes a system-colored outline.
 - **Stacked tables keep their cell structure.** In Chromium, a stacked table is still a table
   with rows and cells, but the header row is hidden, so cells have no column headers. Each cell's
-  label is part of its text instead, so a cell reads "Role Engineer". With
+  `label` is part of its text instead, so a cell reads "Role Engineer". With
   `stackedStyle="headers"`, the first cell of each card is read without a label. We checked this
   in Chromium only; other browsers may expose stacked tables differently.
-- **Contrast:** text is 15.2:1 on the striped-row background and 16.5:1 on the page background;
-  the empty-state text is 5.1:1, and the faded icon on unsorted columns is at least 3.1:1. The
-  table's lines are a light gray (about 1.3:1). They're decorative: the header cells, their
+- **Contrast:** text is 15.2:1 on the striped-row background and 16.5:1 on the page background.
+  The table's lines are a light gray (about 1.3:1). They're decorative: the header cells, their
   `scope` and the column alignment carry the structure, so the lines don't need 3:1.
-- **Forced colors:** text, table lines, sort icons and focus stay visible. Striping is dropped, as
-  expected in that mode.
-- **Tested with `vitest-axe`**: basic, grouped, row-group, style variant and stacked tables, and
-  `DataTable` with a caption, sorting, grouped columns, row groups (also stacked), stacking, card
-  headings and the empty state.
+- **Forced colors:** text, table lines and focus stay visible. Striping is dropped, as expected in
+  that mode.
+- **Tested with `vitest-axe`**: basic, grouped-column, row-group, style variant and stacked
+  tables.
 
 </DocsA11yCard>
 
@@ -950,32 +154,21 @@ rows inside — so most markup ports across unchanged.
 - **Give every table a name.** When a visible heading titles the table, point `aria-labelledby`
   at it. Otherwise pass a `caption`, with `showCaption` if nothing else on the page titles the
   table. If the caption isn't plain text (JSX), also pass `aria-label`: otherwise a table that
-  scrolls gets a focusable wrapper with no name. With the primitives, the types can't require
-  this, so watch for the console warning in development.
-- **Mark one row header per row** when a column identifies the row: `meta.isRowHeader` in
-  `DataTable`, or a `TableHead` in each body row with the primitives (it gets `scope="row"`).
-- **With the primitives, check the header scopes.** `TableHead` picks `col`, `colgroup` (when it
-  has a `colSpan`) or `row` from where it sits; pass `scope` only to override that. For row groups, use `TableRowGroupHeader` rather than a styled
-  cell, so the heading is a real header for its rows. Unlike `DataTable`, the primitives don't add
-  `id` and `headers`: for row groups or grouped columns, give each header an `id` and each cell a
-  `headers` listing them yourself, or use `DataTable`.
-- **Use plain-text headers on sortable columns.** When a header is JSX, the sort announcement
-  uses the column's id instead of its label
-  ([#209](https://github.com/capitaltg/vero/issues/209)).
-- **Expect single-column sorting.** Holding Shift while sorting adds a second sort column, but
-  only the first is announced and both headers report a sort state
-  ([#208](https://github.com/capitaltg/vero/issues/208)).
-- **Label every cell when the table stacks.** `DataTable` fills in labels from the headers.
-  With the primitives, pass `label` on each body cell. In a table with grouped columns, a card
-  shows only the leaf header, so set `meta.stackedLabel` (or `label`) to include the group, such
-  as "Q1 revenue". Don't stack a table people need to sort.
+  scrolls gets a focusable wrapper with no name. The types can't check this for the parts, so
+  watch for the console warning in development.
+- **Mark one row header per row** when a column identifies the row: make that cell a
+  `TableHead`.
+- **Spell out headers in complex tables.** For grouped columns or row groups, give each header an
+  `id` and each cell a `headers` listing the headers that apply to it, because screen readers
+  support `colgroup` and `rowgroup` scopes unevenly. `DataTable` does this for you. Use
+  `TableRowGroupHeader` for group headings rather than a styled cell.
+- **Label every cell when the table stacks**, with `label` on each body cell. In a table with
+  grouped columns, include the group, such as "Q1 revenue".
 - **Check a sticky header against your layout.** In our check, focused links in the rows
   scrolled clear of the pinned header, but a fixed navbar or another sticky element on your page
   can still cover focused content.
 - **Name links and buttons in cells for their row.** Write "Edit Ada Lovelace", or add visually
   hidden text, rather than a column of identical "Edit" links.
-- **Show empty values in words for screen readers.** Use visually hidden text, as in
-  [Empty values](#empty-values), not `aria-label` on a `<span>`.
 - **Test it in your page.** Run the
   [USWDS table accessibility tests](https://designsystem.digital.gov/components/table/accessibility-tests/)
   on your own tables, including a screen reader pass, especially for stacked tables.
@@ -997,14 +190,12 @@ For an accessibility review, see
   id="api-reference"
   intro={
     <>
-      The props declared in Vero's types for <code>Table</code> and the parts that take props of
-      their own. Standard HTML attributes aren't listed. <code>TableHeader</code>,{' '}
-      <code>TableBody</code>, <code>TableFooter</code> and <code>TableRow</code> take only standard
-      HTML attributes, so they have no entry. <code>DataTable</code>'s props are in the table under{' '}
-      <code>DataTable</code> props above.
+      Each part's props, as declared in Vero's types. Props inherited from standard HTML attributes
+      aren't listed. <code>TableHeader</code>, <code>TableBody</code>, <code>TableFooter</code> and{' '}
+      <code>TableRow</code> take only standard HTML attributes, so they have no entry.
     </>
   }
   title="API reference"
 >
-  <ApiReference components={[Table, TableCaption, TableHead, TableCell]} />
+  <ApiReference components={[Table, TableCaption, TableHead, TableCell, TableRowGroupHeader]} />
 </DocsSection>

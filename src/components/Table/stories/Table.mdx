@@ -110,11 +110,11 @@ Don't mix the two inside one table: either compose the primitives yourself, or d
 
 <DocsSubheading id="usability">Usability guidance</DocsSubheading>
 
-- **Keep it plain.** The default bordered style is enough. Extra decoration makes data harder to
+- **Keep it plain.** The default style is enough. Extra decoration makes data harder to
   scan.
 - **Always have a header row**, with short labels that say what each column holds. When one
-  column identifies each row, such as a name, make it the row header (`meta.isRowHeader`, or
-  `<TableHead scope="row">`).
+  column identifies each row, such as a name, make it the row header (`meta.isRowHeader`, or a
+  `TableHead` in the body row).
 - **Keep each column consistent.** Use one unit and one format per column, so values compare
   easily. Put the unit in the header, such as "Salary (USD)", rather than in every cell.
 - **Right-align numbers** (`meta: { align: 'right' }`, or `text-right` on the primitives) so the
@@ -200,7 +200,7 @@ The children are thin wrappers over the native elements: `TableCaption` (`<capti
 `hidden` for a screen-reader-only caption), `TableHeader` (`<thead>`), `TableBody` (`<tbody>` —
 use several for row groups), `TableRowGroupHeader` (a row group's full-width
 `<th scope="rowgroup">` heading row), `TableFooter` (`<tfoot>`), `TableRow` (`<tr>`), `TableHead`
-(`<th>`, with `scope` defaulting to `col`) and `TableCell` (`<td>`). Both cell components accept a
+(`<th>`, with `scope` defaulting to `col` in the header and `row` in the body and footer) and `TableCell` (`<td>`). Both cell components accept a
 `label`, shown above the value while the table is stacked. The [API reference](#api-reference) at
 the end of this page lists the props of `Table`, `TableCaption`, `TableHead` and `TableCell`.
 
@@ -884,7 +884,8 @@ rows inside — so most markup ports across unchanged.
 
 - **It's a native HTML table**, so assistive technology gets table, row, header and cell roles,
   and screen readers' table navigation works.
-- **Headers are associated with their cells.** `TableHead` defaults to `scope="col"`. In
+- **Headers are associated with their cells.** `TableHead` defaults to `scope="col"` in the
+  header (`colgroup` when it spans columns) and `scope="row"` in the body and footer. In
   `DataTable`, spanning group headers get `scope="colgroup"` and the right `colSpan`, and the
   column marked `meta.isRowHeader` renders `<th scope="row">`. Each row group's heading is a
   `<th scope="rowgroup">` that spans the table and heads every row in its `<tbody>`. The empty
@@ -933,9 +934,9 @@ rows inside — so most markup ports across unchanged.
   caption isn't plain text (JSX), also pass `aria-label`: otherwise a table that scrolls gets a
   focusable wrapper with no name.
 - **Mark one row header per row** when a column identifies the row: `meta.isRowHeader` in
-  `DataTable`, or `<TableHead scope="row">` with the primitives.
-- **With the primitives, write the header scopes yourself.** Spanning column headers need
-  `scope="colgroup"` and a `colSpan`. For row groups, use `TableRowGroupHeader` rather than a styled
+  `DataTable`, or a `TableHead` in each body row with the primitives (it gets `scope="row"`).
+- **With the primitives, check the header scopes.** `TableHead` picks `col`, `colgroup` (when it
+  has a `colSpan`) or `row` from where it sits; pass `scope` only to override that. For row groups, use `TableRowGroupHeader` rather than a styled
   cell, so the heading is a real header for its rows. Unlike `DataTable`, the primitives don't add
   `id` and `headers`: for row groups or grouped columns, give each header an `id` and each cell a
   `headers` listing them yourself, or use `DataTable`.

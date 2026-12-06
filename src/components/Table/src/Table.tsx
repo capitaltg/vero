@@ -51,7 +51,7 @@ function useHorizontalOverflow(ref: React.RefObject<HTMLElement>) {
 interface TableContextValue {
   borders: TableBorders;
   striped: boolean;
-  density: 'default' | 'compact';
+  density: 'compact' | 'default' | 'comfortable';
   stickyHeader: boolean;
   /** The stacked classes for this table's breakpoint, or null when not stacked. */
   stack: TableStackClasses | null;

@@ -51,5 +51,6 @@ export const TableStyleVariants = () => (
     <Sample striped borders="none" label="No borders, striped" />
     <Sample striped borders="all" label="Striped" />
     <Sample density="compact" label="Compact" />
+    <Sample density="comfortable" label="Comfortable" />
   </div>
 );

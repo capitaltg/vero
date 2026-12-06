@@ -294,6 +294,25 @@ describe('Table (primitives)', () => {
       expect(cell).not.toHaveClass('border-muted');
     });
 
+    it('sets 16px text by default and 14px when compact', () => {
+      const { rerender } = renderTable();
+      const table = () => screen.getByRole('table', { name: 'Employees' });
+      expect(table()).toHaveClass('text-base');
+      expect(table()).not.toHaveClass('text-sm');
+
+      rerender(<Table aria-label="Employees" density="compact" />);
+      expect(table()).toHaveClass('text-sm');
+      expect(table()).not.toHaveClass('text-base');
+    });
+
+    it('gives comfortable tables taller cells at the default text size', () => {
+      renderTable({ density: 'comfortable' });
+      const cell = screen.getByRole('cell', { name: 'Engineer' });
+      expect(cell).toHaveClass('px-4', 'py-4');
+      expect(cell).not.toHaveClass('py-2');
+      expect(screen.getByRole('table', { name: 'Employees' })).toHaveClass('text-base');
+    });
+
     it('drops the outer edge for inner borders', () => {
       renderTable({ borders: 'inner' });
       const cell = screen.getByRole('cell', { name: 'Engineer' });

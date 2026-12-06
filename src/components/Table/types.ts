@@ -153,8 +153,11 @@ export interface TableStyleProps {
   borders?: TableBorders | null;
   /** Shades every other body row. Defaults to `false`. */
   striped?: boolean | null;
-  /** The cell padding and text size: `default` or `compact`. Defaults to `default`. */
-  density?: 'default' | 'compact' | null;
+  /**
+   * The cell padding and text size: `compact` (14px text, rows about 28px), `default` (16px
+   * text, about 40px) or `comfortable` (16px text, about 56px). Defaults to `default`.
+   */
+  density?: 'compact' | 'default' | 'comfortable' | null;
   /**
    * Pins the header row to the top of the scrolling area while the rows scroll past it. Pair it
    * with `responsive="none"`, so the scroll wrapper doesn't become the sticky container.

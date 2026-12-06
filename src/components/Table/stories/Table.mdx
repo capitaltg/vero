@@ -192,7 +192,7 @@ already names it, pass `captionHidden` to keep the caption for screen readers on
 <Controls of={TableStories.Playground} />
 
 Alongside `caption` / `captionHidden`, `Table` takes the styling and responsive props shared with
-`DataTable`: `borders` (`all` | `inner` | `rows` | `columns` | `none`), `striped`, `density` (`default` | `compact`),
+`DataTable`: `borders` (`all` | `inner` | `rows` | `columns` | `none`), `striped`, `density` (`compact` | `default` | `comfortable`),
 `stickyHeader`, `responsive` (`scroll` | `stack` | `none`), `stackBreakpoint` (`sm` | `md` | `lg`)
 and `stackedStyle` (`default` | `headers`). Everything else lands on the `<table>` element.
 
@@ -400,12 +400,17 @@ the end of this page lists the props of `Table`, `TableCaption`, `TableHead` and
         <code>density</code>
       </td>
       <td>
-        <code>'default' | 'compact'</code>
+        <code>'compact' | 'default' | 'comfortable'</code>
       </td>
       <td>
         <code>'default'</code>
       </td>
-      <td>Cell padding. Not recommended together with stacked mode.</td>
+      <td>
+        Cell padding and text size. <code>compact</code> has 14px text and rows about 28px tall,{' '}
+        <code>default</code> 16px text and about 40px, and <code>comfortable</code> 16px text and
+        about 56px, for tables people tap on or that show a few rows of key data.{' '}
+        <code>compact</code> is not recommended together with stacked mode.
+      </td>
     </tr>
     <tr>
       <td>

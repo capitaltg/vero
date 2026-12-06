@@ -19,7 +19,7 @@ import type { TableStackBreakpoint } from './types';
  * flat token (`bg-muted`) rather than a tinted one.
  */
 export const tableVariants = cva(
-  tw`vero-table w-full border-collapse text-left align-top text-sm text-foreground`,
+  tw`vero-table w-full border-collapse text-left align-top text-base text-foreground`,
   {
     variants: {
       borders: {
@@ -35,7 +35,8 @@ export const tableVariants = cva(
       },
       density: {
         default: '',
-        compact: tw`text-[0.8125rem]`,
+        compact: tw`text-sm`,
+        comfortable: '',
       },
       /**
        * Pins the header row to the top of the viewport while the body scrolls
@@ -102,8 +103,12 @@ export const tableCellVariants = cva('', {
       none: tw`border-0`,
     },
     density: {
+      // Rows about 28px (compact, 14px text), 40px (default) and 56px
+      // (comfortable). Default and compact match USWDS's `usa-table` and
+      // `usa-table--compact` padding.
       default: tw`px-4 py-2`,
       compact: tw`px-3 py-1`,
+      comfortable: tw`px-4 py-4`,
     },
     stickyHeader: {
       true: tw`border-l-0 border-t-0 last:border-r-0`,

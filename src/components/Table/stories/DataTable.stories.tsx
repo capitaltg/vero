@@ -56,7 +56,7 @@ const meta = {
     enableSorting: { control: 'boolean', description: 'Enable column sorting.' },
     borders: { control: 'radio', options: ['all', 'inner', 'rows', 'columns', 'none'] },
     striped: { control: 'boolean' },
-    density: { control: 'radio', options: ['default', 'compact'] },
+    density: { control: 'radio', options: ['compact', 'default', 'comfortable'] },
     responsive: { control: 'radio', options: ['scroll', 'stack', 'none'] },
     stackBreakpoint: { control: 'radio', options: ['sm', 'md', 'lg'] },
     stackedStyle: { control: 'radio', options: ['default', 'headers'] },

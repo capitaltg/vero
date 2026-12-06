@@ -45,7 +45,7 @@ const meta = {
     striped: { control: 'boolean' },
     density: {
       control: 'radio',
-      options: ['default', 'compact'],
+      options: ['compact', 'default', 'comfortable'],
     },
     responsive: {
       control: 'radio',

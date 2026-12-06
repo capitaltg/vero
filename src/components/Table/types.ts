@@ -122,11 +122,11 @@ export type TableStackedStyle = 'default' | 'headers';
  * removed without a major version bump. See https://capitaltg.github.io/vero/
  *
  * Which lines a table draws.
- * - `all`: a line around every cell (the USWDS default).
+ * - `all`: a line around every cell, as USWDS draws a table by default.
  * - `inner`: lines between rows and columns, but no outer edge. For a table
  *   inside a container that draws its own edge.
- * - `rows`: a line under each row, with unshaded headers (USWDS
- *   `usa-table--borderless`).
+ * - `rows` (default): a line under each row, with a heavier rule under the
+ *   headers (USWDS `usa-table--borderless`).
  * - `columns`: lines between columns only.
  * - `none`: no lines.
  */
@@ -139,13 +139,8 @@ export type TableBorders = 'all' | 'inner' | 'rows' | 'columns' | 'none';
  * The styling props `Table` and `DataTable` share.
  */
 export interface TableStyleProps {
-  /** Which lines the table draws. See {@link TableBorders}. Defaults to `all`. */
+  /** Which lines the table draws. See {@link TableBorders}. Defaults to `rows`. */
   borders?: TableBorders | null;
-  /**
-   * Draws the rule under the column headers, and the text of group headings, in
-   * the theme's primary color. Works with any `borders`. Defaults to `false`.
-   */
-  accent?: boolean | null;
   /** Shades every other body row. Defaults to `false`. */
   striped?: boolean | null;
   /** The cell padding and text size: `default` or `compact`. Defaults to `default`. */

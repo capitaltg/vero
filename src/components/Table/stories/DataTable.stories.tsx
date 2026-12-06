@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { DataTableAccent } from '../demos/DataTableAccent';
-import sourceAccent from '../demos/DataTableAccent.tsx?raw';
 import { DataTableColumnGroups } from '../demos/DataTableColumnGroups';
 import sourceColumnGroups from '../demos/DataTableColumnGroups.tsx?raw';
 import { DataTableDefault } from '../demos/DataTableDefault';
 import sourceDefault from '../demos/DataTableDefault.tsx?raw';
 import { DataTableEmpty } from '../demos/DataTableEmpty';
 import sourceEmpty from '../demos/DataTableEmpty.tsx?raw';
+import { DataTableRowBorders } from '../demos/DataTableRowBorders';
+import sourceRowBorders from '../demos/DataTableRowBorders.tsx?raw';
 import { DataTableRowGroups } from '../demos/DataTableRowGroups';
 import sourceRowGroups from '../demos/DataTableRowGroups.tsx?raw';
 import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
@@ -53,7 +53,6 @@ const meta = {
   argTypes: {
     enableSorting: { control: 'boolean', description: 'Enable column sorting.' },
     borders: { control: 'radio', options: ['all', 'inner', 'rows', 'columns', 'none'] },
-    accent: { control: 'boolean' },
     striped: { control: 'boolean' },
     density: { control: 'radio', options: ['default', 'compact'] },
     responsive: { control: 'radio', options: ['scroll', 'stack', 'none'] },
@@ -75,15 +74,14 @@ const withSource = (code: string) => ({
 });
 
 /**
- * Interactive example — toggle `enableSorting`, `striped`, `borders`, `accent`,
+ * Interactive example — toggle `enableSorting`, `striped`, `borders`,
  * `density`, and `responsive` in the Controls panel to see them applied live.
  */
 export const Playground: Story = {
   args: {
     caption: 'Team roster',
     enableSorting: false,
-    borders: 'all',
-    accent: false,
+    borders: 'rows',
     striped: false,
     density: 'default',
     responsive: 'scroll',
@@ -142,12 +140,12 @@ export const RowGroupsStacked: Story = {
 };
 
 /**
- * `borders="rows"` with `accent`, on row groups: row lines only, with the header rule and
- * group headings in the theme's primary color.
+ * `borders="rows"` on grouped rows: a heavier rule under the headers, a light
+ * line under each row, and room above each group's heading.
  */
-export const Accent: Story = {
-  render: () => <DataTableAccent />,
-  parameters: withSource(sourceAccent),
+export const RowBorders: Story = {
+  render: () => <DataTableRowBorders />,
+  parameters: withSource(sourceRowBorders),
 };
 
 /**

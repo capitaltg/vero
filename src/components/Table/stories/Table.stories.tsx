@@ -42,7 +42,6 @@ const meta = {
       control: 'radio',
       options: ['all', 'inner', 'rows', 'columns', 'none'],
     },
-    accent: { control: 'boolean' },
     striped: { control: 'boolean' },
     density: {
       control: 'radio',
@@ -76,13 +75,12 @@ const withSource = (code: string) => ({
 });
 
 /**
- * Interactive example — change `borders`, `accent`, `striped`, `density`, and
+ * Interactive example — change `borders`, `striped`, `density`, and
  * `responsive` in the Controls panel to see them applied live.
  */
 export const Playground: Story = {
   args: {
-    borders: 'all',
-    accent: false,
+    borders: 'rows',
     striped: false,
     density: 'default',
     responsive: 'none',
@@ -150,7 +148,7 @@ export const RowGroupSections: Story = {
 };
 
 /**
- * The `borders`, `accent`, `striped`, and `density` style
+ * The `borders`, `striped`, and `density` style
  * options.
  */
 export const StyleVariants: Story = {

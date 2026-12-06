@@ -41,16 +41,15 @@ const Sample = ({ label, ...props }: { label: string } & TableProps) => (
   </Table>
 );
 
-/** The `borders`, `accent`, `striped`, and `density` style options. */
+/** The `borders`, `striped`, and `density` style options. */
 export const TableStyleVariants = () => (
   <div className="flex flex-col gap-8">
-    <Sample label="All borders (default)" />
+    <Sample label="Row borders (default)" />
+    <Sample borders="all" label="All borders" />
     <Sample borders="inner" label="Inner borders" />
-    <Sample borders="rows" label="Row borders" />
     <Sample borders="columns" label="Column borders" />
     <Sample striped borders="none" label="No borders, striped" />
-    <Sample accent borders="rows" label="Row borders with accent" />
-    <Sample striped label="Striped" />
+    <Sample striped borders="all" label="Striped" />
     <Sample density="compact" label="Compact" />
   </div>
 );

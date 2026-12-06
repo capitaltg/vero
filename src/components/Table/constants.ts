@@ -54,7 +54,7 @@ export const tableVariants = cva(
       { stickyHeader: true, borders: 'all', class: tw`border border-base-500` },
     ],
     defaultVariants: {
-      borders: 'all',
+      borders: 'rows',
       striped: false,
       density: 'default',
       stickyHeader: false,
@@ -101,11 +101,6 @@ export const tableCellVariants = cva('', {
       columns: tw`border-0 border-x border-base-500 first:border-l-0 last:border-r-0`,
       none: tw`border-0`,
     },
-    /** Draws the rule under the column headers in the primary color. */
-    accent: {
-      true: '',
-      false: '',
-    },
     density: {
       default: tw`px-4 py-2`,
       compact: tw`px-3 py-1`,
@@ -129,19 +124,11 @@ export const tableCellVariants = cva('', {
       section: 'head',
       class: tw`border-b-2 border-base-500`,
     },
-    // After the rows rule, so the primary color wins it.
-    {
-      accent: true,
-      kind: 'th',
-      section: 'head',
-      class: tw`border-b-2 border-b-primary dark:border-b-primary-300`,
-    },
     { stickyHeader: true, kind: 'th', section: 'head', class: tw`sticky top-0 z-10` },
     { stickyHeader: true, section: 'body', class: tw`[tr:last-child>&]:border-b-0` },
   ],
   defaultVariants: {
-    borders: 'all',
-    accent: false,
+    borders: 'rows',
     density: 'default',
     stickyHeader: false,
   },
@@ -159,11 +146,7 @@ export const tableStripeClass = tw`[tr:nth-child(even_of_.vero-table-row)>&]:bg-
  * A group heading's own styling, on top of the body `<th>` classes from
  * {@link tableCellVariants}: bold text across the full width. With grid lines a
  * heavier top rule marks where each group starts; with `rows` or `none`, extra
- * room above it does. `accent` sets the text in the primary color. Stacked mode
- * swaps the top rule for the card rule.
- *
- * The primary color is too dark to read as text on the `.dark` background, so
- * it steps up to `primary-300` there (about 6:1).
+ * room above it does. Stacked mode swaps the top rule for the card rule.
  */
 export const tableRowGroupHeaderVariants = cva(tw`text-left align-middle font-bold`, {
   variants: {
@@ -174,12 +157,8 @@ export const tableRowGroupHeaderVariants = cva(tw`text-left align-middle font-bo
       rows: tw`pt-5`,
       none: tw`pt-5`,
     },
-    accent: {
-      true: tw`text-primary dark:text-primary-300`,
-      false: '',
-    },
   },
-  defaultVariants: { borders: 'all', accent: false },
+  defaultVariants: { borders: 'rows' },
 });
 
 /** Classes each primitive applies to itself while its table is stacked. */

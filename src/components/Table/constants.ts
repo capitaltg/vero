@@ -125,7 +125,15 @@ export const tableCellVariants = cva('', {
     // under every body row.
     { borders: 'rows', section: 'body', class: tw`border-b border-muted` },
     { borders: 'rows', kind: 'th', section: 'head', class: tw`border-b border-muted` },
-    { stickyHeader: true, kind: 'th', section: 'head', class: tw`sticky top-0 z-10` },
+    // Header cells have no fill, so a sticky one paints the page background to
+    // cover the rows scrolling under it. Pass a `className` on the cells (or
+    // `meta.headerClassName`) to match a container with another background.
+    {
+      stickyHeader: true,
+      kind: 'th',
+      section: 'head',
+      class: tw`sticky top-0 z-10 bg-background`,
+    },
     { stickyHeader: true, section: 'body', class: tw`[tr:last-child>&]:border-b-0` },
   ],
   defaultVariants: {

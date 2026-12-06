@@ -1,7 +1,7 @@
 import type * as React from 'react';
 import { expectNoViolations } from '@/test/utils';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { TableColumnGroups } from '../demos/TableColumnGroups';
 import { TableBasic } from '../demos/TableBasic';
@@ -11,6 +11,7 @@ import { TableStyleVariants } from '../demos/TableStyleVariants';
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableFooter,
   TableHead,
@@ -469,6 +470,52 @@ describe('Table (primitives)', () => {
     });
   });
 
+  describe('accessible name warning', () => {
+    const unnamedWarnings = (warn: { mock: { calls: unknown[][] } }) =>
+      warn.mock.calls.filter(([message]) => String(message).includes('no accessible name'));
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('warns when a table has no caption, aria-label or aria-labelledby', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      render(
+        <Table responsive="none">
+          <TableBody>
+            <TableRow>
+              <TableCell>$1.2M</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      expect(unnamedWarnings(warn)).toHaveLength(1);
+    });
+
+    it('accepts a composed TableCaption, even a hidden one', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      render(
+        <Table responsive="none">
+          <TableCaption>Quarterly revenue</TableCaption>
+        </Table>,
+      );
+      expect(unnamedWarnings(warn)).toHaveLength(0);
+    });
+
+    it('accepts aria-labelledby only when it points at text', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { unmount } = render(<Table aria-labelledby="missing-heading" responsive="none" />);
+      expect(unnamedWarnings(warn)).toHaveLength(1);
+      unmount();
+
+      render(
+        <>
+          <h2 id="revenue-heading">Quarterly revenue</h2>
+          <Table aria-labelledby="revenue-heading" responsive="none" />
+        </>,
+      );
+      expect(unnamedWarnings(warn)).toHaveLength(1);
+    });
+  });
+
   describe('caption', () => {
     it('renders the caption prop as the first child of the table', () => {
       render(<TableBasic />);
@@ -477,9 +524,9 @@ describe('Table (primitives)', () => {
       expect(table.firstElementChild).toHaveTextContent('Quarterly revenue');
     });
 
-    it('keeps a hidden caption available to assistive technology', () => {
+    it('hides the caption on screen by default, keeping it as the accessible name', () => {
       render(
-        <Table captionHidden caption="Quarterly revenue" responsive="none">
+        <Table caption="Quarterly revenue" responsive="none">
           <TableBody>
             <TableRow>
               <TableCell>$1.2M</TableCell>
@@ -489,6 +536,36 @@ describe('Table (primitives)', () => {
       );
       const caption = screen.getByRole('table', { name: 'Quarterly revenue' }).firstElementChild;
       expect(caption).toHaveClass('sr-only');
+    });
+
+    it('shows the caption with showCaption', () => {
+      render(
+        <Table showCaption caption="Quarterly revenue" responsive="none">
+          <TableBody>
+            <TableRow>
+              <TableCell>$1.2M</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      const caption = screen.getByRole('table', { name: 'Quarterly revenue' }).firstElementChild;
+      expect(caption).not.toHaveClass('sr-only');
+    });
+
+    it('shows a composed TableCaption only when visible', () => {
+      const { rerender } = render(
+        <Table aria-label="Revenue" responsive="none">
+          <TableCaption>Quarterly revenue</TableCaption>
+        </Table>,
+      );
+      expect(screen.getByText('Quarterly revenue')).toHaveClass('sr-only');
+
+      rerender(
+        <Table aria-label="Revenue" responsive="none">
+          <TableCaption visible>Quarterly revenue</TableCaption>
+        </Table>,
+      );
+      expect(screen.getByText('Quarterly revenue')).not.toHaveClass('sr-only');
     });
   });
 });

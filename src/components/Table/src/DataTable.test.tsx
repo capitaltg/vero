@@ -448,6 +448,32 @@ describe('DataTable', () => {
       expect(screen.getByRole('columnheader', { name: 'Salary' })).toBeInTheDocument();
     });
   });
+  describe('accessible name', () => {
+    it('requires a caption, aria-label or aria-labelledby in its types', () => {
+      // @ts-expect-error -- a DataTable needs at least one way to be named.
+      const unnamed = <DataTable columns={personColumns} data={people} />;
+      const named = [
+        <DataTable key="caption" caption="Team roster" columns={personColumns} data={people} />,
+        <DataTable key="label" aria-label="Team roster" columns={personColumns} data={people} />,
+        <DataTable
+          key="labelledby"
+          aria-labelledby="roster-heading"
+          columns={personColumns}
+          data={people}
+        />,
+        <DataTable
+          key="both"
+          aria-label="Team roster"
+          caption={<strong>Team roster</strong>}
+          columns={personColumns}
+          data={people}
+        />,
+      ];
+      expect(unnamed).toBeTruthy();
+      expect(named).toHaveLength(4);
+    });
+  });
+
   describe('column classes', () => {
     it('merges meta.headerClassName and meta.cellClassName onto the cells', () => {
       render(<DataTableColumnClasses />);

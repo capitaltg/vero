@@ -17,7 +17,7 @@ const rows = [
 
 const Sample = ({ label, ...props }: { label: string } & TableProps) => (
   <Table aria-label={label} responsive="none" {...props}>
-    <TableCaption>{label}</TableCaption>
+    <TableCaption visible>{label}</TableCaption>
     <TableHeader>
       <TableRow>
         <TableHead scope="col">Fruit</TableHead>

@@ -51,8 +51,9 @@ const meta = {
   },
   // The stories below render self-contained demos; these satisfy the required
   // props on the shared meta type.
-  args: { data: [], columns: [] },
+  args: { data: [], columns: [], caption: 'Team roster' },
   argTypes: {
+    showCaption: { control: 'boolean' },
     enableSorting: { control: 'boolean', description: 'Enable column sorting.' },
     borders: { control: 'radio', options: ['all', 'inner', 'rows', 'columns', 'none'] },
     striped: { control: 'boolean' },
@@ -82,6 +83,7 @@ const withSource = (code: string) => ({
 export const Playground: Story = {
   args: {
     caption: 'Team roster',
+    showCaption: true,
     enableSorting: false,
     borders: 'rows',
     striped: false,
@@ -93,7 +95,12 @@ export const Playground: Story = {
   },
   // The controls only cover the shared props; the rows always come from the demo data.
   render: args => (
-    <DataTable {...(args as DataTableBaseProps<Person>)} columns={personColumns} data={people} />
+    <DataTable
+      {...(args as DataTableBaseProps<Person>)}
+      caption={args.caption ?? 'Team roster'}
+      columns={personColumns}
+      data={people}
+    />
   ),
 };
 

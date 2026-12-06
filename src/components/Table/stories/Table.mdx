@@ -192,7 +192,7 @@ already names it, pass `captionHidden` to keep the caption for screen readers on
 <Controls of={TableStories.Playground} />
 
 Alongside `caption` / `captionHidden`, `Table` takes the styling and responsive props shared with
-`DataTable`: `borders` (`all` | `inner` | `rows` | `columns` | `none`), `accent`, `striped`, `density` (`default` | `compact`),
+`DataTable`: `borders` (`all` | `inner` | `rows` | `columns` | `none`), `striped`, `density` (`default` | `compact`),
 `stickyHeader`, `responsive` (`scroll` | `stack` | `none`), `stackBreakpoint` (`sm` | `md` | `lg`)
 and `stackedStyle` (`default` | `headers`). Everything else lands on the `<table>` element.
 
@@ -377,23 +377,11 @@ the end of this page lists the props of `Table`, `TableCaption`, `TableHead` and
         <code>'all' | 'inner' | 'rows' | 'columns' | 'none'</code>
       </td>
       <td>
-        <code>'all'</code>
+        <code>'rows'</code>
       </td>
       <td>
         Which lines the table draws. See <a href="#style-variants">Style variants</a>.
       </td>
-    </tr>
-    <tr>
-      <td>
-        <code>accent</code>
-      </td>
-      <td>
-        <code>boolean</code>
-      </td>
-      <td>
-        <code>false</code>
-      </td>
-      <td>Draws the header rule and group headings in the primary color.</td>
     </tr>
     <tr>
       <td>
@@ -719,23 +707,20 @@ Groups are static: they don't collapse, and there are no group totals yet.
 
 <Canvas of={TableStories.StyleVariants} />
 
-Lines and color are separate props, so they combine freely.
-
 `borders` sets which lines the table draws:
 
-- `all` (default): a line around every cell, as USWDS draws a table.
+- `rows` (default): a line under each row, with a heavier rule under the headers. This is USWDS's
+  `usa-table--borderless`.
+- `all`: a line around every cell, as USWDS draws a table by default. Use it to match USWDS's
+  default table exactly.
 - `inner`: lines between rows and columns, but no outer edge. Use it for a table inside a card,
   panel or dialog that draws its own edge, so the table doesn't add a second one.
-- `rows`: a line under each row, with a heavier rule under the headers. This is USWDS's
-  `usa-table--borderless`.
 - `columns`: lines between columns only.
 - `none`: no lines. Pair it with `striped` to keep long rows easy to follow.
 
-`accent` draws the rule under the column headers, and the text of group headings, in the theme's
-primary color. The USWDS theme gets the USWDS blue. USWDS has no accent table, so leave it off
-where an app must match USWDS exactly. `borders="rows"` with `accent` gives an open, light table:
+With row groups, `borders="rows"` gives an open, light table:
 
-<Canvas of={DataTableStories.Accent} />
+<Canvas of={DataTableStories.RowBorders} />
 
 ## Empty state
 
@@ -798,7 +783,7 @@ rows inside — so most markup ports across unchanged.
         <code>bordered</code>
       </td>
       <td>
-        <code>borders="all"</code> (the default) / <code>borders="rows"</code>
+        <code>borders="all"</code> / <code>borders="rows"</code> (the default)
       </td>
     </tr>
     <tr>

@@ -2,13 +2,11 @@ import { DataTable } from '../src/DataTable';
 import { departmentColumns, departmentGroups, departmentNames } from './sampleData';
 
 /**
- * `borders="rows"` with `accent`: a line under each row, with the header rule
- * and each group's heading in the primary color. It picks up the theme's
- * primary, so the USWDS theme gets the USWDS blue.
+ * `borders="rows"` on grouped rows: a heavier rule under the headers, a light
+ * line under each row, and room above each group's heading.
  */
-export const DataTableAccent = () => (
+export const DataTableRowBorders = () => (
   <DataTable
-    accent
     enableSorting
     borders="rows"
     caption="Employees by department"

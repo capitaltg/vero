@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import type { DataTableColumnDef } from '../types';
-import { DataTableAccent } from '../demos/DataTableAccent';
 import { DataTableColumnClasses } from '../demos/DataTableColumnClasses';
+import { DataTableRowBorders } from '../demos/DataTableRowBorders';
 import { DataTableRowGroups } from '../demos/DataTableRowGroups';
 import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
 import {
@@ -29,8 +29,8 @@ describe('DataTable', () => {
       expectNoViolations(await axe(container));
     });
 
-    it('has no violations with row borders and accent', async () => {
-      const { container } = render(<DataTableAccent />);
+    it('has no violations with row borders', async () => {
+      const { container } = render(<DataTableRowBorders />);
       expectNoViolations(await axe(container));
     });
 

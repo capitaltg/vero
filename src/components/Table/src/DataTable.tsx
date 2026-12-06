@@ -87,7 +87,6 @@ function DataTableInner<TData, TGroup>(
     stackBreakpoint = 'md',
     stackedStyle = 'default',
     borders,
-    accent,
     striped,
     density,
     stickyHeader,
@@ -270,7 +269,6 @@ function DataTableInner<TData, TGroup>(
     <>
       <Table
         ref={ref}
-        accent={accent}
         aria-label={ariaLabelProp}
         aria-labelledby={ariaLabelledby}
         borders={borders}

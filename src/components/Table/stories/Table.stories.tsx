@@ -1,4 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { TableAllBorders } from '../demos/TableAllBorders';
+import sourceAllBorders from '../demos/TableAllBorders.tsx?raw';
+import { TableColumnBorders } from '../demos/TableColumnBorders';
+import sourceColumnBorders from '../demos/TableColumnBorders.tsx?raw';
+import { TableComfortable } from '../demos/TableComfortable';
+import sourceComfortable from '../demos/TableComfortable.tsx?raw';
+import { TableCompact } from '../demos/TableCompact';
+import sourceCompact from '../demos/TableCompact.tsx?raw';
+import { TableInnerBorders } from '../demos/TableInnerBorders';
+import sourceInnerBorders from '../demos/TableInnerBorders.tsx?raw';
+import { TableNoBorders } from '../demos/TableNoBorders';
+import sourceNoBorders from '../demos/TableNoBorders.tsx?raw';
+import { TableStriped } from '../demos/TableStriped';
+import sourceStriped from '../demos/TableStriped.tsx?raw';
 import { TableColumnGroups } from '../demos/TableColumnGroups';
 import sourceColumnGroups from '../demos/TableColumnGroups.tsx?raw';
 import { TableBasic } from '../demos/TableBasic';
@@ -7,8 +21,6 @@ import { TableRowGroups } from '../demos/TableRowGroups';
 import sourceRowGroups from '../demos/TableRowGroups.tsx?raw';
 import { TableStacked } from '../demos/TableStacked';
 import sourceStacked from '../demos/TableStacked.tsx?raw';
-import { TableStyleVariants } from '../demos/TableStyleVariants';
-import sourceStyleVariants from '../demos/TableStyleVariants.tsx?raw';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../src/Table';
 
 const meta = {
@@ -132,6 +144,67 @@ export const Default: Story = {
 };
 
 /**
+ * `borders="all"` draws a line around every cell, as USWDS draws a table by default. Use it
+ * where an app must match USWDS's default table.
+ */
+export const AllBorders: Story = {
+  render: () => <TableAllBorders />,
+  parameters: withSource(sourceAllBorders),
+};
+
+/**
+ * `borders="inner"` draws lines between rows and columns, but no outer edge. Use it for a
+ * table inside a card, panel or dialog that draws its own edge, so the table doesn't add a
+ * second one.
+ */
+export const InnerBorders: Story = {
+  render: () => <TableInnerBorders />,
+  parameters: withSource(sourceInnerBorders),
+};
+
+/** `borders="columns"` draws lines between columns only. */
+export const ColumnBorders: Story = {
+  render: () => <TableColumnBorders />,
+  parameters: withSource(sourceColumnBorders),
+};
+
+/**
+ * `borders="none"` draws no lines. Pair it with `striped`, as here, to keep long rows easy
+ * to follow.
+ */
+export const NoBorders: Story = {
+  render: () => <TableNoBorders />,
+  parameters: withSource(sourceNoBorders),
+};
+
+/**
+ * `striped` shades every other row, which helps people follow wide rows. It works with any
+ * `borders`. In a table with row groups, each group starts unstriped.
+ */
+export const Striped: Story = {
+  render: () => <TableStriped />,
+  parameters: withSource(sourceStriped),
+};
+
+/**
+ * `density="compact"` uses tighter padding and 14px text, for rows about 28px tall. Use it
+ * for dense data people scan, and avoid it in stacked tables.
+ */
+export const Compact: Story = {
+  render: () => <TableCompact />,
+  parameters: withSource(sourceCompact),
+};
+
+/**
+ * `density="comfortable"` adds padding for rows about 56px tall, compared with about 40px by
+ * default. Use it for tables people tap on, or that show a few rows of key data.
+ */
+export const Comfortable: Story = {
+  render: () => <TableComfortable />,
+  parameters: withSource(sourceComfortable),
+};
+
+/**
  * Give a header a `colSpan` to group the columns under it; a `TableHead` with a `colSpan`
  * gets `scope="colgroup"`. Unlike `DataTable`, the parts don't add `id` and `headers`, so for
  * complex tables give each header an `id` and each cell a `headers` list yourself, or use
@@ -150,19 +223,6 @@ export const ColumnGroups: Story = {
 export const RowGroupSections: Story = {
   render: () => <TableRowGroups />,
   parameters: withSource(sourceRowGroups),
-};
-
-/**
- * `borders` sets which lines the table draws. `rows`, the default, draws a line under the
- * headers and each row, like USWDS's borderless table. `all` draws a line around every cell,
- * like USWDS's default table. `inner` drops the outer edge, for a table inside a card or
- * panel that draws its own. `columns` draws lines between columns, and `none` draws none;
- * pair it with `striped`. `density` sets the padding and text size: `compact` (14px text,
- * rows about 28px), `default` (16px, about 40px) or `comfortable` (16px, about 56px).
- */
-export const StyleVariants: Story = {
-  render: () => <TableStyleVariants />,
-  parameters: withSource(sourceStyleVariants),
 };
 
 /**

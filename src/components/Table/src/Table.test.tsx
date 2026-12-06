@@ -7,7 +7,13 @@ import { TableColumnGroups } from '../demos/TableColumnGroups';
 import { TableBasic } from '../demos/TableBasic';
 import { TableRowGroups } from '../demos/TableRowGroups';
 import { TableStacked } from '../demos/TableStacked';
-import { TableStyleVariants } from '../demos/TableStyleVariants';
+import { TableAllBorders } from '../demos/TableAllBorders';
+import { TableColumnBorders } from '../demos/TableColumnBorders';
+import { TableComfortable } from '../demos/TableComfortable';
+import { TableCompact } from '../demos/TableCompact';
+import { TableInnerBorders } from '../demos/TableInnerBorders';
+import { TableNoBorders } from '../demos/TableNoBorders';
+import { TableStriped } from '../demos/TableStriped';
 import {
   Table,
   TableBody,
@@ -37,8 +43,16 @@ describe('Table (primitives)', () => {
       expectNoViolations(await axe(container));
     });
 
-    it('has no violations across style variants', async () => {
-      const { container } = render(<TableStyleVariants />);
+    it.each([
+      ['all borders', TableAllBorders],
+      ['inner borders', TableInnerBorders],
+      ['column borders', TableColumnBorders],
+      ['no borders', TableNoBorders],
+      ['striped rows', TableStriped],
+      ['compact density', TableCompact],
+      ['comfortable density', TableComfortable],
+    ])('has no violations with %s', async (_, Demo) => {
+      const { container } = render(<Demo />);
       expectNoViolations(await axe(container));
     });
 

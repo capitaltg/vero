@@ -6,7 +6,7 @@ import { axe } from 'vitest-axe';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import type { DataTableColumnDef } from '../types';
 import { DataTableColumnClasses } from '../demos/DataTableColumnClasses';
-import { DataTableRowBorders } from '../demos/DataTableRowBorders';
+import { DataTableEmptyValues } from '../demos/DataTableEmptyValues';
 import { DataTableRowGroups } from '../demos/DataTableRowGroups';
 import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
 import {
@@ -29,8 +29,8 @@ describe('DataTable', () => {
       expectNoViolations(await axe(container));
     });
 
-    it('has no violations with row borders', async () => {
-      const { container } = render(<DataTableRowBorders />);
+    it('has no violations with empty-value placeholders', async () => {
+      const { container } = render(<DataTableEmptyValues />);
       expectNoViolations(await axe(container));
     });
 
@@ -471,6 +471,17 @@ describe('DataTable', () => {
       ];
       expect(unnamed).toBeTruthy();
       expect(named).toHaveLength(4);
+    });
+  });
+
+  describe('empty values', () => {
+    it('shows a dash with hidden words for missing values, but keeps a real 0', () => {
+      render(<DataTableEmptyValues />);
+      const turing = screen.getByRole('rowheader', { name: 'Alan Turing' }).closest('tr')!;
+      const cells = within(turing).getAllByRole('cell');
+      expect(cells[0]).toHaveTextContent('—No value');
+      expect(cells[1]).toHaveTextContent('—No value');
+      expect(cells[2]).toHaveTextContent(/^0$/);
     });
   });
 

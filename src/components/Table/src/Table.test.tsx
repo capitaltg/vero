@@ -412,6 +412,16 @@ describe('Table (primitives)', () => {
       }
     });
 
+    it("gives sticky header cells a background so rows don't show through", () => {
+      renderTable({ stickyHeader: true, responsive: 'none' });
+      expect(screen.getByRole('columnheader', { name: 'Role' })).toHaveClass(
+        'sticky',
+        'top-0',
+        'bg-background',
+      );
+      expect(screen.getByRole('cell', { name: 'Engineer' })).not.toHaveClass('bg-background');
+    });
+
     it('drops the outer edge for inner borders', () => {
       renderTable({ borders: 'inner' });
       const cell = screen.getByRole('cell', { name: 'Engineer' });

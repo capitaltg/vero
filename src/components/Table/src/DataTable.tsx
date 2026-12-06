@@ -293,14 +293,7 @@ function DataTableInner<TData, TGroup>(
                 // Render it as an empty, hidden cell so it doesn't register as
                 // an empty table header for assistive tech.
                 if (header.isPlaceholder) {
-                  return (
-                    <TableCell
-                      key={header.id}
-                      aria-hidden="true"
-                      className="bg-muted"
-                      colSpan={header.colSpan}
-                    />
-                  );
+                  return <TableCell key={header.id} aria-hidden="true" colSpan={header.colSpan} />;
                 }
 
                 return (

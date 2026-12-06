@@ -86,7 +86,7 @@ function DataTableInner<TData, TGroup>(
     responsive = 'scroll',
     stackBreakpoint = 'md',
     stackedStyle = 'default',
-    variant,
+    borders,
     striped,
     density,
     stickyHeader,
@@ -266,6 +266,7 @@ function DataTableInner<TData, TGroup>(
         ref={ref}
         aria-label={ariaLabelProp}
         aria-labelledby={ariaLabelledby}
+        borders={borders}
         caption={caption}
         captionHidden={captionHidden}
         className={className}
@@ -275,7 +276,6 @@ function DataTableInner<TData, TGroup>(
         stackedStyle={stackedStyle}
         stickyHeader={stickyHeader}
         striped={striped}
-        variant={variant}
       >
         <TableHeader>
           {headerGroups.map(headerGroup => (
@@ -291,14 +291,7 @@ function DataTableInner<TData, TGroup>(
                 // Render it as an empty, hidden cell so it doesn't register as
                 // an empty table header for assistive tech.
                 if (header.isPlaceholder) {
-                  return (
-                    <TableCell
-                      key={header.id}
-                      aria-hidden="true"
-                      className="bg-muted"
-                      colSpan={header.colSpan}
-                    />
-                  );
+                  return <TableCell key={header.id} aria-hidden="true" colSpan={header.colSpan} />;
                 }
 
                 return (

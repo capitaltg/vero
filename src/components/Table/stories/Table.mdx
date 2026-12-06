@@ -192,7 +192,7 @@ already names it, pass `captionHidden` to keep the caption for screen readers on
 <Controls of={TableStories.Playground} />
 
 Alongside `caption` / `captionHidden`, `Table` takes the styling and responsive props shared with
-`DataTable`: `variant` (`bordered` | `borderless`), `striped`, `density` (`default` | `compact`),
+`DataTable`: `borders` (`all` | `inner` | `rows` | `columns` | `none`), `striped`, `density` (`default` | `compact`),
 `stickyHeader`, `responsive` (`scroll` | `stack` | `none`), `stackBreakpoint` (`sm` | `md` | `lg`)
 and `stackedStyle` (`default` | `headers`). Everything else lands on the `<table>` element.
 
@@ -371,15 +371,17 @@ the end of this page lists the props of `Table`, `TableCaption`, `TableHead` and
     </tr>
     <tr>
       <td>
-        <code>variant</code>
+        <code>borders</code>
       </td>
       <td>
-        <code>'bordered' | 'borderless'</code>
+        <code>'all' | 'inner' | 'rows' | 'columns' | 'none'</code>
       </td>
       <td>
-        <code>'bordered'</code>
+        <code>'rows'</code>
       </td>
-      <td>Grid line style.</td>
+      <td>
+        Which lines the table draws. See <a href="#style-variants">Style variants</a>.
+      </td>
     </tr>
     <tr>
       <td>
@@ -676,6 +678,21 @@ Groups are static: they don't collapse, and there are no group totals yet.
 
 <Canvas of={TableStories.StyleVariants} />
 
+`borders` sets which lines the table draws:
+
+- `rows` (default): a line under each row, with a heavier rule under the headers. This is USWDS's
+  `usa-table--borderless`.
+- `all`: a line around every cell, as USWDS draws a table by default. Use it to match USWDS's
+  default table exactly.
+- `inner`: lines between rows and columns, but no outer edge. Use it for a table inside a card,
+  panel or dialog that draws its own edge, so the table doesn't add a second one.
+- `columns`: lines between columns only.
+- `none`: no lines. Pair it with `striped` to keep long rows easy to follow.
+
+With row groups, `borders="rows"` gives an open, light table:
+
+<Canvas of={DataTableStories.RowBorders} />
+
 ## Empty state
 
 <Canvas of={DataTableStories.Empty} />
@@ -737,7 +754,7 @@ rows inside — so most markup ports across unchanged.
         <code>bordered</code>
       </td>
       <td>
-        <code>variant="bordered"</code> (the default) / <code>variant="borderless"</code>
+        <code>borders="all"</code> / <code>borders="rows"</code> (the default)
       </td>
     </tr>
     <tr>
@@ -863,11 +880,12 @@ rows inside — so most markup ports across unchanged.
   label is part of its text instead, so a cell reads "Role Engineer". With
   `stackedStyle="headers"`, the first cell of each card is read without a label. We checked this
   in Chromium only; other browsers may expose stacked tables differently.
-- **Contrast:** text is 13.8:1 on the header and striped-row background and 16.5:1 on the page
-  background; the empty-state text is 5.1:1. Grid lines are 6.4:1 against the page, and the
-  faded icon on unsorted columns 3.1:1 against the header.
-- **Forced colors:** text, grid lines, sort icons and focus stay visible. Striping and header
-  shading are dropped, as expected in that mode.
+- **Contrast:** text is 13.8:1 on the striped-row background and 16.5:1 on the page background;
+  the empty-state text is 5.1:1. Grid lines are 6.4:1 against the page, and the faded icon on
+  unsorted columns is at least 3.1:1. The lighter lines between rows with `borders="rows"` are
+  decorative: the column headers and alignment carry the structure, so they don't need 3:1.
+- **Forced colors:** text, grid lines, sort icons and focus stay visible. Striping is dropped, as
+  expected in that mode.
 - **Tested with `vitest-axe`**: basic, grouped, row-group, style variant and stacked tables, and
   `DataTable` with a caption, sorting, grouped columns, row groups (also stacked), stacking, card
   headings and the empty state.

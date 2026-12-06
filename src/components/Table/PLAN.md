@@ -155,6 +155,11 @@ Each phase below lists the stories it must add.
 Semantic, styled Layer-1 components (§2). USWDS style variants via cva: default, striped,
 borderless, compact; optional `stickyHeader`.
 
+> **Update:** `variant` (`bordered` | `borderless`) is replaced by `borders` (`all` | `inner` |
+> `rows` | `columns` | `none`), matching how USWDS treats borderless as one modifier among
+> several, and defaults to `rows`. `variant` is removed outright (the components are
+> experimental). Header fills are gone.
+
 ### 5.2 `DataTable<T>`
 
 `data` + `columns` → `useReactTable` → primitives via `flexRender`. Slot props:

@@ -5,13 +5,14 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   tableCaptionClasses,
   tableCellVariants,
-  tableRowGroupHeaderClasses,
+  tableRowGroupHeaderVariants,
   tableStackClasses,
   tableStripeClass,
   tableVariants,
   type TableStackClasses,
 } from '../constants';
 import type {
+  TableBorders,
   TableCaptionProps,
   TableCellProps,
   TableHeadProps,
@@ -48,7 +49,7 @@ function useHorizontalOverflow(ref: React.RefObject<HTMLElement>) {
 
 /** Settings `Table` shares with the primitives inside it. */
 interface TableContextValue {
-  variant: 'bordered' | 'borderless';
+  borders: TableBorders;
   striped: boolean;
   density: 'default' | 'compact';
   stickyHeader: boolean;
@@ -58,7 +59,7 @@ interface TableContextValue {
 }
 
 const TableContext = React.createContext<TableContextValue>({
-  variant: 'bordered',
+  borders: 'rows',
   striped: false,
   density: 'default',
   stickyHeader: false,
@@ -76,24 +77,21 @@ const TableSectionContext = React.createContext<TableSection | null>(null);
  * the stacked label element when the table is stacked and the cell has one.
  */
 function useCellStyles(kind: 'th' | 'td', label: React.ReactNode) {
-  const { variant, striped, density, stickyHeader, stack, stackedStyle } = useContext(TableContext);
+  const { borders, striped, density, stickyHeader, stack, stackedStyle } = useContext(TableContext);
   const section = useContext(TableSectionContext);
 
   const stacked = stack && section === 'body' ? stack : null;
   const headings = stackedStyle === 'headers';
   const hasLabel = stacked != null && label != null;
-  const stripe =
-    striped && kind === 'td' && section === 'body'
-      ? (stacked?.stripe ?? tableStripeClass)
-      : undefined;
+  const stripe = striped && section === 'body' ? (stacked?.stripe ?? tableStripeClass) : undefined;
 
   return {
     className: cn(
-      tableCellVariants({ kind, section, variant, density, stickyHeader }),
+      tableCellVariants({ kind, section, borders, density, stickyHeader }),
       stripe,
       stacked && [
         stacked.cell,
-        kind === 'th' && stacked.headerCell,
+        borders !== 'all' && stacked.sidelessCell,
         hasLabel && stacked.labelledCell,
         headings && stacked.headingCell,
       ],
@@ -129,7 +127,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
   (
     {
       className,
-      variant,
+      borders = 'rows',
       striped,
       density,
       stickyHeader,
@@ -154,14 +152,14 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
     const stacked = responsive === 'stack';
     const context = useMemo<TableContextValue>(
       () => ({
-        variant: variant ?? 'bordered',
+        borders: borders ?? 'rows',
         striped: striped ?? false,
         density: density ?? 'default',
         stickyHeader: stickyHeader ?? false,
         stack: stacked ? tableStackClasses[stackBreakpoint] : null,
         stackedStyle,
       }),
-      [variant, striped, density, stickyHeader, stacked, stackBreakpoint, stackedStyle],
+      [borders, striped, density, stickyHeader, stacked, stackBreakpoint, stackedStyle],
     );
 
     // The <caption> names the table itself. The scroll region needs its own
@@ -174,7 +172,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
     const table = (
       <table
         ref={ref}
-        className={cn(tableVariants({ variant, striped, density, stickyHeader }), className)}
+        className={cn(tableVariants({ borders, striped, density, stickyHeader }), className)}
         {...props}
       >
         {caption != null ? <TableCaption hidden={captionHidden}>{caption}</TableCaption> : null}
@@ -370,7 +368,7 @@ TableCell.displayName = 'TableCell';
  */
 const TableRowGroupHeader = React.forwardRef<HTMLTableCellElement, TableRowGroupHeaderProps>(
   ({ className, ...props }, ref) => {
-    const { variant, density, stickyHeader } = useContext(TableContext);
+    const { borders, density, stickyHeader } = useContext(TableContext);
     const stacked = useStackClasses('body');
     // Not a `TableRow`: the heading row stays out of the card styling and out
     // of the striping count (which counts `.vero-table-row`s).
@@ -380,8 +378,14 @@ const TableRowGroupHeader = React.forwardRef<HTMLTableCellElement, TableRowGroup
           ref={ref}
           className={cn(
             'vero-table-row-group-header',
-            tableCellVariants({ kind: 'th', section: 'body', variant, density, stickyHeader }),
-            tableRowGroupHeaderClasses,
+            tableCellVariants({
+              kind: 'th',
+              section: 'body',
+              borders,
+              density,
+              stickyHeader,
+            }),
+            tableRowGroupHeaderVariants({ borders }),
             stacked?.rowGroupHeader,
             className,
           )}

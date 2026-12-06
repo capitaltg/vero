@@ -1,4 +1,3 @@
-import type { VariantProps } from 'class-variance-authority';
 import type {
   ColumnDef,
   ColumnMeta,
@@ -13,7 +12,6 @@ import type {
   TdHTMLAttributes,
   ThHTMLAttributes,
 } from 'react';
-import type { tableVariants } from './constants';
 
 /**
  * @experimental Exported for early feedback; the API may change or be
@@ -119,20 +117,30 @@ export type TableStackBreakpoint = 'sm' | 'md' | 'lg';
  */
 export type TableStackedStyle = 'default' | 'headers';
 
-type TableVariantProps = VariantProps<typeof tableVariants>;
+/**
+ * @experimental Exported for early feedback; the API may change or be
+ * removed without a major version bump. See https://capitaltg.github.io/vero/
+ *
+ * Which lines a table draws.
+ * - `all`: a line around every cell, as USWDS draws a table by default.
+ * - `inner`: lines between rows and columns, but no outer edge. For a table
+ *   inside a container that draws its own edge.
+ * - `rows` (default): a line under each row, with a heavier rule under the
+ *   headers (USWDS `usa-table--borderless`).
+ * - `columns`: lines between columns only.
+ * - `none`: no lines.
+ */
+export type TableBorders = 'all' | 'inner' | 'rows' | 'columns' | 'none';
 
 /**
  * @experimental Exported for early feedback; the API may change or be
  * removed without a major version bump. See https://capitaltg.github.io/vero/
+ *
+ * The styling props `Table` and `DataTable` share.
  */
-export interface TableProps
-  extends Omit<TableHTMLAttributes<HTMLTableElement>, 'aria-label' | 'aria-labelledby'>,
-    TableVariantProps {
-  /**
-   * The grid lines: `bordered` draws a line around every cell, `borderless` keeps only the
-   * lines between rows. Defaults to `bordered`.
-   */
-  variant?: 'bordered' | 'borderless' | null;
+export interface TableStyleProps {
+  /** Which lines the table draws. See {@link TableBorders}. Defaults to `rows`. */
+  borders?: TableBorders | null;
   /** Shades every other body row. Defaults to `false`. */
   striped?: boolean | null;
   /** The cell padding and text size: `default` or `compact`. Defaults to `default`. */
@@ -143,6 +151,15 @@ export interface TableProps
    * Defaults to `false`.
    */
   stickyHeader?: boolean | null;
+}
+
+/**
+ * @experimental Exported for early feedback; the API may change or be
+ * removed without a major version bump. See https://capitaltg.github.io/vero/
+ */
+export interface TableProps
+  extends Omit<TableHTMLAttributes<HTMLTableElement>, 'aria-label' | 'aria-labelledby'>,
+    TableStyleProps {
   /**
    * How the table adapts to narrow viewports.
    * - `scroll` (default): wrap the table in a keyboard-focusable horizontal
@@ -260,7 +277,7 @@ export interface TableRowGroupHeaderProps
  * The props shared by every `DataTable`, whether it takes flat `data` or
  * `groups`.
  */
-export interface DataTableBaseProps<TData> extends TableVariantProps {
+export interface DataTableBaseProps<TData> extends TableStyleProps {
   /**
    * TanStack Table column definitions. Type them as {@link DataTableColumnDef}
    * to get checking on the `meta` options; plain `ColumnDef` arrays and

@@ -2,10 +2,12 @@ import { CheckboxGraphic } from '@/components/Checkbox/graphic';
 import { SwitchGraphic } from '@/components/Switch/graphic';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
+import { getInteractableElements } from '@/lib/focus';
+import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { Slot } from '@radix-ui/react-slot';
 import { ChevronDown } from 'lucide-react';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   navbarAvatarClasses,
@@ -45,7 +47,7 @@ const ProfilePlacementContext = React.createContext<'menu' | 'panel'>('menu');
  * The signed-in user's avatar, opening a menu of account actions. Use `renderTrigger` to
  * render your own trigger content. Unlike the nav
  * dropdowns, this is an ARIA menu (Radix DropdownMenu): its items are commands such as
- * "Sign out", navigated with the arrow keys.
+ * "Sign out", navigated with the arrow keys. Tab closes it and moves on.
  *
  * In a navbar with a `NavbarNav`, below the `collapseBelow` breakpoint the avatar is
  * hidden and the name, email and items appear at the bottom of the nav panel instead, as
@@ -74,6 +76,39 @@ const NavbarProfile = React.forwardRef<
   ) => {
     const { collapseBelow, profileSlot } = useNavbar('NavbarProfile');
     const [isOpen, setIsOpen] = useState(false);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+    const composedRef = useComposedRefs(ref, triggerRef);
+
+    // Radix keeps Tab from doing anything in a menu. The ARIA menu button pattern has Tab
+    // close the menu and move on: Tab to what follows the avatar button, Shift+Tab back to
+    // the button. The menu is portalled to the end of the page, so find the next element
+    // by hand.
+    const handleContentKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== 'Tab') return;
+      event.preventDefault();
+      const trigger = triggerRef.current;
+      const content = contentRef.current;
+      if (!event.shiftKey && trigger && content) {
+        // Radix's focus guards are invisible, so skip them too.
+        const tabbables = getInteractableElements(document.body).filter(
+          element => !content.contains(element) && !element.hasAttribute('data-radix-focus-guard'),
+        );
+        tabbables[tabbables.indexOf(trigger) + 1]?.focus();
+      }
+      setIsOpen(false);
+    };
+
+    // Radix returns focus to the avatar button when the menu closes. Leave it where it is if
+    // it has already moved on: by Tab above, or by the app, such as to a skip link after a
+    // route change.
+    const handleCloseAutoFocus = (event: Event) => {
+      const active = document.activeElement;
+      if (active && active !== document.body && !contentRef.current?.contains(active)) {
+        event.preventDefault();
+      }
+    };
+
     const avatar = (
       <span aria-hidden="true" className={navbarAvatarClasses}>
         {avatarSrc ? <img alt="" src={avatarSrc} /> : getInitials(name)}
@@ -84,7 +119,7 @@ const NavbarProfile = React.forwardRef<
       <>
         <DropdownMenuPrimitive.Root modal={false} open={isOpen} onOpenChange={setIsOpen}>
           <DropdownMenuPrimitive.Trigger
-            ref={ref}
+            ref={composedRef}
             // A custom trigger may not show the name, so name the button with it.
             aria-label={renderTrigger ? name : undefined}
             className={cn(
@@ -114,10 +149,13 @@ const NavbarProfile = React.forwardRef<
           </DropdownMenuPrimitive.Trigger>
           <DropdownMenuPrimitive.Portal>
             <DropdownMenuPrimitive.Content
+              ref={contentRef}
               align={align}
               className={cn('vero-navbar-profile-menu', navbarProfileContentClasses)}
               sideOffset={4}
               style={{ zIndex: getZIndex('dropdown', zIndex) }}
+              onCloseAutoFocus={handleCloseAutoFocus}
+              onKeyDown={handleContentKeyDown}
             >
               <DropdownMenuPrimitive.Label className={navbarProfileLabelClasses}>
                 <span className="block truncate text-sm font-bold">{name}</span>

@@ -178,6 +178,64 @@ describe('Navbar', () => {
       expect(trigger).toHaveFocus();
     });
 
+    it('opens on Down or Up from its button, focusing the first or last link', async () => {
+      const user = userEvent.setup();
+      render(<NavbarDefault />);
+      const trigger = screen.getByRole('button', { name: 'Projects' });
+      trigger.focus();
+
+      await user.keyboard('{ArrowDown}');
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('link', { name: 'All projects' })).toHaveFocus();
+
+      await user.keyboard('{Escape}');
+      await user.keyboard('{ArrowUp}');
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('link', { name: 'Archived' })).toHaveFocus();
+    });
+
+    it('moves through its links with the arrow keys, Home and End', async () => {
+      const user = userEvent.setup();
+      render(<NavbarDefault />);
+      const trigger = screen.getByRole('button', { name: 'Projects' });
+      const link = (name: string) => screen.getByRole('link', { name });
+      await user.click(trigger);
+
+      await user.keyboard('{ArrowDown}');
+      expect(link('All projects')).toHaveFocus();
+      await user.keyboard('{ArrowDown}');
+      expect(link('Recent')).toHaveFocus();
+      await user.keyboard('{End}');
+      expect(link('Archived')).toHaveFocus();
+      await user.keyboard('{ArrowDown}');
+      expect(link('Archived')).toHaveFocus();
+      await user.keyboard('{Home}');
+      expect(link('All projects')).toHaveFocus();
+      await user.keyboard('{ArrowUp}');
+      expect(trigger).toHaveFocus();
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('moves between top-level items with Left, Right, Home and End', async () => {
+      const user = userEvent.setup();
+      render(<NavbarDefault />);
+      const dashboard = screen.getByRole('link', { name: 'Dashboard' });
+      const projects = screen.getByRole('button', { name: 'Projects' });
+      const team = screen.getByRole('link', { name: 'Team' });
+      dashboard.focus();
+
+      await user.keyboard('{ArrowRight}');
+      expect(projects).toHaveFocus();
+      await user.keyboard('{End}');
+      expect(team).toHaveFocus();
+      await user.keyboard('{ArrowRight}');
+      expect(team).toHaveFocus();
+      await user.keyboard('{ArrowLeft}');
+      expect(screen.getByRole('button', { name: 'Reports' })).toHaveFocus();
+      await user.keyboard('{Home}');
+      expect(dashboard).toHaveFocus();
+    });
+
     it('keeps only one dropdown open', async () => {
       const user = userEvent.setup();
       render(<NavbarDefault />);
@@ -550,6 +608,52 @@ describe('Navbar', () => {
       await user.click(within(menu).getByRole('menuitem', { name: 'Sign out' }));
       expect(onSelect).toHaveBeenCalledOnce();
       await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    });
+
+    it('closes on Tab and moves on to what follows the avatar button', async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <Navbar>
+            <NavbarActions>
+              <NavbarProfile name="Jane Doe">
+                <NavbarProfileItem>Settings</NavbarProfileItem>
+                <NavbarProfileItem>Sign out</NavbarProfileItem>
+              </NavbarProfile>
+            </NavbarActions>
+          </Navbar>
+          <a href="#">Page link</a>
+        </>,
+      );
+      await user.click(screen.getByRole('button', { name: 'Jane Doe' }));
+      await screen.findByRole('menu');
+      await user.keyboard('{ArrowDown}');
+
+      await user.tab();
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+      // Radix returns focus after the menu closes, so let that run before checking.
+      await new Promise(resolve => setTimeout(resolve, 10));
+      expect(screen.getByRole('link', { name: 'Page link' })).toHaveFocus();
+    });
+
+    it('closes on Shift+Tab and returns focus to the avatar button', async () => {
+      const user = userEvent.setup();
+      render(
+        <Navbar>
+          <NavbarActions>
+            <NavbarProfile name="Jane Doe">
+              <NavbarProfileItem>Settings</NavbarProfileItem>
+            </NavbarProfile>
+          </NavbarActions>
+        </Navbar>,
+      );
+      const trigger = screen.getByRole('button', { name: 'Jane Doe' });
+      await user.click(trigger);
+      await screen.findByRole('menu');
+
+      await user.tab({ shift: true });
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+      await waitFor(() => expect(trigger).toHaveFocus());
     });
 
     it('skips disabled items', async () => {

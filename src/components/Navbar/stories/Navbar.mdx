@@ -115,11 +115,18 @@ import * as NavbarStories from './Navbar.stories';
   there are.
 - **The current page** is marked `aria-current="page"` by `active`, and shown by bold text, a
   bar and a background. The bold text remains in forced colors (Windows High Contrast).
-- **Nav dropdowns:** the button reports `aria-expanded`, and Enter or Space opens it. Tab moves
-  through its links in order, then on to the next item. Escape closes it and returns focus to
-  the button, and tabbing away or clicking outside closes it. Only one is open at a time.
-- **Profile menu:** Enter, Space or Down opens it with focus on the first item. Up, Down, Home
-  and End move between items, and Escape closes it and returns focus to the avatar button.
+- **Nav dropdowns:** they follow the ARIA disclosure navigation pattern, so their links stay
+  links in the tab order. The button reports `aria-expanded`, and Enter or Space opens it.
+  Down or Up on the button opens it with focus on the first or last link. Tab, Down and Up
+  move through its links, Up from the first link returns to the button, and Home and End jump
+  to the first and last link. Escape closes it and returns focus to the button, and tabbing
+  away or clicking outside closes it. Only one is open at a time.
+- **Top-level items:** in the bar, Left and Right move between the top-level links and
+  buttons, and Home and End jump to the first and last. Tab moves through them as well.
+- **Profile menu:** an ARIA menu, as its items are commands. Enter, Space or Down opens it with
+  focus on the first item. Up, Down, Home and End move between items. Escape closes it and
+  returns focus to the avatar button; Tab closes it and moves on to what follows the button,
+  and Shift+Tab closes it and returns to the button.
   Switch and checkbox items are checkable menu items with `aria-checked`, and choosing one
   leaves the menu open. Disabled items are skipped and can't be chosen.
 - **Small screens:** the menu button is named by `toggleLabel` ("Menu") and reports

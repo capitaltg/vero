@@ -340,6 +340,29 @@ const NavbarNav = React.forwardRef<HTMLElement, NavbarNavProps>(
       item => (item.props as { active?: boolean }).active === true,
     );
 
+    // In the bar, Left and Right move between the top-level links and buttons, and Home
+    // and End jump to the first and last, as in the ARIA disclosure navigation example.
+    // Keys from an open dropdown's links reach here through React's tree, but only keys
+    // on a top-level control are handled.
+    const handleListKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
+      const list = listRef.current;
+      if (event.defaultPrevented || !isExpanded || !list) return;
+      const controls = Array.from(list.children)
+        .map(item => item.firstElementChild)
+        .filter((control): control is HTMLElement => control instanceof HTMLElement);
+      const index = controls.indexOf(event.target as HTMLElement);
+      if (index === -1) return;
+      const next = {
+        ArrowLeft: controls[index - 1],
+        ArrowRight: controls[index + 1],
+        Home: controls[0],
+        End: controls[controls.length - 1],
+      }[event.key];
+      if (!next) return;
+      event.preventDefault();
+      next.focus();
+    };
+
     const toggleButton = (
       <button
         ref={setToggle}
@@ -371,6 +394,7 @@ const NavbarNav = React.forwardRef<HTMLElement, NavbarNavProps>(
           <ul
             ref={listRef}
             className={cn('vero-navbar-list', navbarNavListVariants({ collapseBelow }))}
+            onKeyDown={handleListKeyDown}
           >
             {visible}
             {overflow.length > 0 ? (

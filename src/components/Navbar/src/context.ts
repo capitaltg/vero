@@ -20,6 +20,12 @@ export interface NavbarContextValue {
    */
   profileSlot: HTMLElement | null;
   setProfileSlot: (element: HTMLElement | null) => void;
+  /**
+   * The element after the navbar's children that `NavbarNav` portals its menu button into,
+   * so the button follows the actions in the tab order as it does on screen.
+   */
+  toggleSlot: HTMLElement | null;
+  setToggleSlot: (element: HTMLElement | null) => void;
 }
 
 export const NavbarContext = React.createContext<NavbarContextValue | null>(null);

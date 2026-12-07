@@ -14,6 +14,7 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
   navbarActionsClasses,
   navbarActionClasses,
@@ -39,6 +40,7 @@ import {
 } from '../types';
 import { NavbarContext, NavbarContextValue, NavbarOverflowContext, useNavbar } from './context';
 import { NavbarDisclosure, NavbarDropdownItem } from './NavbarDropdown';
+import { useModalPanel } from './useModalPanel';
 
 /* Tailwind's default `sm`, `md` and `lg` widths, which Vero's theme keeps. They must match
    the `sm:`, `md:` and `lg:` classes in `constants.ts`. */
@@ -87,6 +89,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
     const [mobileOpen, setMobileOpen] = useState(false);
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     const [profileSlot, setProfileSlot] = useState<HTMLElement | null>(null);
+    const [toggleSlot, setToggleSlot] = useState<HTMLElement | null>(null);
     const isExpanded = useMinWidth(BREAKPOINT_WIDTHS[collapseBelow]);
 
     useEffect(() => {
@@ -107,8 +110,10 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
         },
         profileSlot,
         setProfileSlot,
+        toggleSlot,
+        setToggleSlot,
       }),
-      [collapseBelow, isExpanded, mobileOpen, openDropdown, profileSlot],
+      [collapseBelow, isExpanded, mobileOpen, openDropdown, profileSlot, toggleSlot],
     );
 
     return (
@@ -121,6 +126,8 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
         >
           <div className={cn('vero-navbar-container', navbarContainerClasses, containerClassName)}>
             {children}
+            {/* NavbarNav renders its menu button here, after the actions. */}
+            <div ref={setToggleSlot} className="vero-navbar-toggle-slot contents" />
           </div>
         </header>
       </NavbarContext.Provider>
@@ -201,10 +208,12 @@ function useVisibleItemCount(
   refs: {
     navRef: React.RefObject<HTMLElement | null>;
     listRef: React.RefObject<HTMLUListElement | null>;
-    toggleRef: React.RefObject<HTMLButtonElement | null>;
+    /* An element, not a ref: the button mounts a render after the nav, once its slot
+       exists, and the fit has to be measured again when it does. */
+    toggle: HTMLButtonElement | null;
   },
 ): number {
-  const { navRef, listRef, toggleRef } = refs;
+  const { navRef, listRef, toggle } = refs;
   // The fit is stored with the item count it was measured for. When the count changes, the
   // stored fit no longer applies and every item shows until the next measurement. Deriving
   // this, rather than resetting state during render, means rendering never sets state, so
@@ -218,7 +227,6 @@ function useVisibleItemCount(
   const update = useCallback(() => {
     const nav = navRef.current;
     const list = listRef.current;
-    const toggle = toggleRef.current;
     if (!nav || !list || !toggle) return;
     // Setting the same fit again returns the same object, so React skips the re-render.
     const setVisibleCount = (visible: number) =>
@@ -256,7 +264,7 @@ function useVisibleItemCount(
       }
     }
     setVisibleCount(next);
-  }, [count, navRef, listRef, toggleRef]);
+  }, [count, navRef, listRef, toggle]);
 
   // Fit before paint, so items never flash in the wrong place: on mount, when the number of
   // items changes (`update` changes with it), and when items move into or out of "More", so
@@ -301,57 +309,64 @@ const NavbarNav = React.forwardRef<HTMLElement, NavbarNavProps>(
       renderMoreTrigger,
       moreTriggerClassName,
       morePanelClassName,
+      style,
       ...props
     },
     ref,
   ) => {
-    const { collapseBelow, mobileOpen, setMobileOpen, openDropdown, setProfileSlot } =
+    const { collapseBelow, isExpanded, mobileOpen, setMobileOpen, setProfileSlot, toggleSlot } =
       useNavbar('NavbarNav');
     const navId = useId();
-    const toggleRef = useRef<HTMLButtonElement>(null);
-    const navRef = useRef<HTMLElement>(null);
+    const [toggle, setToggle] = useState<HTMLButtonElement | null>(null);
+    const [nav, setNav] = useState<HTMLElement | null>(null);
+    const navRef = useRef<HTMLElement | null>(null);
     const listRef = useRef<HTMLUListElement>(null);
 
     useImperativeHandle(ref, () => navRef.current as HTMLElement);
 
+    const setNavElement = useCallback((element: HTMLElement | null) => {
+      navRef.current = element;
+      setNav(element);
+    }, []);
+    const closePanel = useCallback(() => setMobileOpen(false), [setMobileOpen]);
+    const modal = mobileOpen && !isExpanded;
+    const panelTop = useModalPanel({ active: modal, panel: nav, toggle, onClose: closePanel });
+
     const items = React.Children.toArray(children).filter(React.isValidElement);
-    const visibleCount = useVisibleItemCount(items.length, { navRef, listRef, toggleRef });
+    const visibleCount = useVisibleItemCount(items.length, { navRef, listRef, toggle });
     const visible = items.slice(0, visibleCount);
     const overflow = items.slice(visibleCount);
     const overflowActive = overflow.some(
       item => (item.props as { active?: boolean }).active === true,
     );
 
-    // An open dropdown handles Escape itself; the next Escape closes the panel.
-    const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-      props.onKeyDown?.(event);
-      if (event.key === 'Escape' && mobileOpen && !openDropdown && !event.defaultPrevented) {
-        setMobileOpen(false);
-        toggleRef.current?.focus();
-      }
-    };
+    const toggleButton = (
+      <button
+        ref={setToggle}
+        aria-controls={navId}
+        aria-expanded={mobileOpen}
+        className={cn('vero-navbar-toggle', navbarToggleVariants({ collapseBelow }))}
+        type="button"
+        onClick={() => setMobileOpen(!mobileOpen)}
+      >
+        <MenuIcon open={mobileOpen} />
+        <span className="sr-only">{toggleLabel}</span>
+      </button>
+    );
 
     return (
       <>
-        <button
-          ref={toggleRef}
-          aria-controls={navId}
-          aria-expanded={mobileOpen}
-          className={cn('vero-navbar-toggle', navbarToggleVariants({ collapseBelow }))}
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-        >
-          <MenuIcon open={mobileOpen} />
-          <span className="sr-only">{toggleLabel}</span>
-        </button>
+        {/* Rendered after the actions, so Tab reaches it after them, as it appears. */}
+        {toggleSlot ? createPortal(toggleButton, toggleSlot) : null}
         <nav
-          ref={navRef}
+          ref={setNavElement}
           aria-label={ariaLabel}
           className={cn('vero-navbar-nav', navbarNavVariants({ collapseBelow }), className)}
           data-open={mobileOpen}
           id={navId}
           {...props}
-          onKeyDown={handleKeyDown}
+          // Open on a small screen, the panel fills the screen below the bar.
+          style={modal ? { ...style, top: panelTop, zIndex: getZIndex('dropdown') } : style}
         >
           <ul
             ref={listRef}

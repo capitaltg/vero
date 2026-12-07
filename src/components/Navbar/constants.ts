@@ -23,8 +23,7 @@ export const navbarVariants = cva(
 );
 
 /* 60px tall: 40px controls plus 10px above and below. The minimum height keeps it 60px
-   when nothing in it is 40px tall (e.g. no actions); when the small-screen nav panel
-   wraps below the top row, the row grows to fit it. No gap: the parts' own margins space
+   when nothing in it is 40px tall (e.g. no actions). No gap: the parts' own margins space
    them, so the brand's margin is the whole space after it. */
 export const navbarContainerClasses = tw`mx-auto flex min-h-[60px] w-full flex-wrap items-center
 px-4 py-2.5`;
@@ -33,12 +32,12 @@ px-4 py-2.5`;
 export const navbarBrandClasses = tw`mr-8 flex shrink-0 items-center gap-2 rounded-sm text-lg
 font-bold text-inherit no-underline ${styles.focusRingVisible}`;
 
-/* `order-1` places the menu button after the actions, at the far right. The actions' auto
-   margin pushes both to the right, and `ml-2` matches the 8px gap between actions. With no
+/* The menu button comes after the actions, at the far right. The actions' auto margin
+   pushes both to the right, and `ml-2` matches the 8px gap between actions. With no
    actions, the button takes the auto margin itself. */
 export const navbarToggleVariants = cva(
-  tw`order-1 ml-auto inline-flex size-10 shrink-0 items-center justify-center rounded-sm
-  text-base-600 transition-colors hover:bg-base-100 hover:text-base-700
+  tw`ml-auto inline-flex size-10 shrink-0 items-center justify-center rounded-sm text-base-600
+  transition-colors hover:bg-base-100 hover:text-base-700
   group-has-[.vero-navbar-actions]/navbar:ml-2 ${styles.focusRingVisible}`,
   {
     variants: {
@@ -59,21 +58,32 @@ export const navbarMenuIconOpenClasses = {
   bottom: tw`[transform:rotate(-45deg)_translateY(-6px)]`,
 };
 
-/* Expanded, the nav fills the space between the brand and the actions (NavbarNav measures
-   it to decide which items move into the "More" dropdown), and reaches through the
-   container's vertical padding so its items fill the bar's full height. */
-export const navbarNavVariants = cva(tw`order-last hidden basis-full pt-2 data-[open=true]:block`, {
-  variants: {
-    collapseBelow: {
-      sm: tw`sm:order-none sm:-my-2.5 sm:mr-4 sm:flex sm:min-w-0 sm:flex-1 sm:self-stretch sm:pt-0
-      sm:data-[open=true]:flex`,
-      md: tw`md:order-none md:-my-2.5 md:mr-4 md:flex md:min-w-0 md:flex-1 md:self-stretch md:pt-0
-      md:data-[open=true]:flex`,
-      lg: tw`lg:order-none lg:-my-2.5 lg:mr-4 lg:flex lg:min-w-0 lg:flex-1 lg:self-stretch lg:pt-0
-      lg:data-[open=true]:flex`,
+/* Collapsed, the open nav is a panel that fills the screen below the bar (NavbarNav sets
+   its `top`) and scrolls on its own. Expanded, the nav fills the space between the brand
+   and the actions (NavbarNav measures it to decide which items move into the "More"
+   dropdown), and reaches through the container's vertical padding so its items fill the
+   bar's full height. `data-[open=true]` outranks a plain breakpoint class, so the expanded
+   layout undoes the panel's open classes with its own. */
+export const navbarNavVariants = cva(
+  tw`hidden data-[open=true]:fixed data-[open=true]:inset-x-0 data-[open=true]:bottom-0
+  data-[open=true]:block data-[open=true]:overflow-y-auto data-[open=true]:overscroll-contain
+  data-[open=true]:bg-background data-[open=true]:px-4 data-[open=true]:py-2`,
+  {
+    variants: {
+      collapseBelow: {
+        sm: tw`sm:-my-2.5 sm:mr-4 sm:flex sm:min-w-0 sm:flex-1 sm:self-stretch
+        sm:data-[open=true]:static sm:data-[open=true]:flex sm:data-[open=true]:overflow-visible
+        sm:data-[open=true]:bg-transparent sm:data-[open=true]:p-0`,
+        md: tw`md:-my-2.5 md:mr-4 md:flex md:min-w-0 md:flex-1 md:self-stretch
+        md:data-[open=true]:static md:data-[open=true]:flex md:data-[open=true]:overflow-visible
+        md:data-[open=true]:bg-transparent md:data-[open=true]:p-0`,
+        lg: tw`lg:-my-2.5 lg:mr-4 lg:flex lg:min-w-0 lg:flex-1 lg:self-stretch
+        lg:data-[open=true]:static lg:data-[open=true]:flex lg:data-[open=true]:overflow-visible
+        lg:data-[open=true]:bg-transparent lg:data-[open=true]:p-0`,
+      },
     },
   },
-});
+);
 
 export const navbarListClasses = tw`m-0 flex list-none flex-col gap-1 p-0`;
 

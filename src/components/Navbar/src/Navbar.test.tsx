@@ -2,7 +2,7 @@ import { expectNoViolations } from '@/test/utils';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Bell } from 'lucide-react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { NavbarCustomMore } from '../demos/NavbarCustomMore';
 import { NavbarCustomStyles } from '../demos/NavbarCustomStyles';
@@ -336,6 +336,103 @@ describe('Navbar', () => {
   });
 
   describe('Mobile menu', () => {
+    /* happy-dom's viewport is 1024px wide, so report every width query as not matching,
+       so the navbar is collapsed behind the menu button. */
+    beforeEach(() => {
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => ({
+          matches: false,
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        })),
+      );
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const renderWithPage = () =>
+      render(
+        <>
+          <Navbar>
+            <NavbarBrand href="#">Brand</NavbarBrand>
+            <NavbarNav>
+              <NavbarItem href="#">Home</NavbarItem>
+              <NavbarItem href="#">Team</NavbarItem>
+            </NavbarNav>
+            <NavbarActions>
+              <NavbarAction icon={<Bell />} label="Notifications" />
+            </NavbarActions>
+          </Navbar>
+          <main>
+            <a href="#">Page link</a>
+          </main>
+        </>,
+      );
+
+    it('puts the menu button after the actions, as it appears', () => {
+      renderWithPage();
+      const toggle = screen.getByRole('button', { name: 'Menu' });
+      const action = screen.getByRole('button', { name: 'Notifications' });
+      expect(
+        action.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('makes everything but the menu button and panel inert while open', async () => {
+      const user = userEvent.setup();
+      renderWithPage();
+      const toggle = screen.getByRole('button', { name: 'Menu' });
+      const brand = screen.getByRole('link', { name: 'Brand' });
+      const action = screen.getByRole('button', { name: 'Notifications' });
+      const pageLink = screen.getByRole('link', { name: 'Page link' });
+      await user.click(toggle);
+
+      expect(brand.closest('[inert]')).not.toBeNull();
+      expect(action.closest('[inert]')).not.toBeNull();
+      expect(pageLink.closest('[inert]')).not.toBeNull();
+      expect(toggle.closest('[inert]')).toBeNull();
+      expect(getMain().closest('[inert]')).toBeNull();
+      expect(document.documentElement.style.overflow).toBe('hidden');
+
+      await user.click(toggle);
+      expect(document.querySelector('[inert]')).toBeNull();
+      expect(document.documentElement.style.overflow).toBe('');
+    });
+
+    it('cycles Tab between the menu button and the panel', async () => {
+      const user = userEvent.setup();
+      renderWithPage();
+      const toggle = screen.getByRole('button', { name: 'Menu' });
+      await user.click(toggle);
+
+      await user.tab();
+      expect(screen.getByRole('link', { name: 'Home' })).toHaveFocus();
+      await user.tab();
+      expect(screen.getByRole('link', { name: 'Team' })).toHaveFocus();
+      await user.tab();
+      expect(toggle).toHaveFocus();
+      await user.tab({ shift: true });
+      expect(screen.getByRole('link', { name: 'Team' })).toHaveFocus();
+    });
+
+    it('closes on Escape from the menu button', async () => {
+      const user = userEvent.setup();
+      renderWithPage();
+      const toggle = screen.getByRole('button', { name: 'Menu' });
+      await user.click(toggle);
+      await user.keyboard('{Escape}');
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(toggle).toHaveFocus();
+    });
+
+    it('places the open panel below the bar', async () => {
+      const user = userEvent.setup();
+      renderWithPage();
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      expect(getMain().style.top).not.toBe('');
+    });
+
     it('opens and closes the nav panel', async () => {
       const user = userEvent.setup();
       render(<NavbarDefault />);

@@ -1,6 +1,9 @@
 import { Canvas, Controls, Description, Meta } from '@storybook/blocks';
 import {
   ApiReference,
+  DocsA11yCard,
+  DocsA11yCards,
+  DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
   DocsSection,
@@ -93,9 +96,12 @@ import * as DialogStories from './Dialog.stories';
   id="accessibility"
   intro="What the dialog handles for you and what you need to add."
   title="Accessibility"
+  variant="accessibility"
 >
 
-<DocsSubheading id="built-in">Built in</DocsSubheading>
+<DocsA11yCards>
+
+<DocsA11yCard kind="built-in">
 
 It follows the [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
@@ -115,7 +121,9 @@ It follows the [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/p
 - **In forced colors** (Windows High Contrast), the dialog's border and the close button's focus
   outline stay visible.
 
-<DocsSubheading id="your-responsibility">Your responsibility</DocsSubheading>
+</DocsA11yCard>
+
+<DocsA11yCard kind="your-responsibility">
 
 - **Always include a `DialogTitle`.** Without one the dialog has no name, and nothing warns you. If
   it can't have a visible title, pass an `aria-label` to `DialogContent`.
@@ -140,8 +148,16 @@ It follows the [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/p
   [USWDS modal accessibility tests](https://designsystem.digital.gov/components/modal/accessibility-tests/)
   on your own dialog, including a screen reader pass.
 
+</DocsA11yCard>
+
+</DocsA11yCards>
+
+<DocsA11yReview>
+
 For an accessibility review, see
 [all open accessibility issues for Dialog](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+in%3Atitle+Dialog).
+
+</DocsA11yReview>
 
 </DocsSection>
 

@@ -11,7 +11,6 @@ import { people, personColumns } from './sampleData';
 export const DataTableStickyHeader = () => (
   <div className="max-h-64 overflow-y-auto">
     <DataTable
-      captionHidden
       stickyHeader
       caption="Team roster"
       columns={personColumns}

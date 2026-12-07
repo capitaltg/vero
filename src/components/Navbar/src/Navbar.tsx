@@ -205,22 +205,30 @@ function useVisibleItemCount(
   },
 ): number {
   const { navRef, listRef, toggleRef } = refs;
-  const [visibleCount, setVisibleCount] = useState(count);
+  // The fit is stored with the item count it was measured for. When the count changes, the
+  // stored fit no longer applies and every item shows until the next measurement. Deriving
+  // this, rather than resetting state during render, means rendering never sets state, so
+  // it can't loop ("Too many re-renders").
+  const [fit, setFit] = useState({ count, visible: count });
+  const visibleCount = fit.count === count ? fit.visible : count;
   const widths = useRef<number[]>([]);
   const moreWidth = useRef<number | null>(null);
-  const lastCount = useRef(count);
-
-  if (lastCount.current !== count) {
-    lastCount.current = count;
-    widths.current = [];
-    if (visibleCount !== count) setVisibleCount(count);
-  }
+  const measuredCount = useRef(count);
 
   const update = useCallback(() => {
     const nav = navRef.current;
     const list = listRef.current;
     const toggle = toggleRef.current;
     if (!nav || !list || !toggle) return;
+    // Setting the same fit again returns the same object, so React skips the re-render.
+    const setVisibleCount = (visible: number) =>
+      setFit(prev =>
+        prev.count === count && prev.visible === visible ? prev : { count, visible },
+      );
+    if (measuredCount.current !== count) {
+      measuredCount.current = count;
+      widths.current = [];
+    }
     if (window.getComputedStyle(toggle).display !== 'none') {
       setVisibleCount(count);
       return;
@@ -250,19 +258,28 @@ function useVisibleItemCount(
     setVisibleCount(next);
   }, [count, navRef, listRef, toggleRef]);
 
-  // Re-fit after every render, before paint, so items never flash in the wrong place.
-  // Setting the same count again doesn't re-render, so this settles.
-  useLayoutEffect(update);
+  // Fit before paint, so items never flash in the wrong place: on mount, when the number of
+  // items changes (`update` changes with it), and when items move into or out of "More", so
+  // the "More" item's real width replaces the estimate. Other width changes come from the
+  // ResizeObserver below. The dependency list matters: with none, this would run after every
+  // render, and test setups that run effects during render, such as jest-react-hooks-shallow,
+  // would set state on every render and loop ("Too many re-renders").
+  useLayoutEffect(() => update(), [update, visibleCount]);
 
+  // Re-fit when the bar resizes, and when the items change width without changing in number,
+  // such as a label changing or a font loading. The list is as wide as its items (their text
+  // doesn't wrap), so watching it covers them.
   useEffect(() => {
     const nav = navRef.current;
-    if (!nav || typeof ResizeObserver === 'undefined') return;
+    const list = listRef.current;
+    if (!nav || !list || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => update());
     observer.observe(nav);
+    observer.observe(list);
     return () => observer.disconnect();
-  }, [navRef, update]);
+  }, [navRef, listRef, update]);
 
-  return Math.min(visibleCount, count);
+  return visibleCount;
 }
 
 /**

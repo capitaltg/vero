@@ -1,14 +1,30 @@
 import type * as React from 'react';
 import { expectNoViolations } from '@/test/utils';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { TableColumnGroups } from '../demos/TableColumnGroups';
 import { TableBasic } from '../demos/TableBasic';
 import { TableRowGroups } from '../demos/TableRowGroups';
 import { TableStacked } from '../demos/TableStacked';
-import { TableStyleVariants } from '../demos/TableStyleVariants';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './Table';
+import { TableAllBorders } from '../demos/TableAllBorders';
+import { TableColumnBorders } from '../demos/TableColumnBorders';
+import { TableComfortable } from '../demos/TableComfortable';
+import { TableCompact } from '../demos/TableCompact';
+import { TableInnerBorders } from '../demos/TableInnerBorders';
+import { TableNoBorders } from '../demos/TableNoBorders';
+import { TableStriped } from '../demos/TableStriped';
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableRowGroupHeader,
+} from './Table';
 
 describe('Table (primitives)', () => {
   describe('Accessibility', () => {
@@ -27,8 +43,16 @@ describe('Table (primitives)', () => {
       expectNoViolations(await axe(container));
     });
 
-    it('has no violations across style variants', async () => {
-      const { container } = render(<TableStyleVariants />);
+    it.each([
+      ['all borders', TableAllBorders],
+      ['inner borders', TableInnerBorders],
+      ['column borders', TableColumnBorders],
+      ['no borders', TableNoBorders],
+      ['striped rows', TableStriped],
+      ['compact density', TableCompact],
+      ['comfortable density', TableComfortable],
+    ])('has no violations with %s', async (_, Demo) => {
+      const { container } = render(<Demo />);
       expectNoViolations(await axe(container));
     });
 
@@ -63,9 +87,142 @@ describe('Table (primitives)', () => {
     expect(firstHalf).toHaveAttribute('colspan', '2');
   });
 
+  describe('TableHead scope', () => {
+    it('defaults from the section the header sits in', () => {
+      render(
+        <Table aria-label="Revenue">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Quarter</TableHead>
+              <TableHead colSpan={2}>Revenue</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableHead>Q1</TableHead>
+              <TableCell>1</TableCell>
+              <TableCell>2</TableCell>
+            </TableRow>
+          </TableBody>
+          <TableFooter>
+            <TableRow>
+              <TableHead>Total</TableHead>
+              <TableCell>1</TableCell>
+              <TableCell>2</TableCell>
+            </TableRow>
+          </TableFooter>
+        </Table>,
+      );
+      expect(screen.getByText('Quarter')).toHaveAttribute('scope', 'col');
+      expect(screen.getByText('Revenue')).toHaveAttribute('scope', 'colgroup');
+      expect(screen.getByText('Q1')).toHaveAttribute('scope', 'row');
+      expect(screen.getByText('Total')).toHaveAttribute('scope', 'row');
+    });
+
+    it('lets an explicit scope win', () => {
+      render(
+        <Table aria-label="Revenue">
+          <TableBody>
+            <TableRow>
+              <TableHead scope="col">Quarter</TableHead>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      expect(screen.getByText('Quarter')).toHaveAttribute('scope', 'col');
+    });
+
+    it('defaults to col outside any section', () => {
+      render(
+        <Table aria-label="Revenue">
+          <tbody>
+            <TableRow>
+              <TableHead>Quarter</TableHead>
+            </TableRow>
+          </tbody>
+        </Table>,
+      );
+      expect(screen.getByText('Quarter')).toHaveAttribute('scope', 'col');
+    });
+  });
+
+  describe('TableRowGroupHeader', () => {
+    it('renders a full-width rowgroup heading row', () => {
+      const { container } = render(<TableRowGroups />);
+      const heading = screen.getByText('Engineering');
+      expect(heading.tagName).toBe('TH');
+      expect(heading).toHaveAttribute('scope', 'rowgroup');
+      expect(heading).toHaveAttribute('colspan', '3');
+      expect(container.querySelector('tbody tr')).toContainElement(heading);
+    });
+
+    it('is unshaded, with a top rule under grid lines and room above it under row lines', () => {
+      const heading = (props: React.ComponentProps<typeof Table>) => {
+        const { unmount } = render(
+          <Table aria-label="Employees" {...props}>
+            <TableBody>
+              <TableRowGroupHeader colSpan={1}>Engineering</TableRowGroupHeader>
+            </TableBody>
+          </Table>,
+        );
+        const classes = screen.getByText('Engineering').className;
+        unmount();
+        return classes;
+      };
+      expect(heading({})).not.toContain('bg-muted');
+      expect(heading({})).toContain('pt-5');
+      expect(heading({ borders: 'all' })).toContain('border-t-2');
+    });
+
+    it('does not shift the stripes or count as a card', () => {
+      render(
+        <Table striped aria-label="Employees" responsive="stack">
+          <TableBody>
+            <TableRowGroupHeader colSpan={1}>Engineering</TableRowGroupHeader>
+            <TableRow>
+              <TableCell label="Name">Ada</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      const row = screen.getByText('Engineering').parentElement;
+      expect(row).not.toHaveClass('vero-table-row', 'max-md:border-b-4');
+      expect(screen.getByRole('cell', { name: /Ada/ })).toHaveClass(
+        'md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200',
+      );
+    });
+  });
+
   describe('stacked mode', () => {
     const labelOf = (cell: HTMLElement) =>
       cell.querySelector('.vero-table-stacked-label')?.textContent ?? null;
+
+    it('separates cards with a primary-400 rule, primary-300 in dark mode', () => {
+      render(
+        <Table aria-label="Employees" responsive="stack">
+          <TableBody>
+            <TableRowGroupHeader colSpan={1}>Engineering</TableRowGroupHeader>
+            <TableRow>
+              <TableCell label="Name">Ada</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      const row = screen.getByRole('cell', { name: /Ada/ }).parentElement;
+      expect(row).toHaveClass(
+        'max-md:border-b-4',
+        'max-md:border-primary-400',
+        'dark:max-md:border-primary-300',
+      );
+      // Only the top rule is colored; the heading's bottom line stays light.
+      expect(screen.getByText('Engineering')).toHaveClass(
+        'max-md:border-t-4',
+        'max-md:border-t-primary-400',
+        'dark:max-md:border-t-primary-300',
+        // A later group's heading relies on the previous card's rule instead.
+        'max-md:[tbody+tbody>tr>&]:border-t-0',
+      );
+    });
 
     it('renders each cell label above its value', () => {
       render(<TableStacked />);
@@ -219,10 +376,14 @@ describe('Table (primitives)', () => {
 
     it('styles cells from the table settings', () => {
       const { rerender } = renderTable();
-      expect(screen.getByRole('cell', { name: 'Engineer' })).toHaveClass('border', 'px-4');
+      expect(screen.getByRole('cell', { name: 'Engineer' })).toHaveClass(
+        'border-b',
+        'border-muted',
+        'px-4',
+      );
 
       rerender(
-        <Table aria-label="Employees" density="compact" variant="borderless">
+        <Table aria-label="Employees" borders="all" density="compact">
           <TableBody>
             <TableRow>
               <TableCell>Engineer</TableCell>
@@ -231,8 +392,92 @@ describe('Table (primitives)', () => {
         </Table>,
       );
       const cell = screen.getByRole('cell', { name: 'Engineer' });
-      expect(cell).toHaveClass('border-b', 'border-input', 'px-3');
-      expect(cell).not.toHaveClass('border-base-500');
+      expect(cell).toHaveClass('border', 'border-muted', 'px-3');
+      expect(cell).not.toHaveClass('border-b', 'px-4');
+    });
+
+    it('sets 16px text by default and 14px when compact', () => {
+      const { rerender } = renderTable();
+      const table = () => screen.getByRole('table', { name: 'Employees' });
+      expect(table()).toHaveClass('text-base');
+      expect(table()).not.toHaveClass('text-sm');
+
+      rerender(<Table aria-label="Employees" density="compact" />);
+      expect(table()).toHaveClass('text-sm');
+      expect(table()).not.toHaveClass('text-base');
+    });
+
+    it('gives comfortable tables taller cells at the default text size', () => {
+      renderTable({ density: 'comfortable' });
+      const cell = screen.getByRole('cell', { name: 'Engineer' });
+      expect(cell).toHaveClass('px-4', 'py-4');
+      expect(cell).not.toHaveClass('py-2');
+      expect(screen.getByRole('table', { name: 'Employees' })).toHaveClass('text-base');
+    });
+
+    it('draws every line in the muted color, with no thicker rule under the headers', () => {
+      for (const borders of ['all', 'inner', 'rows', 'columns'] as const) {
+        const { unmount } = renderTable({ borders });
+        expect(screen.getByRole('cell', { name: 'Engineer' })).toHaveClass('border-muted');
+        const header = screen.getByRole('columnheader', { name: 'Role' });
+        expect(header).toHaveClass('border-muted');
+        expect(header).not.toHaveClass('border-b-2', 'border-base-500');
+        unmount();
+      }
+    });
+
+    it("gives sticky header cells a background so rows don't show through", () => {
+      renderTable({ stickyHeader: true, responsive: 'none' });
+      expect(screen.getByRole('columnheader', { name: 'Role' })).toHaveClass(
+        'sticky',
+        'top-0',
+        'bg-background',
+      );
+      expect(screen.getByRole('cell', { name: 'Engineer' })).not.toHaveClass('bg-background');
+    });
+
+    it('drops the outer edge for inner borders', () => {
+      renderTable({ borders: 'inner' });
+      const cell = screen.getByRole('cell', { name: 'Engineer' });
+      expect(cell).toHaveClass(
+        'border',
+        'first:border-l-0',
+        'last:border-r-0',
+        '[tbody:first-of-type>tr:first-child>&]:border-t-0',
+        '[tbody:last-of-type>tr:last-child>&]:border-b-0',
+      );
+      expect(screen.getByRole('columnheader', { name: 'Role' })).toHaveClass(
+        '[thead>tr:first-child>&]:border-t-0',
+      );
+    });
+
+    it('draws only the lines between columns for column borders', () => {
+      renderTable({ borders: 'columns' });
+      const cell = screen.getByRole('cell', { name: 'Engineer' });
+      expect(cell).toHaveClass('border-x', 'first:border-l-0', 'last:border-r-0');
+      expect(cell).not.toHaveClass('border', 'border-b');
+    });
+
+    it('draws no lines for borders="none"', () => {
+      renderTable({ borders: 'none' });
+      expect(screen.getByRole('cell', { name: 'Engineer' })).toHaveClass('border-0');
+      expect(screen.getByRole('columnheader', { name: 'Role' })).not.toHaveClass('border-b-2');
+    });
+
+    it('drops side lines on stacked cards unless every cell is bordered', () => {
+      const { rerender } = renderTable({ borders: 'inner', responsive: 'stack' });
+      expect(screen.getByRole('cell', { name: /Engineer/ })).toHaveClass('max-md:border-x-0');
+
+      rerender(
+        <Table aria-label="Employees" borders="all" responsive="stack">
+          <TableBody>
+            <TableRow>
+              <TableCell label="Role">Engineer</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      expect(screen.getByRole('cell', { name: /Engineer/ })).not.toHaveClass('max-md:border-x-0');
     });
 
     it("lets a cell's own classes override the base styling", () => {
@@ -245,7 +490,8 @@ describe('Table (primitives)', () => {
     it('stripes body cells, only above the breakpoint when stacked', () => {
       const { rerender } = renderTable({ striped: true });
       expect(screen.getByRole('cell', { name: /Engineer/ })).toHaveClass(
-        '[tr:nth-child(even)>&]:bg-muted',
+        '[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200',
+        'dark:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted',
       );
 
       rerender(
@@ -258,13 +504,13 @@ describe('Table (primitives)', () => {
         </Table>,
       );
       const cell = screen.getByRole('cell', { name: /Engineer/ });
-      expect(cell).toHaveClass('md:[tr:nth-child(even)>&]:bg-muted');
-      expect(cell).not.toHaveClass('[tr:nth-child(even)>&]:bg-muted');
+      expect(cell).toHaveClass('md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200');
+      expect(cell).not.toHaveClass('[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200');
     });
 
     it("does not pass a table's settings to a table nested inside it", () => {
       render(
-        <Table striped aria-label="Outer" density="compact" variant="borderless">
+        <Table striped aria-label="Outer" borders="all" density="compact">
           <TableBody>
             <TableRow>
               <TableCell>
@@ -281,8 +527,54 @@ describe('Table (primitives)', () => {
         </Table>,
       );
       const nested = screen.getByRole('cell', { name: 'Nested' });
-      expect(nested).toHaveClass('border', 'border-base-500', 'px-4');
-      expect(nested).not.toHaveClass('px-3');
+      expect(nested).toHaveClass('border-b', 'border-muted', 'px-4');
+      expect(nested).not.toHaveClass('px-3', 'border');
+    });
+  });
+
+  describe('accessible name warning', () => {
+    const unnamedWarnings = (warn: { mock: { calls: unknown[][] } }) =>
+      warn.mock.calls.filter(([message]) => String(message).includes('no accessible name'));
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('warns when a table has no caption, aria-label or aria-labelledby', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      render(
+        <Table responsive="none">
+          <TableBody>
+            <TableRow>
+              <TableCell>$1.2M</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      expect(unnamedWarnings(warn)).toHaveLength(1);
+    });
+
+    it('accepts a composed TableCaption, even a hidden one', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      render(
+        <Table responsive="none">
+          <TableCaption>Quarterly revenue</TableCaption>
+        </Table>,
+      );
+      expect(unnamedWarnings(warn)).toHaveLength(0);
+    });
+
+    it('accepts aria-labelledby only when it points at text', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { unmount } = render(<Table aria-labelledby="missing-heading" responsive="none" />);
+      expect(unnamedWarnings(warn)).toHaveLength(1);
+      unmount();
+
+      render(
+        <>
+          <h2 id="revenue-heading">Quarterly revenue</h2>
+          <Table aria-labelledby="revenue-heading" responsive="none" />
+        </>,
+      );
+      expect(unnamedWarnings(warn)).toHaveLength(1);
     });
   });
 
@@ -294,9 +586,9 @@ describe('Table (primitives)', () => {
       expect(table.firstElementChild).toHaveTextContent('Quarterly revenue');
     });
 
-    it('keeps a hidden caption available to assistive technology', () => {
+    it('hides the caption on screen by default, keeping it as the accessible name', () => {
       render(
-        <Table captionHidden caption="Quarterly revenue" responsive="none">
+        <Table caption="Quarterly revenue" responsive="none">
           <TableBody>
             <TableRow>
               <TableCell>$1.2M</TableCell>
@@ -306,6 +598,36 @@ describe('Table (primitives)', () => {
       );
       const caption = screen.getByRole('table', { name: 'Quarterly revenue' }).firstElementChild;
       expect(caption).toHaveClass('sr-only');
+    });
+
+    it('shows the caption with showCaption', () => {
+      render(
+        <Table showCaption caption="Quarterly revenue" responsive="none">
+          <TableBody>
+            <TableRow>
+              <TableCell>$1.2M</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      const caption = screen.getByRole('table', { name: 'Quarterly revenue' }).firstElementChild;
+      expect(caption).not.toHaveClass('sr-only');
+    });
+
+    it('shows a composed TableCaption only when visible', () => {
+      const { rerender } = render(
+        <Table aria-label="Revenue" responsive="none">
+          <TableCaption>Quarterly revenue</TableCaption>
+        </Table>,
+      );
+      expect(screen.getByText('Quarterly revenue')).toHaveClass('sr-only');
+
+      rerender(
+        <Table aria-label="Revenue" responsive="none">
+          <TableCaption visible>Quarterly revenue</TableCaption>
+        </Table>,
+      );
+      expect(screen.getByText('Quarterly revenue')).not.toHaveClass('sr-only');
     });
   });
 });

@@ -26,7 +26,7 @@ Status: **v1 implemented — exported as experimental** · Owner: TBD
 > Naming (settled before release, while nothing is exported): the primitives' root is `Table`
 > and the config-driven component is `DataTable`. `Table` is what react-uswds calls its
 > composable wrapper and what the `Table*` children belong to; `DataTable` is the common name
-> for the config/TanStack-driven kind. `Table` also gained `caption` / `captionHidden`
+> for the config/TanStack-driven kind. `Table` also gained `caption` / `showCaption`
 > convenience props — `DataTable` now forwards its own caption straight through to them
 > instead of rendering `<TableCaption>` itself.
 
@@ -68,7 +68,7 @@ Styled wrappers around native table elements. Used directly for small/static/bes
 tables; also the render target for `DataTable`.
 
 - `Table` — `<table>` + scrollable/stacked responsive wrapper, `vero-table` marker
-- `TableCaption` — `<caption>` (supports visually-hidden)
+- `TableCaption` — `<caption>` (visually hidden unless `visible`)
 - `TableHeader` — `<thead>`
 - `TableBody` — `<tbody>` (multiple allowed → visual row-group sections)
 - `TableFooter` — `<tfoot>`
@@ -155,6 +155,11 @@ Each phase below lists the stories it must add.
 Semantic, styled Layer-1 components (§2). USWDS style variants via cva: default, striped,
 borderless, compact; optional `stickyHeader`.
 
+> **Update:** `variant` (`bordered` | `borderless`) is replaced by `borders` (`all` | `inner` |
+> `rows` | `columns` | `none`), matching how USWDS treats borderless as one modifier among
+> several, and defaults to `rows`. `variant` is removed outright (the components are
+> experimental). Header fills are gone.
+
 ### 5.2 `DataTable<T>`
 
 `data` + `columns` → `useReactTable` → primitives via `flexRender`. Slot props:
@@ -188,10 +193,23 @@ with correct `colSpan` and `scope="colgroup"` on spanning headers.
 
 ### 5.7 Visual row-group sections
 
-Multiple `<tbody>` sections, each introduced by a group-header row using
-`<th scope="colgroup">` (or `rowgroup` as appropriate). **Static only** — no collapse, no
-aggregation in v1. Supported in primitives directly; `DataTable` helper to derive sections
-from a grouping key (render-only, not TanStack `getGroupedRowModel`).
+Multiple `<tbody>` sections, each opened by a heading row: one full-width
+`<th scope="rowgroup">` (`TableRowGroupHeader`), which heads every row in its `<tbody>`.
+**Static only** — no collapse, no aggregation. ✅ Implemented: primitives via
+`TableRowGroupHeader`; `DataTable` via `groups` + `getGroupRows` + `renderGroupHeading`, which
+takes pre-grouped data in any shape (e.g. an API's `{ groupId, items }[]`). `DataTable` hands
+TanStack one flat list (so sorting runs once) and splits the sorted rows back into their
+groups; sorting sorts within each group and the groups keep their order. Striping counts only
+`.vero-table-row`s (`nth-child(even of …)`), so a heading row doesn't shift the stripes.
+
+Explicit associations ✅: screen readers support `scope="rowgroup"` (and `colgroup`) unevenly, so
+a `DataTable` with row groups or grouped columns also gives every header an `id` and every body
+cell a `headers` list (WCAG H43): group, column levels outermost first, then row header. Ids come
+from `useId`, so several tables on a page don't collide. Simple tables keep `scope` alone. The
+primitives don't add them: they can't see the whole table.
+
+Still open: a manual pass with NVDA, JAWS and VoiceOver, including stacked mode, where `<thead>`
+is hidden but cells' `headers` still point at its cells (check that labels aren't read twice).
 
 ### 5.8 Responsive
 

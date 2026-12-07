@@ -1,11 +1,23 @@
 import { expectNoViolations } from '@/test/utils';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import type { DataTableColumnDef } from '../types';
-import { groupedPersonColumns, people, personColumns, type Person } from '../demos/sampleData';
+import { DataTableColumnClasses } from '../demos/DataTableColumnClasses';
+import { DataTableEmptyValues } from '../demos/DataTableEmptyValues';
+import { DataTableRowGroups } from '../demos/DataTableRowGroups';
+import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
+import {
+  departmentColumns,
+  departmentGroups,
+  groupedPersonColumns,
+  type DepartmentGroup,
+  people,
+  personColumns,
+  type Person,
+} from '../demos/sampleData';
 import { DataTable } from './DataTable';
 
 describe('DataTable', () => {
@@ -14,6 +26,11 @@ describe('DataTable', () => {
       const { container } = render(
         <DataTable caption="Team roster" columns={personColumns} data={people} />,
       );
+      expectNoViolations(await axe(container));
+    });
+
+    it('has no violations with empty-value placeholders', async () => {
+      const { container } = render(<DataTableEmptyValues />);
       expectNoViolations(await axe(container));
     });
 
@@ -53,6 +70,16 @@ describe('DataTable', () => {
           stackedStyle="headers"
         />,
       );
+      expectNoViolations(await axe(container));
+    });
+
+    it('has no violations with row groups', async () => {
+      const { container } = render(<DataTableRowGroups />);
+      expectNoViolations(await axe(container));
+    });
+
+    it('has no violations with row groups in stacked mode', async () => {
+      const { container } = render(<DataTableRowGroupsStacked />);
       expectNoViolations(await axe(container));
     });
 
@@ -132,6 +159,192 @@ describe('DataTable', () => {
       await user.click(screen.getByRole('button', { name: 'Name' }));
       const rowHeaders = screen.getAllByRole('rowheader').map(el => el.textContent);
       expect(rowHeaders).toEqual([...rowHeaders].sort());
+    });
+  });
+
+  describe('row groups', () => {
+    const headings = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll<HTMLTableCellElement>('th[scope="rowgroup"]'));
+    const namesIn = (body: Element) =>
+      Array.from(body.querySelectorAll('th[scope="row"]')).map(el => el.textContent);
+
+    it('renders one <tbody> per group, opened by a full-width rowgroup heading', () => {
+      const { container } = render(<DataTableRowGroups />);
+      const bodies = container.querySelectorAll('tbody');
+      expect(bodies).toHaveLength(3);
+
+      bodies.forEach(body => {
+        const firstRow = body.querySelector('tr')!;
+        const heading = firstRow.children[0];
+        expect(firstRow.children).toHaveLength(1);
+        expect(heading.tagName).toBe('TH');
+        expect(heading).toHaveAttribute('scope', 'rowgroup');
+        expect(heading).toHaveAttribute('colspan', String(departmentColumns.length));
+      });
+      expect(headings(container).map(h => h.textContent)).toEqual([
+        'Engineering (3 people)',
+        'Research (1 person)',
+        'Analytics (1 person)',
+      ]);
+    });
+
+    it("puts each group's rows in its own body, in order", () => {
+      const { container } = render(<DataTableRowGroups />);
+      const bodies = container.querySelectorAll('tbody');
+      expect(namesIn(bodies[0])).toEqual(['Ada Lovelace', 'Grace Hopper', 'Mary Jackson']);
+      expect(namesIn(bodies[1])).toEqual(['Alan Turing']);
+      expect(namesIn(bodies[2])).toEqual(['Katherine Johnson']);
+    });
+
+    it('passes the whole group to renderGroupHeading', () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groups={departmentGroups}
+          renderGroupHeading={group => <a href={`#dept-${group.groupId}`}>{group.groupId}</a>}
+        />,
+      );
+      expect(screen.getByRole('link', { name: '101' })).toHaveAttribute('href', '#dept-101');
+      expect(headings(container)).toHaveLength(3);
+    });
+
+    it('sorts rows within their groups, keeping the groups in order', async () => {
+      const user = userEvent.setup();
+      const { container } = render(<DataTableRowGroups />);
+
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      const bodies = container.querySelectorAll('tbody');
+      expect(namesIn(bodies[0])).toEqual(['Mary Jackson', 'Grace Hopper', 'Ada Lovelace']);
+      expect(headings(container)[0]).toHaveTextContent('Engineering');
+      expect(namesIn(bodies[1])).toEqual(['Alan Turing']);
+    });
+
+    it('keeps the heading of an empty group', () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groups={[...departmentGroups, { groupId: 104, items: [] }]}
+          renderGroupHeading={group => `Group ${group.groupId}`}
+        />,
+      );
+      const last = Array.from(container.querySelectorAll('tbody')).at(-1)!;
+      expect(last.querySelectorAll('tr')).toHaveLength(1);
+      expect(last).toHaveTextContent('Group 104');
+    });
+
+    it('shows the empty state when no group has rows', () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          emptyState="Nobody here"
+          getGroupRows={group => group.items}
+          groups={[{ groupId: 1, items: [] as Person[] }]}
+          renderGroupHeading={group => group.groupId}
+        />,
+      );
+      expect(screen.getByText('Nobody here')).toBeInTheDocument();
+      expect(headings(container)).toHaveLength(0);
+    });
+
+    it('styles the headings as stacked bars, not cards', () => {
+      const { container } = render(<DataTableRowGroupsStacked />);
+      const heading = headings(container)[0];
+      expect(heading).toHaveClass('max-md:block', 'max-md:border-t-4');
+      expect(heading.parentElement).not.toHaveClass('vero-table-row');
+    });
+
+    it('rejects data and groups together', () => {
+      render(
+        // @ts-expect-error -- pass either `data` or `groups`, not both
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          data={people}
+          getGroupRows={(group: DepartmentGroup) => group.items}
+          groups={departmentGroups}
+          renderGroupHeading={() => 'Group'}
+        />,
+      );
+      expect(screen.getByRole('table')).toBeInTheDocument();
+    });
+  });
+
+  describe('explicit header associations', () => {
+    /** The text of every header a cell's `headers` attribute points at. */
+    const headersOf = (cell: HTMLElement) =>
+      (cell.getAttribute('headers') ?? '')
+        .split(' ')
+        .filter(Boolean)
+        .map(id => document.getElementById(id)?.textContent?.trim());
+    const cellIn = (row: HTMLElement, name: RegExp) => within(row).getByRole('cell', { name });
+
+    it('lists the group, column and row headers on each grouped cell', () => {
+      render(<DataTableRowGroups />);
+      const row = screen.getByRole('rowheader', { name: 'Ada Lovelace' }).closest('tr')!;
+      expect(headersOf(cellIn(row, /London/))).toEqual([
+        'Engineering (3 people)',
+        'Location',
+        'Ada Lovelace',
+      ]);
+    });
+
+    it('lists the group and column headers on a row header, but not itself', () => {
+      render(<DataTableRowGroups />);
+      const ada = screen.getByRole('rowheader', { name: 'Ada Lovelace' });
+      expect(ada).toHaveAttribute('id');
+      expect(headersOf(ada)).toEqual(['Engineering (3 people)', 'Name']);
+    });
+
+    it('lists every level of a grouped column, outermost first', () => {
+      render(<DataTable caption="Team roster" columns={groupedPersonColumns} data={people} />);
+      const row = screen.getByRole('rowheader', { name: 'Ada Lovelace' }).closest('tr')!;
+      expect(headersOf(cellIn(row, /Engineer/))).toEqual(['Employment', 'Role', 'Ada Lovelace']);
+    });
+
+    it('leaves simple tables to scope alone', () => {
+      const { container } = render(
+        <DataTable caption="Team roster" columns={personColumns} data={people} />,
+      );
+      expect(container.querySelector('[headers]')).toBeNull();
+      expect(container.querySelector('th[id], td[id]')).toBeNull();
+    });
+
+    it('keeps ids unique across tables on the same page', () => {
+      const { container } = render(
+        <>
+          <DataTableRowGroups />
+          <DataTableRowGroups />
+        </>,
+      );
+      const ids = Array.from(container.querySelectorAll('[id]')).map(el => el.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      // And every reference resolves to a header in the cell's own table.
+      container.querySelectorAll<HTMLElement>('[headers]').forEach(cell => {
+        const table = cell.closest('table');
+        for (const id of cell.getAttribute('headers')!.split(' ')) {
+          expect(document.getElementById(id)?.closest('table')).toBe(table);
+        }
+      });
+    });
+
+    it('keeps each cell pointing at its own row after sorting', async () => {
+      const user = userEvent.setup();
+      render(<DataTableRowGroups />);
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+
+      const row = screen.getByRole('rowheader', { name: 'Mary Jackson' }).closest('tr')!;
+      expect(headersOf(cellIn(row, /Hampton/))).toEqual([
+        'Engineering (3 people)',
+        'Location',
+        'Mary Jackson',
+      ]);
     });
   });
 
@@ -233,6 +446,77 @@ describe('DataTable', () => {
         />,
       );
       expect(screen.getByRole('columnheader', { name: 'Salary' })).toBeInTheDocument();
+    });
+  });
+  describe('accessible name', () => {
+    it('requires a caption, aria-label or aria-labelledby in its types', () => {
+      // @ts-expect-error -- a DataTable needs at least one way to be named.
+      const unnamed = <DataTable columns={personColumns} data={people} />;
+      const named = [
+        <DataTable key="caption" caption="Team roster" columns={personColumns} data={people} />,
+        <DataTable key="label" aria-label="Team roster" columns={personColumns} data={people} />,
+        <DataTable
+          key="labelledby"
+          aria-labelledby="roster-heading"
+          columns={personColumns}
+          data={people}
+        />,
+        <DataTable
+          key="both"
+          aria-label="Team roster"
+          caption={<strong>Team roster</strong>}
+          columns={personColumns}
+          data={people}
+        />,
+      ];
+      expect(unnamed).toBeTruthy();
+      expect(named).toHaveLength(4);
+    });
+  });
+
+  describe('empty values', () => {
+    it('shows a dash with hidden words for missing values, but keeps a real 0', () => {
+      render(<DataTableEmptyValues />);
+      const turing = screen.getByRole('rowheader', { name: 'Alan Turing' }).closest('tr')!;
+      const cells = within(turing).getAllByRole('cell');
+      expect(cells[0]).toHaveTextContent('—No value');
+      expect(cells[1]).toHaveTextContent('—No value');
+      expect(cells[2]).toHaveTextContent(/^0$/);
+    });
+  });
+
+  describe('column classes', () => {
+    it('merges meta.headerClassName and meta.cellClassName onto the cells', () => {
+      render(<DataTableColumnClasses />);
+      expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveClass('bg-muted');
+      expect(screen.getByRole('rowheader', { name: 'Ada Lovelace' })).toHaveClass('bg-muted');
+      expect(screen.getByRole('cell', { name: '$145,000' })).toHaveClass(
+        'font-semibold',
+        'text-primary',
+        'text-right',
+      );
+      expect(screen.getByRole('columnheader', { name: 'Salary' })).not.toHaveClass('text-primary');
+    });
+
+    it("applies a group column's headerClassName to the group header", () => {
+      render(
+        <DataTable
+          aria-label="Grouped"
+          columns={[
+            { accessorKey: 'name', header: 'Name' },
+            {
+              header: 'Pay',
+              meta: { headerClassName: 'group-header-class' },
+              columns: [{ accessorKey: 'salary', header: 'Salary' }],
+            },
+          ]}
+          data={[{ name: 'Ada', salary: 1 }]}
+        />,
+      );
+      expect(screen.getByRole('columnheader', { name: 'Pay' })).toHaveClass('group-header-class');
+      expect(screen.getByRole('columnheader', { name: 'Salary' })).not.toHaveClass(
+        'group-header-class',
+      );
     });
   });
 });

@@ -1,4 +1,3 @@
-import type { VariantProps } from 'class-variance-authority';
 import type {
   ColumnDef,
   ColumnMeta,
@@ -13,7 +12,6 @@ import type {
   TdHTMLAttributes,
   ThHTMLAttributes,
 } from 'react';
-import type { tableVariants } from './constants';
 
 /**
  * @experimental Exported for early feedback; the API may change or be
@@ -53,6 +51,16 @@ export interface DataTableColumnMeta {
    * otherwise the column id.
    */
   stackedLabel?: string;
+  /**
+   * Classes for this column's header cell, merged after Vero's own (so they win
+   * where two conflict). On a column group, they apply to the group's header.
+   */
+  headerClassName?: string;
+  /**
+   * Classes for each of this column's body cells, merged after Vero's own (so
+   * they win where two conflict). Applies to row headers too.
+   */
+  cellClassName?: string;
 }
 
 /**
@@ -119,7 +127,45 @@ export type TableStackBreakpoint = 'sm' | 'md' | 'lg';
  */
 export type TableStackedStyle = 'default' | 'headers';
 
-type TableVariantProps = VariantProps<typeof tableVariants>;
+/**
+ * @experimental Exported for early feedback; the API may change or be
+ * removed without a major version bump. See https://capitaltg.github.io/vero/
+ *
+ * Which lines a table draws.
+ * - `all`: a line around every cell, as USWDS draws a table by default.
+ * - `inner`: lines between rows and columns, but no outer edge. For a table
+ *   inside a container that draws its own edge.
+ * - `rows` (default): a line under the headers and under each row (USWDS
+ *   `usa-table--borderless`).
+ * - `columns`: lines between columns only.
+ * - `none`: no lines.
+ */
+export type TableBorders = 'all' | 'inner' | 'rows' | 'columns' | 'none';
+
+/**
+ * @experimental Exported for early feedback; the API may change or be
+ * removed without a major version bump. See https://capitaltg.github.io/vero/
+ *
+ * The styling props `Table` and `DataTable` share.
+ */
+export interface TableStyleProps {
+  /** Which lines the table draws. See {@link TableBorders}. Defaults to `rows`. */
+  borders?: TableBorders | null;
+  /** Shades every other body row. Defaults to `false`. */
+  striped?: boolean | null;
+  /**
+   * The cell padding and text size: `compact` (14px text, rows about 28px), `default` (16px
+   * text, about 40px) or `comfortable` (16px text, about 56px). Defaults to `default`.
+   */
+  density?: 'compact' | 'default' | 'comfortable' | null;
+  /**
+   * Pins the header row to the top of the scrolling area while the rows scroll past it. It needs
+   * a scrolling ancestor: the page, or a container with a fixed height. Pair it with
+   * `responsive="none"`, so the scroll wrapper doesn't become the sticky container. The pinned
+   * header uses the page background. Defaults to `false`.
+   */
+  stickyHeader?: boolean | null;
+}
 
 /**
  * @experimental Exported for early feedback; the API may change or be
@@ -127,33 +173,20 @@ type TableVariantProps = VariantProps<typeof tableVariants>;
  */
 export interface TableProps
   extends Omit<TableHTMLAttributes<HTMLTableElement>, 'aria-label' | 'aria-labelledby'>,
-    TableVariantProps {
-  /**
-   * The grid lines: `bordered` draws a line around every cell, `borderless` keeps only the
-   * lines between rows. Defaults to `bordered`.
-   */
-  variant?: 'bordered' | 'borderless' | null;
-  /** Shades every other body row. Defaults to `false`. */
-  striped?: boolean | null;
-  /** The cell padding and text size: `default` or `compact`. Defaults to `default`. */
-  density?: 'default' | 'compact' | null;
-  /**
-   * Pins the header row to the top of the scrolling area while the rows scroll past it. Pair it
-   * with `responsive="none"`, so the scroll wrapper doesn't become the sticky container.
-   * Defaults to `false`.
-   */
-  stickyHeader?: boolean | null;
+    TableStyleProps {
   /**
    * How the table adapts to narrow viewports.
-   * - `scroll` (default): wrap the table in a keyboard-focusable horizontal
-   *   scroll region.
-   * - `stack`: collapse rows into stacked cards below `stackBreakpoint`.
+   * - `scroll` (default): wrap the table in a horizontal scroll region. It
+   *   becomes focusable and named only when the table overflows.
+   * - `stack`: below `stackBreakpoint`, each row becomes a card with every
+   *   value labelled. The header row is hidden, so sorting isn't available.
    * - `none`: no responsive treatment.
    * @default 'scroll'
    */
   responsive?: TableResponsive;
   /**
-   * Breakpoint at which a `stack` table returns to a normal grid layout.
+   * The width below which a `stack` table becomes cards: `sm` (640px), `md`
+   * (768px) or `lg` (1024px).
    * @default 'md'
    */
   stackBreakpoint?: TableStackBreakpoint;
@@ -170,15 +203,21 @@ export interface TableProps
    * markup or has to sit somewhere specific.
    */
   caption?: ReactNode;
-  /** Visually hide `caption` while keeping it available to screen readers. */
-  captionHidden?: boolean;
   /**
-   * Accessible name for the scroll region (used when `responsive="scroll"`).
-   * A table should always have an accessible name via a `<caption>`; provide
-   * this so the scroll region is also named for screen-reader users.
+   * Shows `caption` on screen. By default the caption is visually hidden but
+   * still names the table for screen readers.
+   * @default false
+   */
+  showCaption?: boolean;
+  /**
+   * The table's accessible name when there's no visible title. Also names the
+   * scroll region, so pass it alongside a JSX `caption`.
    */
   'aria-label'?: string;
-  /** Id of an element that labels the scroll region. */
+  /**
+   * The id of a visible heading that titles the table. The best way to name a
+   * table that has one.
+   */
   'aria-labelledby'?: string;
 }
 
@@ -188,12 +227,11 @@ export interface TableProps
  */
 export type TableCaptionProps = HTMLAttributes<HTMLTableCaptionElement> & {
   /**
-   * Visually hide the caption while keeping it available to assistive
-   * technology, so the table still has an accessible name without a visible
-   * title.
+   * Shows the caption on screen. By default it is visually hidden but still
+   * names the table for assistive technology.
    * @default false
    */
-  hidden?: boolean;
+  visible?: boolean;
 };
 
 /**
@@ -215,8 +253,9 @@ export type TableRowProps = HTMLAttributes<HTMLTableRowElement>;
 export interface TableHeadProps extends ThHTMLAttributes<HTMLTableCellElement> {
   /**
    * The header's scope. Use `col` for column headers, `row` for row headers,
-   * and `colgroup`/`rowgroup` for headers that span a group.
-   * @default 'col'
+   * and `colgroup`/`rowgroup` for headers that span a group. Defaults from
+   * where the header sits: `col` in `TableHeader` (`colgroup` when it spans
+   * more than one column), and `row` in `TableBody` and `TableFooter`.
    */
   scope?: 'col' | 'row' | 'colgroup' | 'rowgroup';
   /**
@@ -244,35 +283,64 @@ export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
  * @experimental Exported for early feedback; the API may change or be
  * removed without a major version bump. See https://capitaltg.github.io/vero/
  */
-export interface DataTableProps<TData> extends TableVariantProps {
-  /** The rows to render. */
-  data: TData[];
+export interface TableRowGroupHeaderProps
+  extends Omit<ThHTMLAttributes<HTMLTableCellElement>, 'scope' | 'colSpan'> {
   /**
-   * TanStack Table column definitions. Type them as {@link DataTableColumnDef}
-   * to get checking on the `meta` options; plain `ColumnDef` arrays and
-   * `createColumnHelper` output work too.
+   * How many columns the heading spans: the table's number of leaf columns, so
+   * it runs the full width. `DataTable` fills this in for you.
+   */
+  colSpan: number;
+}
+
+/**
+ * @experimental Exported for early feedback; the API may change or be
+ * removed without a major version bump. See https://capitaltg.github.io/vero/
+ *
+ * The props shared by every `DataTable`, whether it takes flat `data` or
+ * `groups`.
+ */
+export interface DataTableBaseProps<TData> extends TableStyleProps {
+  /**
+   * TanStack Table column definitions. Nest `columns` for grouped headers. Vero
+   * reads these options from each column's `meta`: `isRowHeader` (render the
+   * column's cells as row headers; mark one column), `align`
+   * (`left` | `center` | `right`), `stackedLabel` (the label on stacked cards,
+   * when the header is JSX or too long), and `headerClassName` /
+   * `cellClassName` (classes on the cells themselves; on a column group,
+   * `headerClassName` styles the group's header). Type the array as
+   * {@link DataTableColumnDef} to get checking on `meta`; plain `ColumnDef`
+   * arrays and `createColumnHelper` output work too.
    */
   // `any` is what TanStack recommends for a column array: each column has its
   // own value type, and `unknown` would reject typed (e.g. helper) columns.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   columns: DataTableColumnDef<TData, any>[];
   /**
-   * The table's caption / accessible name. Strongly recommended — every table
-   * should have one.
+   * The table's `<caption>` and accessible name. Pass this, `aria-labelledby`
+   * or `aria-label`: the types require at least one.
    */
   caption?: ReactNode;
-  /** Visually hide the caption while keeping it available to screen readers. */
-  captionHidden?: boolean;
   /**
-   * Explicit accessible name, used when {@link caption} is not provided (for
-   * example when a visible heading already describes the table).
+   * Shows the caption on screen. By default it is visually hidden but still
+   * names the table for screen readers.
+   * @default false
+   */
+  showCaption?: boolean;
+  /**
+   * The table's accessible name when there's no visible title. Also names the
+   * scroll region, so pass it alongside a JSX `caption`.
    */
   'aria-label'?: string;
-  /** Id of an element that labels the table. */
+  /**
+   * The id of a visible heading that titles the table. The best way to name a
+   * table that has one.
+   */
   'aria-labelledby'?: string;
   /**
-   * Enable column sorting. Individual columns can opt out with
-   * `enableSorting: false` in their `ColumnDef`.
+   * Turns on column sorting. Each header becomes a button that cycles through
+   * ascending, descending and unsorted; text columns start ascending and number
+   * columns descending. A column opts out with `enableSorting: false`. With
+   * `groups`, rows are sorted within each group.
    * @default false
    */
   enableSorting?: boolean;
@@ -284,11 +352,17 @@ export interface DataTableProps<TData> extends TableVariantProps {
   onSortingChange?: OnChangeFn<SortingState>;
   /**
    * How the table adapts to narrow viewports.
+   * - `scroll` (default): wrap the table in a horizontal scroll region. It
+   *   becomes focusable and named only when the table overflows.
+   * - `stack`: below `stackBreakpoint`, each row becomes a card with every
+   *   value labelled. The header row is hidden, so sorting isn't available.
+   * - `none`: no responsive treatment.
    * @default 'scroll'
    */
   responsive?: TableResponsive;
   /**
-   * Breakpoint at which a `stack` table returns to a normal grid layout.
+   * The width below which a `stack` table becomes cards: `sm` (640px), `md`
+   * (768px) or `lg` (1024px).
    * @default 'md'
    */
   stackBreakpoint?: TableStackBreakpoint;
@@ -299,12 +373,81 @@ export interface DataTableProps<TData> extends TableVariantProps {
    * @default 'default'
    */
   stackedStyle?: TableStackedStyle;
-  /** Content shown when `data` is empty. */
+  /**
+   * Shown in place of the rows when there are none (or no group has any).
+   * @default 'No data available'
+   */
   emptyState?: ReactNode;
-  /** Optional footer content rendered in a `<tfoot>`. */
+  /** Content for a `<tfoot>` row that spans every column. */
   footer?: ReactNode;
-  /** Returns a stable id for a row (forwarded to TanStack `getRowId`). */
+  /**
+   * Returns a stable id for a row (forwarded to TanStack `getRowId`). With
+   * `groups`, ids must be unique across all groups, and `index` counts rows
+   * across all groups in order.
+   */
   getRowId?: (row: TData, index: number) => string;
   /** Additional class names for the `<table>` element. */
   className?: string;
 }
+
+/** A `DataTable` that renders one flat list of rows. */
+interface DataTableFlatProps<TData> {
+  /** The rows to render. */
+  data: TData[];
+  groups?: never;
+  getGroupRows?: never;
+  getGroupId?: never;
+  renderGroupHeading?: never;
+}
+
+/**
+ * A `DataTable` that renders its rows in groups: one `<tbody>` per group,
+ * each opened by a full-width heading row (`<th scope="rowgroup">`).
+ */
+interface DataTableGroupedProps<TData, TGroup> {
+  data?: never;
+  /**
+   * The groups to render, in order. Each group is whatever your data has (for
+   * example `{ groupId, items }` from an API); `getGroupRows` tells the table
+   * where its rows are.
+   */
+  groups: TGroup[];
+  /** Returns a group's rows, e.g. `group => group.items`. */
+  getGroupRows: (group: TGroup) => TData[];
+  /**
+   * Renders the content of a group's heading row. Any content works; it fills
+   * a `<th scope="rowgroup">` that spans every column and heads the group's
+   * rows for assistive technology.
+   */
+  renderGroupHeading: (group: TGroup) => ReactNode;
+  /**
+   * Returns a stable key for a group, e.g. `group => String(group.groupId)`.
+   * Defaults to the group's position.
+   */
+  getGroupId?: (group: TGroup, index: number) => string;
+}
+
+/**
+ * @experimental Exported for early feedback; the API may change or be
+ * removed without a major version bump. See https://capitaltg.github.io/vero/
+ *
+ * The ways to give a table its accessible name: at least one of `caption`,
+ * `aria-labelledby` or `aria-label`. They can be combined, for example a JSX
+ * `caption` with a plain-text `aria-label` for the scroll region.
+ */
+export type TableAccessibleName =
+  | { caption: ReactNode }
+  | { 'aria-labelledby': string }
+  | { 'aria-label': string };
+
+/**
+ * @experimental Exported for early feedback; the API may change or be
+ * removed without a major version bump. See https://capitaltg.github.io/vero/
+ *
+ * Pass either `data` (one list of rows) or `groups` with `getGroupRows` and
+ * `renderGroupHeading` (rows in labelled groups), and at least one way to name
+ * the table (see {@link TableAccessibleName}).
+ */
+export type DataTableProps<TData, TGroup = unknown> = DataTableBaseProps<TData> &
+  (DataTableFlatProps<TData> | DataTableGroupedProps<TData, TGroup>) &
+  TableAccessibleName;

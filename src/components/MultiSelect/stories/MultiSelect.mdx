@@ -1,6 +1,9 @@
 import { Canvas, Controls, Description, Meta } from '@storybook/blocks';
 import {
   ApiEntry,
+  DocsA11yCard,
+  DocsA11yCards,
+  DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
   DocsSection,
@@ -97,9 +100,12 @@ import * as MultiSelectStories from './MultiSelect.stories';
   id="accessibility"
   intro="What the multi-select handles for you and what you need to add."
   title="Accessibility"
+  variant="accessibility"
 >
 
-<DocsSubheading id="built-in">Built in</DocsSubheading>
+<DocsA11yCards>
+
+<DocsA11yCard kind="built-in">
 
 - **The trigger is a button** (`role="button"`) with `aria-expanded` and `aria-haspopup`. It opens
   a popover with a search field and a list. The search field follows the
@@ -118,7 +124,9 @@ import * as MultiSelectStories from './MultiSelect.stories';
 - **Contrast:** the trigger's border is 6.7:1 against white, chip text 13.8:1 and the remove icon
   3.1:1 against the chip. A chosen option's box is 6.7:1.
 
-<DocsSubheading id="your-responsibility">Your responsibility</DocsSubheading>
+</DocsA11yCard>
+
+<DocsA11yCard kind="your-responsibility">
 
 - **Name it with `aria-labelledby`.** The trigger isn't a `<button>`, so a `<label htmlFor>` can't
   name it ([#248](https://github.com/capitaltg/vero/issues/248)). Point `aria-labelledby` at the
@@ -159,8 +167,16 @@ import * as MultiSelectStories from './MultiSelect.stories';
   [USWDS combo box accessibility tests](https://designsystem.digital.gov/components/combo-box/accessibility-tests/)
   cover most of the same ground.
 
+</DocsA11yCard>
+
+</DocsA11yCards>
+
+<DocsA11yReview>
+
 For an accessibility review, see
 [all open accessibility issues for MultiSelect](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+in%3Atitle+MultiSelect).
+
+</DocsA11yReview>
 
 </DocsSection>
 

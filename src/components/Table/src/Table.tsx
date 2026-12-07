@@ -1,20 +1,24 @@
 import { warnExperimental } from '@/lib/experimental';
+import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import { styles } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   tableCaptionClasses,
   tableCellVariants,
+  tableRowGroupHeaderVariants,
   tableStackClasses,
   tableStripeClass,
   tableVariants,
   type TableStackClasses,
 } from '../constants';
 import type {
+  TableBorders,
   TableCaptionProps,
   TableCellProps,
   TableHeadProps,
   TableProps,
+  TableRowGroupHeaderProps,
   TableRowProps,
   TableSectionProps,
   TableStackedStyle,
@@ -44,11 +48,36 @@ function useHorizontalOverflow(ref: React.RefObject<HTMLElement>) {
   return overflowing;
 }
 
+/**
+ * Logs a development warning when a table has no accessible name. It checks the
+ * rendered `<table>` rather than the props, so it also sees a composed
+ * `TableCaption` and catches apps that don't use TypeScript. An
+ * `aria-labelledby` counts only if an element it points at has text.
+ */
+function warnIfUnnamed(table: HTMLTableElement | null) {
+  // The bare `process.env.NODE_ENV` form lets consumers' bundlers drop this from
+  // production builds (see `warnExperimental`).
+  if (process.env.NODE_ENV === 'production' || !table) return;
+
+  const fromCaption = table.caption?.textContent?.trim();
+  const fromLabel = table.getAttribute('aria-label')?.trim();
+  const fromLabelledby = (table.getAttribute('aria-labelledby') ?? '')
+    .split(/\s+/)
+    .some(id => id && document.getElementById(id)?.textContent?.trim());
+  if (fromCaption || fromLabel || fromLabelledby) return;
+
+  console.warn(
+    '[vero] Table: this table has no accessible name. Pass `caption` (visually hidden unless ' +
+      '`showCaption` is set), `aria-labelledby` pointing at a visible heading, or `aria-label`.',
+    table,
+  );
+}
+
 /** Settings `Table` shares with the primitives inside it. */
 interface TableContextValue {
-  variant: 'bordered' | 'borderless';
+  borders: TableBorders;
   striped: boolean;
-  density: 'default' | 'compact';
+  density: 'compact' | 'default' | 'comfortable';
   stickyHeader: boolean;
   /** The stacked classes for this table's breakpoint, or null when not stacked. */
   stack: TableStackClasses | null;
@@ -56,7 +85,7 @@ interface TableContextValue {
 }
 
 const TableContext = React.createContext<TableContextValue>({
-  variant: 'bordered',
+  borders: 'rows',
   striped: false,
   density: 'default',
   stickyHeader: false,
@@ -74,24 +103,21 @@ const TableSectionContext = React.createContext<TableSection | null>(null);
  * the stacked label element when the table is stacked and the cell has one.
  */
 function useCellStyles(kind: 'th' | 'td', label: React.ReactNode) {
-  const { variant, striped, density, stickyHeader, stack, stackedStyle } = useContext(TableContext);
+  const { borders, striped, density, stickyHeader, stack, stackedStyle } = useContext(TableContext);
   const section = useContext(TableSectionContext);
 
   const stacked = stack && section === 'body' ? stack : null;
   const headings = stackedStyle === 'headers';
   const hasLabel = stacked != null && label != null;
-  const stripe =
-    striped && kind === 'td' && section === 'body'
-      ? (stacked?.stripe ?? tableStripeClass)
-      : undefined;
+  const stripe = striped && section === 'body' ? (stacked?.stripe ?? tableStripeClass) : undefined;
 
   return {
     className: cn(
-      tableCellVariants({ kind, section, variant, density, stickyHeader }),
+      tableCellVariants({ kind, section, borders, density, stickyHeader }),
       stripe,
       stacked && [
         stacked.cell,
-        kind === 'th' && stacked.headerCell,
+        borders !== 'all' && stacked.sidelessCell,
         hasLabel && stacked.labelledCell,
         headings && stacked.headingCell,
       ],
@@ -127,7 +153,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
   (
     {
       className,
-      variant,
+      borders = 'rows',
       striped,
       density,
       stickyHeader,
@@ -135,7 +161,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
       stackBreakpoint = 'md',
       stackedStyle = 'default',
       caption,
-      captionHidden = false,
+      showCaption = false,
       children,
       ...props
     },
@@ -146,36 +172,45 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
       warnExperimental('Table', '`Table`, `DataTable`, and the other table components are');
     }, []);
 
+    const tableRef = useRef<HTMLTableElement>(null);
+    const composedRef = useComposedRefs(ref, tableRef);
+
     const scrollRef = useRef<HTMLDivElement>(null);
     const overflowing = useHorizontalOverflow(scrollRef);
 
     const stacked = responsive === 'stack';
     const context = useMemo<TableContextValue>(
       () => ({
-        variant: variant ?? 'bordered',
+        borders: borders ?? 'rows',
         striped: striped ?? false,
         density: density ?? 'default',
         stickyHeader: stickyHeader ?? false,
         stack: stacked ? tableStackClasses[stackBreakpoint] : null,
         stackedStyle,
       }),
-      [variant, striped, density, stickyHeader, stacked, stackBreakpoint, stackedStyle],
+      [borders, striped, density, stickyHeader, stacked, stackBreakpoint, stackedStyle],
     );
 
     // The <caption> names the table itself. The scroll region needs its own
     // name, so it reuses an explicit aria-label when there is one and falls
     // back to the caption's text.
     const captionText = typeof caption === 'string' ? caption : undefined;
-    const regionLabel = props['aria-label'] ?? captionText;
+    const ariaLabel = props['aria-label'];
+    const regionLabel = ariaLabel ?? captionText;
     const ariaLabelledby = props['aria-labelledby'];
+
+    // After mount, and whenever a naming prop changes.
+    useEffect(() => {
+      warnIfUnnamed(tableRef.current);
+    }, [caption, ariaLabel, ariaLabelledby]);
 
     const table = (
       <table
-        ref={ref}
-        className={cn(tableVariants({ variant, striped, density, stickyHeader }), className)}
+        ref={composedRef}
+        className={cn(tableVariants({ borders, striped, density, stickyHeader }), className)}
         {...props}
       >
-        {caption != null ? <TableCaption hidden={captionHidden}>{caption}</TableCaption> : null}
+        {caption != null ? <TableCaption visible={showCaption}>{caption}</TableCaption> : null}
         {/* Reset the section so a table nested in a cell starts fresh. */}
         <TableContext.Provider value={context}>
           <TableSectionContext.Provider value={null}>{children}</TableSectionContext.Provider>
@@ -216,8 +251,8 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
 Table.displayName = 'Table';
 
 /**
- * `<caption>` for a `Table`. Every table should have one (visible, or
- * visually hidden via the `hidden` prop) so it has an accessible name.
+ * `<caption>` for a `Table`. Every table should have one so it has an
+ * accessible name. It is visually hidden unless `visible` is set.
  *
  * Exported for early feedback; the API may change or be removed without a major
  * version bump. See https://capitaltg.github.io/vero/
@@ -225,10 +260,10 @@ Table.displayName = 'Table';
  * @experimental
  */
 const TableCaption = React.forwardRef<HTMLTableCaptionElement, TableCaptionProps>(
-  ({ className, hidden = false, ...props }, ref) => (
+  ({ className, visible = false, ...props }, ref) => (
     <caption
       ref={ref}
-      className={cn('vero-table-caption', tableCaptionClasses, hidden && 'sr-only', className)}
+      className={cn('vero-table-caption', tableCaptionClasses, !visible && 'sr-only', className)}
       {...props}
     />
   ),
@@ -309,8 +344,9 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
 TableRow.displayName = 'TableRow';
 
 /**
- * `<th>` for a `Table`. Set `scope="row"` on the header cell of each row,
- * and `label` on body cells when the table stacks.
+ * `<th>` for a `Table`. Its `scope` defaults from where it sits: `col` in
+ * `TableHeader` (`colgroup` when it spans columns), and `row` in `TableBody`
+ * and `TableFooter`. Set `label` on body cells when the table stacks.
  *
  * Exported for early feedback; the API may change or be removed without a major
  * version bump. See https://capitaltg.github.io/vero/
@@ -318,13 +354,20 @@ TableRow.displayName = 'TableRow';
  * @experimental
  */
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
-  ({ className, scope = 'col', label, children, ...props }, ref) => {
+  ({ className, scope, label, children, ...props }, ref) => {
     const cell = useCellStyles('th', label);
+    const section = useContext(TableSectionContext);
+    const defaultScope =
+      section === 'body' || section === 'foot'
+        ? 'row'
+        : Number(props.colSpan ?? 1) > 1
+          ? 'colgroup'
+          : 'col';
     return (
       <th
         ref={ref}
         className={cn('vero-table-head', cell.className, className)}
-        scope={scope}
+        scope={scope ?? defaultScope}
         {...props}
       >
         {cell.labelElement}
@@ -356,4 +399,56 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
 );
 TableCell.displayName = 'TableCell';
 
-export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow };
+/**
+ * The heading row of a row group: a `<tr>` holding one full-width
+ * `<th scope="rowgroup">`, which heads every row in its `<tbody>` for
+ * assistive technology. Put it first in a `TableBody`, one group per body.
+ *
+ * Exported for early feedback; the API may change or be removed without a major
+ * version bump. See https://capitaltg.github.io/vero/
+ *
+ * @experimental
+ */
+const TableRowGroupHeader = React.forwardRef<HTMLTableCellElement, TableRowGroupHeaderProps>(
+  ({ className, ...props }, ref) => {
+    const { borders, density, stickyHeader } = useContext(TableContext);
+    const stacked = useStackClasses('body');
+    // Not a `TableRow`: the heading row stays out of the card styling and out
+    // of the striping count (which counts `.vero-table-row`s).
+    return (
+      <tr className="vero-table-row-group-header-row">
+        <th
+          ref={ref}
+          className={cn(
+            'vero-table-row-group-header',
+            tableCellVariants({
+              kind: 'th',
+              section: 'body',
+              borders,
+              density,
+              stickyHeader,
+            }),
+            tableRowGroupHeaderVariants({ borders }),
+            stacked?.rowGroupHeader,
+            className,
+          )}
+          scope="rowgroup"
+          {...props}
+        />
+      </tr>
+    );
+  },
+);
+TableRowGroupHeader.displayName = 'TableRowGroupHeader';
+
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableRowGroupHeader,
+};

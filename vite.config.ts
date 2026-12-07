@@ -11,8 +11,8 @@ export default defineConfig({
     dts({
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.stories.{ts,tsx}', 'src/mocks/**', 'src/app/**'],
-      rollupTypes: true,
-      outDir: 'dist/types',
+      bundleTypes: true,
+      outDirs: 'dist/types',
       tsconfigPath: './tsconfig.app.json',
       // The same types as a .d.cts, for the `require` condition: in a "type": "module"
       // package, TypeScript treats a .d.ts as ESM, which a CommonJS project can't require.

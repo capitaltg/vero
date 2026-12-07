@@ -536,6 +536,102 @@ describe('Navbar', () => {
     });
   });
 
+  describe('Focus after choosing an item', () => {
+    afterEach(() => vi.unstubAllGlobals());
+    const collapse = () =>
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => ({
+          matches: false,
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        })),
+      );
+
+    it('returns focus to the dropdown button when a link in it is chosen', async () => {
+      const user = userEvent.setup();
+      render(<NavbarDefault />);
+      const trigger = screen.getByRole('button', { name: 'Projects' });
+      await user.click(trigger);
+      await user.click(screen.getByRole('link', { name: 'Recent' }));
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(trigger).toHaveFocus();
+    });
+
+    it('keeps focus on a top-level link that is chosen', async () => {
+      const user = userEvent.setup();
+      render(<NavbarDefault />);
+      const team = screen.getByRole('link', { name: 'Team' });
+      await user.click(team);
+      expect(team).toHaveFocus();
+    });
+
+    it('returns focus to the menu button when a link in the small-screen panel is chosen', async () => {
+      collapse();
+      const user = userEvent.setup();
+      render(<NavbarDefault />);
+      const toggle = screen.getByRole('button', { name: 'Menu' });
+      await user.click(toggle);
+      await user.click(screen.getByRole('button', { name: 'Projects' }));
+      await user.click(screen.getByRole('link', { name: 'Recent' }));
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(toggle).toHaveFocus();
+    });
+
+    it('leaves focus where the app moves it', async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <a href="#main">Skip to main content</a>
+          <Navbar>
+            <NavbarNav>
+              <NavbarDropdown label="Projects">
+                <NavbarDropdownItem
+                  href="#"
+                  onClick={() => screen.getByRole('link', { name: 'Skip to main content' }).focus()}
+                >
+                  Recent
+                </NavbarDropdownItem>
+              </NavbarDropdown>
+            </NavbarNav>
+          </Navbar>
+        </>,
+      );
+      await user.click(screen.getByRole('button', { name: 'Projects' }));
+      await user.click(screen.getByRole('link', { name: 'Recent' }));
+      expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveFocus();
+    });
+
+    it('lets the app move focus from a profile menu item', async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <a href="#main">Skip to main content</a>
+          <Navbar>
+            <NavbarActions>
+              <NavbarProfile name="Jane Doe">
+                <NavbarProfileItem
+                  onSelect={() =>
+                    screen.getByRole('link', { name: 'Skip to main content' }).focus()
+                  }
+                >
+                  Settings
+                </NavbarProfileItem>
+              </NavbarProfile>
+            </NavbarActions>
+          </Navbar>
+        </>,
+      );
+      await user.click(screen.getByRole('button', { name: 'Jane Doe' }));
+      await user.click(await screen.findByRole('menuitem', { name: 'Settings' }));
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+      // Radix returns focus after the menu closes, so let that run before checking.
+      await new Promise(resolve => setTimeout(resolve, 10));
+      expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveFocus();
+    });
+  });
+
   describe('NavbarAction', () => {
     const renderAction = (props: Record<string, unknown> = {}) =>
       render(

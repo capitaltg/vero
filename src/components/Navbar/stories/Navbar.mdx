@@ -134,8 +134,14 @@ import * as NavbarStories from './Navbar.stories';
   fills the screen below the bar and scrolls on its own, and while it's open the button and
   the panel are all that can be reached: the rest of the bar and the page are `inert` and
   don't scroll, and Tab cycles from the button through the panel and back. Escape closes an
-  open dropdown first, then the panel, and returns focus to the button. The profile items become plain buttons and links in a list
-  named "Account", and its switch and checkbox items become a `switch` and a `checkbox`.
+  open dropdown first, then the panel, and returns focus to the button. The profile items
+  become plain buttons and links in a list named "Account", and its switch and checkbox items
+  become a `switch` and a `checkbox`.
+- **Focus after choosing an item:** focus is never lost when what held the item closes. It
+  returns to the button that opened it: the dropdown's button, the menu button on small
+  screens, or the avatar button for the profile menu. A top-level link in the bar keeps focus.
+  If your app has already moved focus, in the item's `onClick` or `onSelect` or after the route
+  changes, the navbar leaves it there.
 - **Actions:** a `NavbarAction` is named by its `label`, with the badge count added, e.g.
   "Notifications (3 unread)" with `badgeLabel`. The icon and the visible badge are hidden from
   screen readers.
@@ -150,6 +156,27 @@ import * as NavbarStories from './Navbar.stories';
 
 - **Add a skip link** before the navbar that jumps to your main content, so keyboard users
   don't have to tab through the whole navbar on every page.
+- **Move focus after a client-side route change.** A full page load starts focus at the top
+  of the page, so the next Tab reaches your skip link. A single-page app keeps focus on the
+  navbar instead. Move it to the skip link, or to the new page's heading, when the route
+  changes. Do it in your router rather than on each item, so links outside the navbar are
+  covered too. With React Router:
+
+  ```tsx
+  const { pathname } = useLocation();
+  const skipLinkRef = useRef<HTMLAnchorElement>(null);
+  const isFirstRender = useRef(true);
+  
+  useEffect(() => {
+    // Leave focus alone on the first page load.
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    skipLinkRef.current?.focus();
+  }, [pathname]);
+  ```
+
 - **Give each `<nav>` a different name** when the page has more than one, such as a footer
   nav: keep "Main" for this one.
 - **Name the brand.** A logo image needs `alt` text, such as the product name.

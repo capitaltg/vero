@@ -1,6 +1,9 @@
 import { Canvas, Controls, Description, Meta } from '@storybook/blocks';
 import {
   ApiReference,
+  DocsA11yCard,
+  DocsA11yCards,
+  DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
   DocsSection,
@@ -101,9 +104,12 @@ import * as CardStories from './Card.stories';
   id="accessibility"
   intro="What the card handles for you and what you need to add."
   title="Accessibility"
+  variant="accessibility"
 >
 
-<DocsSubheading id="built-in">Built in</DocsSubheading>
+<DocsA11yCards>
+
+<DocsA11yCard kind="built-in">
 
 - **The header comes before the media in the markup**, so screen readers reach the title first.
   The media is moved above it on screen, as USWDS recommends, unless you set `headerFirst`.
@@ -125,7 +131,9 @@ import * as CardStories from './Card.stories';
   blue, is 6.7:1 against white. The resting border is decorative and light (1.25:1); the title,
   not the border, marks each card.
 
-<DocsSubheading id="your-responsibility">Your responsibility</DocsSubheading>
+</DocsA11yCard>
+
+<DocsA11yCard kind="your-responsibility">
 
 - **Set `headingLevel` to fit your page.** It defaults to `h3`. Use the level after the heading
   the cards sit under, so the page's outline doesn't skip a level.
@@ -144,8 +152,16 @@ import * as CardStories from './Card.stories';
   on your own page, including a screen reader pass. Five of them depend on how you use the card:
   use of color, link purpose, headings and labels, and how the list and headings are announced.
 
+</DocsA11yCard>
+
+</DocsA11yCards>
+
+<DocsA11yReview>
+
 For an accessibility review, see
 [all open accessibility issues for Card](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+in%3Atitle+Card).
+
+</DocsA11yReview>
 
 </DocsSection>
 

@@ -8,19 +8,20 @@ import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { format as formatWith, isSameDay } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import React, {
-  useEffect,
-  useId,
-  useImperativeHandle,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { DateInputProps } from '../types';
+import React, { useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { DateInputProps, DateInputStatus } from '../types';
 import { applyMask, caretAfterDigits, formatDate, getMask, parsePasted, readText } from './mask';
 
 const sameDate = (a?: Date, b?: Date) => (a && b ? isSameDay(a, b) : a === b);
+
+const digitsOf = (text: string) => text.replace(/\D/g, '');
+
+/** What the browser says when a form is submitted with a date that isn't usable. */
+const validityMessages: Partial<Record<DateInputStatus, string>> = {
+  incomplete: 'Enter the full date.',
+  invalid: 'Enter a real date.',
+  unavailable: 'Enter an available date.',
+};
 
 /**
  * A text field for typing a date, with a button that opens a calendar to pick one instead.
@@ -46,6 +47,7 @@ const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       onPaste,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
+      id: inputId,
       ...props
     },
     ref,
@@ -63,7 +65,6 @@ const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
 
     const [text, setText] = useState(() => (value ? formatDate(value, format) : ''));
     const [open, setOpen] = useState(false);
-    const caretRef = useRef<number | null>(null);
 
     // Follow `value` when the app changes it, unless the text already shows that date (or,
     // for `undefined`, isn't a date yet: an app passing `onChange`'s `undefined` back while
@@ -80,31 +81,72 @@ const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       }
     }
 
-    const { date: shownDate } = readText(text, format, bounds);
+    const { date: shownDate, status } = readText(text, format, bounds);
+
+    // Let the browser's form validation block a date that's part-typed, impossible or not
+    // allowed, as `required` blocks an empty one. A form with `noValidate` skips both.
+    useEffect(() => {
+      inputRef.current?.setCustomValidity(validityMessages[status] ?? '');
+    }, [status]);
 
     const update = (nextText: string) => {
-      const { date, status } = readText(nextText, format, bounds);
+      if (nextText === text) return;
+      const { date, status: nextStatus } = readText(nextText, format, bounds);
       setText(nextText);
-      onChange(date, { text: nextText, status });
+      onChange(date, { text: nextText, status: nextStatus });
     };
 
-    // Put the caret back where it belongs after the mask reformats the text.
-    useLayoutEffect(() => {
-      const input = inputRef.current;
-      if (caretRef.current === null || !input || document.activeElement !== input) return;
-      input.setSelectionRange(caretRef.current, caretRef.current);
-      caretRef.current = null;
-    }, [text]);
+    /**
+     * Shows `nextText` with the caret at `caret`, then reports it. The input's value is set
+     * here, in the event, so React has nothing to restore afterwards and the caret stays put,
+     * even when the mask gives back the same text (a letter typed, say).
+     */
+    const show = (input: HTMLInputElement, nextText: string, caret: number) => {
+      input.value = nextText;
+      if (document.activeElement === input) input.setSelectionRange(caret, caret);
+      update(nextText);
+    };
 
     const handleChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
-      const raw = evt.target.value;
-      const caret = evt.target.selectionStart ?? raw.length;
+      const input = evt.target;
+      let raw = input.value;
+      let caret = input.selectionStart ?? raw.length;
+      const { inputType } = evt.nativeEvent as InputEvent;
+
+      // A whole date inserted at once, by autofill, drag and drop or dictation, is read as a
+      // date, as a paste is, rather than as a run of digits.
+      const inserted = raw.length - text.length;
+      if (inserted > 1) {
+        const date =
+          parsePasted(raw, format) ?? parsePasted(raw.slice(caret - inserted, caret), format);
+        if (date) {
+          const nextText = formatDate(date, format);
+          show(input, nextText, nextText.length);
+          return;
+        }
+      }
+
+      // Deleting only a separator would leave the same digits, and the mask would put the
+      // separator straight back. Delete the digit beyond it instead.
+      if (raw.length < text.length && digitsOf(raw) === digitsOf(text)) {
+        const forward = inputType === 'deleteContentForward';
+        const digitAt = forward
+          ? raw.slice(caret).search(/\d/) + caret
+          : raw.slice(0, caret).search(/\d(?=\D*$)/);
+        if (digitAt >= (forward ? caret : 0)) {
+          raw = raw.slice(0, digitAt) + raw.slice(digitAt + 1);
+          if (!forward) caret = digitAt;
+        }
+      }
+
       const masked = applyMask(raw, mask);
-      caretRef.current =
+      show(
+        input,
+        masked,
         caret >= raw.length
           ? masked.length
-          : caretAfterDigits(masked, raw.slice(0, caret).replace(/\D/g, '').length);
-      update(masked);
+          : caretAfterDigits(masked, digitsOf(raw.slice(0, caret)).length),
+      );
     };
 
     // A pasted date in another common form, such as `3/4/2024` or `2024-03-04`, is converted
@@ -116,8 +158,7 @@ const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       if (!date) return;
       evt.preventDefault();
       const nextText = formatDate(date, format);
-      caretRef.current = nextText.length;
-      update(nextText);
+      show(evt.currentTarget, nextText, nextText.length);
     };
 
     const handleSelect = (date?: Date) => {
@@ -127,17 +168,30 @@ const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
     };
 
     // The calendar button's name: the field's label, then what the button does, so several
-    // date inputs on a page can be told apart: "Start date, Change date, March 14, 2024".
+    // date inputs on a page can be told apart: "Start date Change date, March 14, 2024".
+    // A label with an `id`, such as FormItem's, is referenced; the text of a label without
+    // one, and an `aria-label`, are copied into a hidden span. Looked up again when the
+    // input's `id` changes, since that changes which labels point at it.
     const buttonTextId = useId();
     const labelTextId = useId();
-    const [labelIds, setLabelIds] = useState<string | undefined>(ariaLabelledBy);
+    const [labelling, setLabelling] = useState<{ ids?: string; text?: string }>({
+      ids: ariaLabelledBy,
+    });
     useEffect(() => {
-      const fromLabels = Array.from(inputRef.current?.labels ?? [])
-        .map(label => label.id)
-        .filter(Boolean);
-      setLabelIds([ariaLabelledBy, ...fromLabels].filter(Boolean).join(' ') || undefined);
-    }, [ariaLabelledBy]);
-    const buttonLabelledBy = [labelIds, ariaLabel ? labelTextId : null, buttonTextId]
+      const labels = Array.from(inputRef.current?.labels ?? []);
+      setLabelling({
+        ids:
+          [ariaLabelledBy, ...labels.map(label => label.id)].filter(Boolean).join(' ') || undefined,
+        text:
+          labels
+            .filter(label => !label.id)
+            .map(label => label.textContent?.trim())
+            .filter(Boolean)
+            .join(' ') || undefined,
+      });
+    }, [ariaLabelledBy, inputId]);
+    const labelText = [ariaLabel, labelling.text].filter(Boolean).join(' ');
+    const buttonLabelledBy = [labelling.ids, labelText ? labelTextId : null, buttonTextId]
       .filter(Boolean)
       .join(' ');
 
@@ -156,6 +210,7 @@ const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
           aria-labelledby={ariaLabelledBy}
           autoComplete="off"
           className={cn('pr-12', className)}
+          id={inputId}
           inputMode="numeric"
           isDisabled={isDisabled}
           maxLength={format.length}
@@ -180,9 +235,9 @@ const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
               <span className="sr-only" id={buttonTextId}>
                 {shownDate ? `Change date, ${formatWith(shownDate, 'MMMM d, y')}` : 'Choose date'}
               </span>
-              {ariaLabel ? (
+              {labelText ? (
                 <span className="sr-only" id={labelTextId}>
-                  {ariaLabel}
+                  {labelText}
                 </span>
               ) : null}
             </Button>

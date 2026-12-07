@@ -208,8 +208,7 @@ export const WithValidation: Story = {
 };
 
 /**
- * `format` sets the order and separator. Each field shows its format in the hint. The three
- * fields share one date.
+ * `format` sets the order and separator. Each field shows its format in the hint.
  */
 export const Formats: Story = {
   render: () => <DateInputFormats />,

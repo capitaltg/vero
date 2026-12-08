@@ -66,6 +66,20 @@ function useMinWidth(width: number): boolean {
 }
 
 /**
+ * The button that opened what holds `item`: the menu button when the small-screen panel
+ * is open, as closing it hides everything inside; otherwise the button of the dropdown
+ * the item is in. `null` for an item that stays in view, such as a top-level link in the
+ * bar. Each button names what it opens with `aria-controls`.
+ */
+function findReturnFocus(item: Element, panelOpen: boolean): HTMLElement | null {
+  const container = panelOpen
+    ? item.closest('.vero-navbar-nav')
+    : item.closest('.vero-navbar-dropdown-panel');
+  if (!container?.id) return null;
+  return document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(container.id)}"]`);
+}
+
+/**
  * A site header with a brand, primary navigation and a right-aligned area for actions and
  * the user's profile menu. Compose it from `NavbarBrand`, `NavbarNav` (holding
  * `NavbarItem`s and `NavbarDropdown`s) and `NavbarActions` (holding `NavbarAction`s and a
@@ -104,9 +118,14 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
         setMobileOpen,
         openDropdown,
         setOpenDropdown,
-        closeAll: () => {
+        closeAll: ({ returnFocusFrom } = {}) => {
+          const returnTo =
+            returnFocusFrom && document.activeElement === returnFocusFrom
+              ? findReturnFocus(returnFocusFrom, mobileOpen && !isExpanded)
+              : null;
           setOpenDropdown(null);
           setMobileOpen(false);
+          returnTo?.focus();
         },
         profileSlot,
         setProfileSlot,
@@ -462,7 +481,7 @@ const NavbarItem = React.forwardRef<HTMLAnchorElement, NavbarItemProps>(
           data-active={active}
           onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
             onClick?.(event);
-            closeAll();
+            closeAll({ returnFocusFrom: event.currentTarget });
           }}
           {...props}
         />

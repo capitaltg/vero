@@ -268,7 +268,7 @@ function NavbarProfilePanelItem({
       return;
     }
     onSelect?.(event.nativeEvent);
-    closeAll();
+    closeAll({ returnFocusFrom: event.currentTarget });
   };
 
   return (

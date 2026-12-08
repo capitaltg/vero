@@ -353,7 +353,7 @@ const NavbarDropdownItem = React.forwardRef<HTMLAnchorElement, NavbarDropdownIte
           data-active={active}
           onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
             onClick?.(event);
-            closeAll();
+            closeAll({ returnFocusFrom: event.currentTarget });
           }}
           {...props}
         />

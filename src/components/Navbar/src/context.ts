@@ -12,8 +12,12 @@ export interface NavbarContextValue {
   /** The id of the open `NavbarDropdown`, so only one is open at a time. */
   openDropdown: string | null;
   setOpenDropdown: (id: string | null) => void;
-  /** Close every dropdown and the small-screen panel, e.g. after a link is followed. */
-  closeAll: () => void;
+  /**
+   * Close every dropdown and the small-screen panel, e.g. after a link is followed. Pass
+   * the item that was chosen as `returnFocusFrom`: if it still has focus, focus moves to
+   * the button that opened what closed, so it isn't lost when the item is hidden.
+   */
+  closeAll: (options?: { returnFocusFrom?: Element }) => void;
   /**
    * The element at the bottom of the small-screen nav panel that `NavbarProfile` portals
    * its account section into. `null` when there is no `NavbarNav`.

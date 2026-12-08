@@ -117,9 +117,9 @@ import * as NavbarStories from './Navbar.stories';
   bar and a background. The bold text remains in forced colors (Windows High Contrast).
 - **Nav dropdowns:** they follow the ARIA disclosure navigation pattern, so their links stay
   links in the tab order. The button reports `aria-expanded`, and Enter or Space opens it.
-  Down or Up on the button opens it with focus on the first or last link. Tab, Down and Up
-  move through its links, Up from the first link returns to the button, and Home and End jump
-  to the first and last link. Escape closes it and returns focus to the button, and tabbing
+  In the bar, Down or Up on the button opens it with focus on the first or last link. Tab, Down
+  and Up move through its links, Up from the first link returns to the button, and Home and End
+  jump to the first and last link. Escape closes it and returns focus to the button, and tabbing
   away or clicking outside closes it. Only one is open at a time.
 - **Top-level items:** in the bar, Left and Right move between the top-level links and
   buttons, and Home and End jump to the first and last. Tab moves through them as well.
@@ -133,7 +133,10 @@ import * as NavbarStories from './Navbar.stories';
   `aria-expanded`. It follows the actions in focus order, as it does on screen. The open panel
   fills the screen below the bar and scrolls on its own, and while it's open the button and
   the panel are all that can be reached: the rest of the bar and the page are `inert` and
-  don't scroll, and Tab cycles from the button through the panel and back. Escape closes an
+  don't scroll, and Tab cycles from the button through the panel and back. As the panel is one
+  vertical list, Up and Down move through it in order (the menu button, the top-level items,
+  the links of an open dropdown and the account items) without opening dropdowns or wrapping,
+  and Home and End jump to its first and last item. Escape closes an
   open dropdown first, then the panel, and returns focus to the button. The profile items
   become plain buttons and links in a list named "Account", and its switch and checkbox items
   become a `switch` and a `checkbox`.

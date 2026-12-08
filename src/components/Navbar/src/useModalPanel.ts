@@ -22,11 +22,18 @@ function inertOthers(keep: Element[]): () => void {
   return () => changed.forEach(element => element.removeAttribute('inert'));
 }
 
+function isTextField(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+}
+
 /**
  * While `active`, the small-screen nav panel behaves as a modal under the bar: the menu
  * button (now an X) and the panel are all that can be reached, by mouse, keyboard or
- * screen reader. Tab cycles from the button through the panel and back, Escape closes
- * the panel and returns focus to the button, and the page behind doesn't scroll.
+ * screen reader. Tab cycles from the button through the panel and back, Up and Down move
+ * through the button and the panel as one list, Home and End jump to the panel's first and
+ * last items, Escape closes the panel and returns focus to the button, and the page behind
+ * doesn't scroll.
  *
  * Returns where the panel's top edge goes: the bottom of the navbar, which stays visible.
  */
@@ -77,11 +84,28 @@ export function useModalPanel({
         toggle.focus();
         return;
       }
-      if (event.key !== 'Tab') return;
-      const order = [toggle, ...getInteractableElements(panel)];
+      // Skip the links of closed dropdowns, which are in the page but `hidden`.
+      const items = getInteractableElements(panel).filter(element => !element.closest('[hidden]'));
+      const order = [toggle, ...items];
       const index = order.indexOf(document.activeElement as HTMLElement);
-      const step = event.shiftKey ? -1 : 1;
-      const next = index === -1 ? order[0] : order[(index + step + order.length) % order.length];
+      if (event.key === 'Tab') {
+        const step = event.shiftKey ? -1 : 1;
+        const next = index === -1 ? order[0] : order[(index + step + order.length) % order.length];
+        event.preventDefault();
+        next.focus();
+        return;
+      }
+      // The panel is one vertical list, so Up and Down step through it in page order: the
+      // top-level items, the links of any open dropdown, and the account items. They stop
+      // at the ends rather than wrapping. Text fields keep their own keys.
+      if (index === -1 || isTextField(event.target)) return;
+      const next = {
+        ArrowDown: order[index + 1],
+        ArrowUp: order[index - 1],
+        Home: order[1],
+        End: order[order.length - 1],
+      }[event.key];
+      if (!next) return;
       event.preventDefault();
       next.focus();
     };

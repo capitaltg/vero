@@ -39,7 +39,8 @@ function omitDropdownClassNames<T extends { triggerClassName?: string; panelClas
 /**
  * A navigation item that discloses a list of links. It follows the ARIA disclosure
  * pattern, as the USWDS header does, rather than the menu pattern: the links stay in the
- * tab order and are announced as links. Opening one dropdown closes the others; Escape,
+ * tab order and are announced as links. Down and Up also move through the links, as in
+ * the ARIA disclosure navigation example. Opening one dropdown closes the others; Escape,
  * a click outside or moving focus away closes it. On small screens the links expand in
  * place inside the nav panel; above `collapseBelow` they float below the button, rendered
  * in a portal so a scrolling or clipping container can't cut them off.
@@ -181,9 +182,21 @@ const NavbarDisclosure = React.forwardRef<HTMLLIElement, NavbarDisclosureProps>(
       };
     }, [isOpen, isExpanded, panelAlign]);
 
+    // Down or Up on the closed button opens the panel; its links can only take focus once
+    // it has rendered open.
+    const pendingFocus = useRef<'first' | 'last' | null>(null);
+    useEffect(() => {
+      const edge = pendingFocus.current;
+      if (!isOpen || !edge || !panelRef.current) return;
+      pendingFocus.current = null;
+      const links = getTabbables(panelRef.current);
+      links[edge === 'first' ? 0 : links.length - 1]?.focus({ preventScroll: true });
+    }, [isOpen]);
+
     // Events from the portal still reach these handlers, through React's tree.
     const handleKeyDown = (event: React.KeyboardEvent<HTMLLIElement>) => {
       onKeyDown?.(event);
+      if (event.defaultPrevented) return;
       if (event.key === 'Escape' && isOpen) {
         event.preventDefault();
         event.stopPropagation();
@@ -192,6 +205,39 @@ const NavbarDisclosure = React.forwardRef<HTMLLIElement, NavbarDisclosureProps>(
         return;
       }
       if (event.key === 'Tab' && isOpen && isExpanded) handleFloatingTab(event);
+      else handleArrowKeys(event);
+    };
+
+    // The arrow keys of the ARIA disclosure navigation example, added to Tab: Down and Up
+    // move through the links, from the button into the panel and back, and Home and End
+    // jump to the first and last link. The links stay plain links in the tab order.
+    const handleArrowKeys = (event: React.KeyboardEvent) => {
+      const trigger = triggerRef.current;
+      const links = panelRef.current ? getTabbables(panelRef.current) : [];
+      const target = event.target as HTMLElement;
+      const index = links.indexOf(target);
+      const last = links.length - 1;
+      let next: HTMLElement | undefined;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const down = event.key === 'ArrowDown';
+        if (target === trigger) {
+          event.preventDefault();
+          if (!isOpen) {
+            pendingFocus.current = down ? 'first' : 'last';
+            setOpenDropdown(id);
+            return;
+          }
+          next = links[down ? 0 : last];
+        } else if (index !== -1) {
+          event.preventDefault();
+          if (!down && index === 0) next = trigger ?? undefined;
+          else next = links[Math.min(last, Math.max(0, index + (down ? 1 : -1)))];
+        }
+      } else if ((event.key === 'Home' || event.key === 'End') && index !== -1) {
+        event.preventDefault();
+        next = links[event.key === 'Home' ? 0 : last];
+      }
+      next?.focus();
     };
 
     // The floating panel sits at the end of the page, so steer Tab to keep the links in

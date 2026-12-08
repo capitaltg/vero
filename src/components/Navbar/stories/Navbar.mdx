@@ -123,9 +123,11 @@ import * as NavbarStories from './Navbar.stories';
   Switch and checkbox items are checkable menu items with `aria-checked`, and choosing one
   leaves the menu open. Disabled items are skipped and can't be chosen.
 - **Small screens:** the menu button is named by `toggleLabel` ("Menu") and reports
-  `aria-expanded`. The panel follows it in focus order and isn't a focus trap: it's part of the
-  page, not an overlay. Escape inside the panel closes an open dropdown first, then the panel,
-  and returns focus to the button. The profile items become plain buttons and links in a list
+  `aria-expanded`. It follows the actions in focus order, as it does on screen. The open panel
+  fills the screen below the bar and scrolls on its own, and while it's open the button and
+  the panel are all that can be reached: the rest of the bar and the page are `inert` and
+  don't scroll, and Tab cycles from the button through the panel and back. Escape closes an
+  open dropdown first, then the panel, and returns focus to the button. The profile items become plain buttons and links in a list
   named "Account", and its switch and checkbox items become a `switch` and a `checkbox`.
 - **Actions:** a `NavbarAction` is named by its `label`, with the badge count added, e.g.
   "Notifications (3 unread)" with `badgeLabel`. The icon and the visible badge are hidden from
@@ -155,12 +157,6 @@ import * as NavbarStories from './Navbar.stories';
   and off look the same in Windows High Contrast mode
   ([#206](https://github.com/capitaltg/vero/issues/206)). The checkbox's checkmark shows in
   both.
-- **Keep small-screen actions few.** Below `collapseBelow`, actions in the bar come after the
-  menu button and the open panel in focus order, though they're shown before the button
-  ([#233](https://github.com/capitaltg/vero/issues/233)).
-- **Close the panel with the menu button or from inside the panel.** For now, Escape does
-  nothing while the menu button itself has focus
-  ([#234](https://github.com/capitaltg/vero/issues/234)).
 - **Test it in your page.** Run the
   [USWDS header accessibility tests](https://designsystem.digital.gov/components/header/accessibility-tests/)
   on your own site, including a screen reader pass and a check at 400% zoom.

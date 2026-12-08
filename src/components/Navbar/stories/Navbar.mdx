@@ -137,11 +137,12 @@ import * as NavbarStories from './Navbar.stories';
   open dropdown first, then the panel, and returns focus to the button. The profile items
   become plain buttons and links in a list named "Account", and its switch and checkbox items
   become a `switch` and a `checkbox`.
-- **Focus after choosing an item:** focus is never lost when what held the item closes. It
-  returns to the button that opened it: the dropdown's button, the menu button on small
+- **Focus after choosing an item:** if the chosen item has focus when what held it closes,
+  focus returns to the button that opened it: the dropdown's button, the menu button on small
   screens, or the avatar button for the profile menu. A top-level link in the bar keeps focus.
-  If your app has already moved focus, in the item's `onClick` or `onSelect` or after the route
-  changes, the navbar leaves it there.
+  This happens as soon as the item is chosen, before your new route renders, so your app can
+  still move focus after the route changes. If your app moves focus in the item's `onClick`
+  or `onSelect`, the navbar leaves it there.
 - **Actions:** a `NavbarAction` is named by its `label`, with the badge count added, e.g.
   "Notifications (3 unread)" with `badgeLabel`. The icon and the visible badge are hidden from
   screen readers.
@@ -163,19 +164,21 @@ import * as NavbarStories from './Navbar.stories';
   covered too. With React Router:
 
   ```tsx
-  const { pathname } = useLocation();
+  const location = useLocation();
   const skipLinkRef = useRef<HTMLAnchorElement>(null);
-  const isFirstRender = useRef(true);
+  const previousKey = useRef(location.key);
   
   useEffect(() => {
-    // Leave focus alone on the first page load.
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
+    // Only after a navigation: not on the first page load, or StrictMode's second run.
+    if (previousKey.current === location.key) return;
+    previousKey.current = location.key;
     skipLinkRef.current?.focus();
-  }, [pathname]);
+  }, [location.key]);
   ```
+
+  `location.key` changes on every navigation, including to the same path. To keep focus in
+  the navbar and send only the next Tab to the skip link, listen for that Tab instead, and
+  check that focus is still in the navbar (`.vero-navbar`) when it's pressed.
 
 - **Give each `<nav>` a different name** when the page has more than one, such as a footer
   nav: keep "Main" for this one.

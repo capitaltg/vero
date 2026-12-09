@@ -1,6 +1,6 @@
 import { resolveDateBounds } from '@/lib/date-bounds';
 import { formatDisplayDate } from '@/lib/date-display';
-import { FormValueInput } from '@/lib/form-value-input';
+import { FormValueInput } from '@/components/internal/FormValueInput';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { format } from 'date-fns';

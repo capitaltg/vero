@@ -25,6 +25,8 @@ interface FormValueInputProps {
  * browser's message points at the control, and it's hidden from screen readers and the tab
  * order. When the browser focuses it to show the message, focus moves to the control. Render
  * it inside an element with `position: relative` that wraps the control.
+ *
+ * Internal: used by Vero's own components and not exported from the package.
  */
 export const FormValueInput = ({
   name,

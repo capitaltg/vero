@@ -133,8 +133,8 @@ import * as DatePickerStories from './DatePicker.stories';
 - **Unavailable days are disabled**, and the arrow keys skip them.
 - **When disabled, the trigger stays focusable** and is marked `aria-disabled`, so screen reader
   users can still find it. Clicks, Enter and Space don't open the calendar.
-- **`required` blocks the form until a date is picked.** The browser shows its message at the
-  trigger and moves focus to it.
+- **`required` blocks the form until a date is picked**, unless the form has `noValidate`. The
+  browser shows its message at the trigger and moves focus to it.
 - **It passes your `aria-describedby` and `aria-labelledby` to the trigger.** In a
   [FormItem](?path=/docs/inputs-forms-formitem--docs), the hint and error are added to your own
   `aria-describedby`, and an error sets `aria-invalid`.
@@ -174,9 +174,13 @@ import * as DatePickerStories from './DatePicker.stories';
   The trigger's name is then "Start date Pick a date", and "Start date" plus the date once one is
   picked.
 
-- **Say that a date is required in the label**, such as "Appointment date (required)". The
-  trigger is a button, which can't be marked `aria-required`. The browser's message for
-  `required` is brief, so show your own with FormItem's `errorText` when you check the form.
+- **Show that a date is required in the label**, such as with FormItem's `isRequired`. The
+  trigger is a button, which can't be marked `aria-required`.
+- **Show your own error messages.** Set `noValidate` on the form, check for a date on submit and
+  show the message with FormItem's `errorText`, as in the With validation example. It stays on
+  the page and is linked to the trigger, where the browser's message disappears after a moment
+  and isn't announced the same way everywhere. Without `noValidate`, `required` blocks the form
+  with the browser's message instead, and your submit handler doesn't run.
 - **Explain unavailable dates in hint text.** Disabled days are skipped and not explained.
 - **Expect the month and year buttons to be hard to reach by voice.** For now, their names are
   "Select calendar month" and "Select calendar year", not the month and year they show

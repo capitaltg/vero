@@ -17,8 +17,8 @@ import sourceCodeWithValue from '../demos/DateRangePickerWithValue.tsx?raw';
 import sourceCodeCustomPlaceholders from '../demos/DateRangePickerCustomPlaceholders.tsx?raw';
 import sourceCodeWithMinAndMaxDate from '../demos/DateRangePickerWithMinAndMaxDate.tsx?raw';
 import sourceCodeWithExcludedDates from '../demos/DateRangePickerWithExcludedDates.tsx?raw';
-import { DateRangePickerRequired } from '../demos/DateRangePickerRequired';
-import sourceCodeRequired from '../demos/DateRangePickerRequired.tsx?raw';
+import { DateRangePickerWithValidation } from '../demos/DateRangePickerWithValidation';
+import sourceCodeWithValidation from '../demos/DateRangePickerWithValidation.tsx?raw';
 import sourceCodeWithDisplayFormat from '../demos/DateRangePickerWithDisplayFormat.tsx?raw';
 
 const meta = {
@@ -361,12 +361,13 @@ export const WithExcludedDates: Story = {
 };
 
 /**
- * `required` blocks the form until both dates are picked. Press **Search** with no range, or
- * with only a start date: the browser shows its message at the button ("Choose an end date."
- * for a start date alone) and moves focus to it.
+ * The form has `noValidate`, so the app checks both dates on submit and shows its own message
+ * with FormItem's `errorText`: one for no range, and another for a start date with no end.
+ * Completing the range clears it. Without `noValidate`, `required` would block the form with
+ * the browser's own message instead.
  */
-export const Required: Story = {
-  render: () => <DateRangePickerRequired />,
+export const WithValidation: Story = {
+  render: () => <DateRangePickerWithValidation />,
   args: {
     value: {},
     onChange: () => {},
@@ -374,7 +375,7 @@ export const Required: Story = {
   parameters: {
     docs: {
       source: {
-        code: sourceCodeRequired,
+        code: sourceCodeWithValidation,
         language: 'tsx',
       },
     },

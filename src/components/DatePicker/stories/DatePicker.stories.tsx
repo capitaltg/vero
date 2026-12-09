@@ -19,8 +19,8 @@ import sourceCodeCustomPlaceholder from '../demos/DatePickerCustomPlaceholder.ts
 import sourceCodeWithMinAndMaxDate from '../demos/DatePickerWithMinAndMaxDate.tsx?raw';
 import sourceCodeWithExcludedDates from '../demos/DatePickerWithExcludedDates.tsx?raw';
 import sourceCodeWithDisplayFormat from '../demos/DatePickerWithDisplayFormat.tsx?raw';
-import { DatePickerRequired } from '../demos/DatePickerRequired';
-import sourceCodeRequired from '../demos/DatePickerRequired.tsx?raw';
+import { DatePickerWithValidation } from '../demos/DatePickerWithValidation';
+import sourceCodeWithValidation from '../demos/DatePickerWithValidation.tsx?raw';
 
 const meta = {
   title: 'Data & Display/DatePicker',
@@ -356,19 +356,20 @@ export const WithExcludedDates: Story = {
 };
 
 /**
- * `required` blocks the form until a date is picked. Press **Book** with no date: the browser
- * shows its message at the button and moves focus to it. Say that the date is required in the
- * label, since the button can't be marked `aria-required`.
+ * The form has `noValidate`, so the app checks for a date on submit and shows its own message
+ * with FormItem's `errorText`, which sets `aria-invalid` and links the message to the button.
+ * Picking a date clears it. Without `noValidate`, `required` would block the form with the
+ * browser's own message instead.
  */
-export const Required: Story = {
-  render: () => <DatePickerRequired />,
+export const WithValidation: Story = {
+  render: () => <DatePickerWithValidation />,
   args: {
     onChange: () => {},
   },
   parameters: {
     docs: {
       source: {
-        code: sourceCodeRequired,
+        code: sourceCodeWithValidation,
         language: 'tsx',
       },
     },

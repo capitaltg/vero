@@ -121,8 +121,9 @@ import * as DateRangePickerStories from './DateRangePicker.stories';
 - **Unavailable days are disabled**, and the arrow keys skip them.
 - **When disabled, the trigger stays focusable** and is marked `aria-disabled`. Clicks, Enter and
   Space don't open the calendar.
-- **`required` blocks the form until both dates are picked.** The browser shows its message at
-  the trigger, "Choose an end date." when only the start is picked, and moves focus to it.
+- **`required` blocks the form until both dates are picked**, unless the form has `noValidate`.
+  The browser shows its message at the trigger, "Choose an end date." when only the start is
+  picked, and moves focus to it.
 - **It passes your `aria-describedby` and `aria-labelledby` to the trigger**, as DatePicker does.
 - **Contrast:** the trigger's border is 6.7:1 against white and the placeholder text 5.3:1. The
   start and end days' fill and the focus ring on days are 6.7:1. Days between them have dark blue
@@ -139,9 +140,12 @@ import * as DateRangePickerStories from './DateRangePicker.stories';
   [DatePicker's example](?path=/docs/data-display-datepicker--docs#accessibility-your-responsibility).
 - **Tell users to pick two dates**, in the label or hint text. The trigger doesn't prompt for the
   end date ([#226](https://github.com/capitaltg/vero/issues/226)).
-- **Say that a range is required in the label**, such as "Travel dates (required)". The trigger
-  is a button, which can't be marked `aria-required`. Without `required`, a range with only a
-  start date submits as one date, so check both dates yourself.
+- **Show that a range is required in the label**, such as with FormItem's `isRequired`. The
+  trigger is a button, which can't be marked `aria-required`.
+- **Show your own error messages.** Set `noValidate` on the form, check both dates on submit and
+  show the message with FormItem's `errorText`, as in the With validation example. Say
+  which date is missing. Without `noValidate`, `required` blocks the form with the browser's
+  message instead. Without `required`, a range with only a start date submits as one date.
 - **Explain unavailable and excluded dates in hint text.** Disabled days are skipped and not
   explained, and a range that would include an excluded day silently restarts.
 - **Expect the month and year buttons to be hard to reach by voice**

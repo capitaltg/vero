@@ -117,9 +117,9 @@ describe('DateInput', () => {
       render(<Harness onChange={onChange} />);
 
       await user.type(input(), '0314');
-      expect(input()).toHaveValue('03/14');
+      expect(input()).toHaveValue('03/14/');
       expect(onChange).toHaveBeenLastCalledWith(undefined, {
-        text: '03/14',
+        text: '03/14/',
         status: 'incomplete',
       });
 
@@ -129,6 +129,38 @@ describe('DateInput', () => {
         text: '03/14/2024',
         status: 'valid',
       });
+    });
+
+    it('moves on from a month or day that can only be one digit', async () => {
+      const user = setup();
+      const onChange = vi.fn();
+      render(<Harness onChange={onChange} />);
+      await user.type(input(), '3');
+      expect(input()).toHaveValue('03/');
+      await user.type(input(), '42024');
+      expect(input()).toHaveValue('03/04/2024');
+      expect(onChange).toHaveBeenLastCalledWith(new Date(2024, 2, 4), {
+        text: '03/04/2024',
+        status: 'valid',
+      });
+    });
+
+    it('takes back a padded month or day with one Backspace', async () => {
+      const user = setup();
+      render(<Harness />);
+      await user.type(input(), '3{Backspace}');
+      expect(input()).toHaveValue('');
+      await user.type(input(), '124{Backspace}');
+      expect(input()).toHaveValue('12/');
+    });
+
+    it('closes a full month with its separator, and Backspace takes one digit', async () => {
+      const user = setup();
+      render(<Harness />);
+      await user.type(input(), '12');
+      expect(input()).toHaveValue('12/');
+      await user.type(input(), '{Backspace}');
+      expect(input()).toHaveValue('1');
     });
 
     it('pads a part-typed month when a separator is typed', async () => {
@@ -196,6 +228,17 @@ describe('DateInput', () => {
       fireEvent.change(input(), { target: { value: inserted } });
       expect(input()).toHaveValue(expected);
       expect(onChange.mock.lastCall?.[0]).toEqual(new Date(2024, 2, 14));
+    });
+
+    it("doesn't pad an unreadable date into a wrong one", () => {
+      const onChange = vi.fn();
+      render(<Harness onChange={onChange} />);
+      fireEvent.change(input(), { target: { value: '2024-02-30' } });
+      expect(input()).toHaveValue('20/24/0230');
+      expect(onChange).toHaveBeenLastCalledWith(undefined, {
+        text: '20/24/0230',
+        status: 'invalid',
+      });
     });
   });
 

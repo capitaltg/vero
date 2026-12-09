@@ -76,4 +76,12 @@ describe('DateInput editing in the middle', () => {
     expect(field.selectionStart).toBe(1);
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("doesn't pad digits when editing in the middle", () => {
+    render(<Harness initial={new Date(2024, 11, 31)} />);
+    // "4" typed just after "12/" of "12/31/2024": the later digits shift, as before.
+    const field = edit('12/431/2024', 4, 'insertText');
+    expect(field).toHaveValue('12/43/1202');
+    expect(field.selectionStart).toBe(4);
+  });
 });

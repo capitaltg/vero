@@ -52,6 +52,29 @@ export const applyMask = (raw: string, { segments, separator }: Mask): string =>
   return parts.join(separator) + (isClosed ? separator : '');
 };
 
+/** The highest digit a two-digit month or day can start with: 1 for 12, 3 for 31. */
+const maxFirstDigit: Partial<Record<string, number>> = { MM: 1, dd: 3 };
+
+/**
+ * Moves on from the segment being typed at the end once it's complete, closing it with a
+ * separator: `12` becomes `12/`, and in `yyyy-MM-dd`, `2024` becomes `2024-`. A month or day
+ * whose one digit can't start a two-digit value (a month of 2 to 9, a day of 4 to 9) is
+ * complete too, and padded: `3` becomes `03/`. The format's last segment gets no separator.
+ * Only for a character typed at the end: applied to pasted or edited text, it would read a
+ * run of digits such as `20240230` as a wrong date.
+ */
+export const advanceSegment = (text: string, { segments, separator }: Mask): string => {
+  const parts = text.split(separator);
+  const last = parts.length - 1;
+  if (last >= segments.length - 1) return text;
+  const { token, length } = segments[last];
+  const max = maxFirstDigit[token];
+  if (max !== undefined && /^\d$/.test(parts[last]) && Number(parts[last]) > max) {
+    parts[last] = `0${parts[last]}`;
+  }
+  return parts[last].length === length ? parts.join(separator) + separator : text;
+};
+
 /** Turns a date into the input's text. */
 export const formatDate = (date: Date, dateFormat: DateInputFormat) => format(date, dateFormat);
 

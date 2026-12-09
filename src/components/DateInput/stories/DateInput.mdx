@@ -1,0 +1,174 @@
+import { Canvas, Controls, Description, Meta } from '@storybook/blocks';
+import {
+  ApiEntry,
+  DocsA11yCard,
+  DocsA11yCards,
+  DocsA11yReview,
+  DocsExamples,
+  DocsOnThisPage,
+  DocsSection,
+  DocsSubheading,
+  DocsWhenToUse,
+  DocsWhenToUseCard,
+} from '../../../stories/docs/DocsLayout';
+import { DateInput } from '../src/DateInput';
+import * as DateInputStories from './DateInput.stories';
+
+<Meta of={DateInputStories} />
+
+# DateInput
+
+<Description of={DateInputStories} />
+
+<DocsOnThisPage />
+
+<DocsSection
+  id="try-it"
+  intro="Change the values below to see how the date input responds."
+  title="Try it"
+>
+  <Canvas of={DateInputStories.Playground} />
+  <Controls of={DateInputStories.Playground} />
+</DocsSection>
+
+<DocsSection
+  id="guidance"
+  intro={
+    <>
+      When to use a date input, and how to set it up. Adapted from the{' '}
+      <a href="https://designsystem.digital.gov/components/date-picker/">
+        USWDS date picker guidance
+      </a>
+      , which describes the same pattern: a text field with a calendar button.
+    </>
+  }
+  title="Guidance"
+  variant="guidance"
+>
+
+<DocsWhenToUse>
+
+<DocsWhenToUseCard kind="use">
+
+- **Users need to enter one date and may want to type it**, such as an appointment or a
+  deadline. Typing is quicker for many users, and some, including some screen reader and voice
+  users, find it easier than a calendar.
+- **Seeing a calendar helps some users**, such as when the day of the week matters. The button
+  offers one without forcing it.
+
+</DocsWhenToUseCard>
+
+<DocsWhenToUseCard kind="avoid">
+
+- **A date users know by heart**, such as a date of birth: use separate month, day and year
+  [Inputs](?path=/docs/inputs-forms-input--docs). A calendar doesn't help, and three fields
+  avoid any confusion over the order.
+- **A start and an end date:** use a
+  [DateRangePicker](?path=/docs/data-display-daterangepicker--docs).
+- **Only a calendar is wanted**, with no typing, such as picking from a few available days: use
+  a [DatePicker](?path=/docs/data-display-datepicker--docs).
+
+</DocsWhenToUseCard>
+
+</DocsWhenToUse>
+
+<DocsSubheading id="usability">Usability guidance</DocsSubheading>
+
+- **Show the format in hint text**, such as "For example: 03/14/2024", above the field. Don't
+  rely on a placeholder: it disappears once the user types, and its low contrast is hard to
+  read.
+- **Use the format your users expect.** `MM/dd/yyyy` is the US default. For an international
+  audience, consider separate fields instead, so the order can't be misread.
+- **Let the mask do the separators.** Users type digits and the separators are added; typing
+  `3/` gives `03/`. A whole date pasted, dropped or filled in by the browser, such as
+  `2024-03-14` or `3/14/2024`, is converted to the format.
+- **Limit the dates with `minDate`, `maxDate` and `excludeDates`**, and explain the limits in
+  hint text, such as "A weekday in the next 30 days". The calendar disables other days, and a
+  typed one gives the status `unavailable`.
+- **Check the date when the user leaves the field**, not while they type. Use `onChange`'s
+  `details.status` to say what's wrong: "Enter the full date", "Enter a real date", or what's
+  allowed. Show the message with FormItem's `errorText`. Moving from the input to its own
+  calendar button isn't leaving the field; the With validation example shows how to skip it.
+- **Keep the field the width of a date.** A short field signals a short answer; wrap it in a
+  container such as `max-w-xs`.
+- **Don't submit the form or start another action when a date is entered or picked.**
+
+</DocsSection>
+
+<DocsSection
+  id="examples"
+  intro="Common setups, each with its source. Use Show code to copy one."
+  title="Examples"
+>
+  <DocsExamples />
+</DocsSection>
+
+<DocsSection
+  id="accessibility"
+  intro="What the date input handles for you and what you need to add."
+  title="Accessibility"
+  variant="accessibility"
+>
+
+<DocsA11yCards>
+
+<DocsA11yCard kind="built-in">
+
+- **It's a native text input**, so its `<label>`, `aria-describedby` and `aria-invalid` from a
+  [FormItem](?path=/docs/inputs-forms-formitem--docs) work as on any text field.
+- **The browser's form validation checks the date.** `required` blocks an empty field, and a
+  part-typed, impossible or unavailable date is blocked too, with a short message such as
+  "Enter a real date." A form with `noValidate` skips this, so check `details.status` yourself.
+- **The mask adds no placeholder characters**, such as underscores, which screen readers
+  would read out. `inputMode="numeric"` brings up a number keypad on phones, and `maxLength`
+  stops typing at a full date.
+- **The calendar button is a separate tab stop** after the input, so keyboard users can type
+  and never open it. Its name is the field's label followed by what it does: "Appointment date
+  Choose date", or "Appointment date Change date, March 14, 2024" once a date is set, so several
+  date inputs on a page can be told apart.
+- **The calendar opens as a dialog named "Choose date"**, with focus on the selected day, or
+  today. The keyboard works as in
+  [DatePicker](?path=/docs/data-display-datepicker--docs#accessibility-built-in). Picking a day
+  fills in the input, closes the calendar and returns focus to the button, which then reads the
+  date. Escape closes it without a change.
+- **When disabled, the input and the button stay focusable** and are marked `aria-disabled`, so
+  screen reader users can still find them. Typing, pasting and the calendar are blocked.
+- **Contrast:** the input's border is 6.7:1 against white, as on [Input](?path=/docs/inputs-forms-input--docs),
+  and the calendar matches DatePicker's.
+
+</DocsA11yCard>
+
+<DocsA11yCard kind="your-responsibility">
+
+- **Give it a visible label**, with a FormItem or a `<label for>` pointing at its `id`.
+- **Show the format in hint text.** The mask doesn't tell screen reader users the order, and a
+  placeholder isn't a substitute.
+- **Write errors that say how to fix the date**, using `details.status`, and show them with
+  FormItem's `errorText`, which sets `aria-invalid` and links the message to the input.
+- **Explain unavailable dates in hint text.** The calendar disables them without saying why.
+- **Set `autoComplete` when the browser can fill the date in**, such as `bday` for a date of
+  birth. It's `off` by default, so the browser doesn't offer unrelated dates.
+- **Test it in your page.** Run the
+  [USWDS date picker accessibility tests](https://designsystem.digital.gov/components/date-picker/accessibility-tests/)
+  on your own form, including a screen reader pass.
+
+</DocsA11yCard>
+
+</DocsA11yCards>
+
+<DocsA11yReview>
+
+For an accessibility review, see
+[all open accessibility issues for DateInput](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+in%3Atitle+DateInput).
+
+</DocsA11yReview>
+
+</DocsSection>
+
+<DocsSection
+  id="api-reference"
+  intro="The props declared in Vero's types. Other input attributes, such as onBlur and autoComplete, aren't listed."
+  title="API reference"
+>
+  <ApiEntry of={DateInput} />
+</DocsSection>

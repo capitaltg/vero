@@ -14,6 +14,7 @@ export * from './components/CheckboxGroup';
 export * from './components/Combobox';
 // Internal — not ready for public API. Hidden from Storybook via tags: ['!dev'].
 // export * from './components/Command';
+export * from './components/DateInput';
 export * from './components/DatePicker';
 export * from './components/DateRangePicker';
 export * from './components/Dialog';

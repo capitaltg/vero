@@ -1,4 +1,4 @@
-import { getInteractableElements } from '@/lib/focus';
+import { getInteractableElements, isTextField } from '@/lib/focus';
 import { useEffect, useLayoutEffect, useState } from 'react';
 
 /**
@@ -20,11 +20,6 @@ function inertOthers(keep: Element[]): () => void {
     }
   });
   return () => changed.forEach(element => element.removeAttribute('inert'));
-}
-
-function isTextField(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
 }
 
 /**

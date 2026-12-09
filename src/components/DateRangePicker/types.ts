@@ -42,7 +42,7 @@ export interface DateRangePickerProps
    * change the submitted value, which stays in `yyyy-MM-dd`.
    */
   displayFormat?: DateDisplayFormat;
-  /** Classes for the wrapper around the trigger button, merged after the defaults. */
+  /** Classes for the trigger button, merged after the defaults. */
   className?: string;
   /**
    * The calendar popover's z-index. Defaults to the `popover` value from `configureZIndex`,

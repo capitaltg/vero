@@ -144,3 +144,22 @@ want Vero's color tokens for your own components:
 
 See <a href={getStorybookUrl('?path=/docs/getting-started-design-tokens--docs')}>Design Tokens</a>{' '}
 for the full list of tokens this makes available.
+
+## Styling one component
+
+Each component gives you three ways in:
+
+- **`className`** is merged after Vero's own classes, so a width you pass, such as `w-48`,
+  overrides the component's default `w-full`. On a form field or other control, it styles the
+  element you interact with, the input, the button or the switch, and goes on the same element
+  as `ref`. On a layout or display component, such as FormItem or Image, it styles the outer
+  element.
+- **A `vero-*` class** marks the component's outermost element, such as `vero-date-picker` or
+  `vero-input`. Use it in your own CSS to reach every instance of a component, or for layout
+  around it. When a component has a wrapper, this is the wrapper, not the element `className`
+  styles.
+- **Named class props** style the other parts, such as `popoverClassName` and `listClassName` on
+  Combobox, or `triggerClassName` on Accordion. Each component's API reference lists them.
+
+Autocomplete still applies `className` to its wrapper
+([#314](https://github.com/capitaltg/vero/issues/314)).

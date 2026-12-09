@@ -48,8 +48,11 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
       setOpen(false);
     };
 
-    const picker = (
-      <>
+    // The outer element carries the `vero-date-picker` class, as on DateRangePicker and
+    // DateInput. It's positioned so the input the browser checks for `required` can sit over
+    // the button. `className`, `ref` and `data-component` stay on the button.
+    return (
+      <div className="vero-date-picker relative">
         <FormValueInput
           controlRef={buttonRef}
           name={name}
@@ -62,7 +65,6 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
               ref={buttonRef}
               autoFocus={autoFocus}
               className={cn(
-                'vero-date-picker',
                 'w-full justify-start px-3 text-left font-normal',
                 !value && 'text-muted-foreground',
                 className,
@@ -93,12 +95,8 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
             />
           </PopoverContent>
         </Popover>
-      </>
+      </div>
     );
-
-    // A required picker is wrapped, so the input the browser checks can sit over the button.
-    // Others keep the button as their only element, so layouts around them don't change.
-    return required ? <div className="relative">{picker}</div> : picker;
   },
 );
 DatePicker.displayName = 'DatePicker';

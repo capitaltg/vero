@@ -360,4 +360,28 @@ describe('DatePicker', () => {
       expect(ref.current).toBe(screen.getByRole('button', { name: /pick a date/i }));
     });
   });
+
+  describe('markup', () => {
+    it('puts vero-date-picker on its outer element, and className and ref on the button', () => {
+      const ref = { current: null as HTMLButtonElement | null };
+      const { container } = render(
+        <DatePicker ref={ref} className="w-48" value={undefined} onChange={() => {}} />,
+      );
+      const button = screen.getByRole('button', { name: /pick a date/i });
+      expect(container.firstElementChild).toHaveClass('vero-date-picker');
+      expect(container.firstElementChild).toContainElement(button);
+      expect(button).not.toHaveClass('vero-date-picker');
+      expect(button).toHaveClass('w-48');
+      expect(button).toHaveAttribute('data-component', 'date-picker');
+      expect(ref.current).toBe(button);
+    });
+
+    it('has the same outer element with or without required', () => {
+      const { container, rerender } = render(<DatePicker value={undefined} onChange={() => {}} />);
+      const outer = container.firstElementChild;
+      rerender(<DatePicker required value={undefined} onChange={() => {}} />);
+      expect(container.firstElementChild).toBe(outer);
+      expect(container.children).toHaveLength(1);
+    });
+  });
 });

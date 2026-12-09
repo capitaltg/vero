@@ -520,4 +520,19 @@ describe('DateRangePicker', () => {
       expect(valueInput()).toHaveValue('2025-06-15');
     });
   });
+
+  describe('markup', () => {
+    it('puts vero-date-range-picker on its outer element, and className and ref on the button', () => {
+      const ref = { current: null as HTMLButtonElement | null };
+      const { container } = render(
+        <DateRangePicker ref={ref} className="w-64" value={{}} onChange={() => {}} />,
+      );
+      const button = screen.getByRole('button', { name: /pick start date/i });
+      expect(container.firstElementChild).toHaveClass('vero-date-range-picker');
+      expect(container.firstElementChild).not.toHaveClass('w-64');
+      expect(button).toHaveClass('w-64');
+      expect(button).toHaveAttribute('data-component', 'date-range-picker');
+      expect(ref.current).toBe(button);
+    });
+  });
 });

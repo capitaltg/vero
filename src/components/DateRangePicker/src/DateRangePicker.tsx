@@ -86,8 +86,11 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
       return `${format(range.from, 'yyyy-MM-dd')},${format(range.to, 'yyyy-MM-dd')}`;
     };
 
+    // The outer element carries the `vero-date-range-picker` class and is positioned so the
+    // input the browser checks for `required` can sit over the button. `className`, `ref` and
+    // `data-component` go on the button, as on DatePicker.
     return (
-      <div className={cn('vero-date-range-picker', 'relative grid gap-2', className)}>
+      <div className="vero-date-range-picker relative">
         <FormValueInput
           controlRef={buttonRef}
           name={name}
@@ -103,6 +106,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
               className={cn(
                 'w-full justify-start px-3 text-left font-normal',
                 !value.from && !value.to && 'text-muted-foreground',
+                className,
               )}
               data-component="date-range-picker"
               isDisabled={isDisabled}

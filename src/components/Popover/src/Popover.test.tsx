@@ -349,4 +349,21 @@ describe('Popover', () => {
       });
     });
   });
+
+  describe('Layering', () => {
+    it('keeps the z-index when a style prop is passed', () => {
+      render(
+        <Popover open>
+          <PopoverTrigger>Open</PopoverTrigger>
+          <PopoverContent style={{ width: 100 }} zIndex={77}>
+            Panel
+          </PopoverContent>
+        </Popover>,
+      );
+
+      const panel = screen.getByText('Panel');
+      expect(panel.style.zIndex).toBe('77');
+      expect(panel.style.width).toBe('100px');
+    });
+  });
 });

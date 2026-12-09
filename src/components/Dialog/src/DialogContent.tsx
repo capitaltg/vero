@@ -73,9 +73,9 @@ const DialogContent = React.forwardRef<
           sm:rounded-lg`,
           className,
         )}
-        style={{ zIndex: resolvedZIndex, ...props.style }}
         onOpenAutoFocus={handleOpenAutoFocus}
         {...props}
+        style={{ zIndex: resolvedZIndex, ...props.style }}
       >
         {children}
         <DialogPrimitive.Close

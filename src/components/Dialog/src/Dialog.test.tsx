@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '../../Button';
 import { Combobox } from '../../Combobox';
-import { Dialog, DialogContent, DialogTrigger } from './Dialog';
+import { Dialog, DialogContent, DialogPortal, DialogTrigger } from './Dialog';
+import { DialogOverlay } from './DialogOverlay';
 import { DialogDescription } from './DialogDescription';
 import { DialogFooter } from './DialogFooter';
 import { DialogHeader } from './DialogHeader';
@@ -202,6 +203,37 @@ describe('Dialog', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(document.body.style.pointerEvents).toBe('');
       });
+    });
+  });
+
+  describe('Layering', () => {
+    it('keeps the dialog z-index when a style prop is passed', () => {
+      render(
+        <Dialog open>
+          <DialogContent style={{ width: 100 }} zIndex={77}>
+            <DialogTitle>Title</DialogTitle>
+            <DialogDescription>Details</DialogDescription>
+          </DialogContent>
+        </Dialog>,
+      );
+
+      const dialog = screen.getByRole('dialog');
+      expect(dialog.style.zIndex).toBe('77');
+      expect(dialog.style.width).toBe('100px');
+    });
+
+    it('keeps the overlay z-index when a style prop is passed', () => {
+      render(
+        <Dialog open>
+          <DialogPortal>
+            <DialogOverlay data-testid="overlay" style={{ width: 100 }} zIndex={77} />
+          </DialogPortal>
+        </Dialog>,
+      );
+
+      const overlay = screen.getByTestId('overlay');
+      expect(overlay.style.zIndex).toBe('77');
+      expect(overlay.style.width).toBe('100px');
     });
   });
 });

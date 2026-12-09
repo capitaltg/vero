@@ -1,4 +1,5 @@
-import { getInteractableElements, isTextField } from '@/lib/focus';
+import { getInteractableElements } from '@/lib/focus';
+import { isTextField } from '@/lib/keyboard';
 import { useEffect, useLayoutEffect, useState } from 'react';
 
 /**

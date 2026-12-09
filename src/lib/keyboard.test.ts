@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isTextField } from './focus';
+import { isTextField } from './keyboard';
 
 describe('isTextField', () => {
   it('is true for text inputs, textareas, selects and editable content', () => {

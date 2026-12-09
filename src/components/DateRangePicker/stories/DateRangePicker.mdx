@@ -109,8 +109,8 @@ import * as DateRangePickerStories from './DateRangePicker.stories';
 
 - **The trigger is a button** with `aria-haspopup="dialog"` and `aria-expanded`. Its text, the
   placeholder or the picked dates, is its name unless you label it.
-- **Opening the calendar moves focus into it**, to the start date, or to today when no range is
-  picked. Focus stays in the calendar until it closes.
+- **The calendar opens as a dialog named "Choose date range"**, and focus moves into it, to the
+  start date, or to today when no range is picked. Focus stays in the calendar until it closes.
 - **Keyboard in the calendar** is the same as in
   [DatePicker](?path=/docs/data-display-datepicker--docs#accessibility-built-in): arrows, Home and
   End, and Page Up and Page Down move between days, across both months. Enter or Space picks the
@@ -121,6 +121,9 @@ import * as DateRangePickerStories from './DateRangePicker.stories';
 - **Unavailable days are disabled**, and the arrow keys skip them.
 - **When disabled, the trigger stays focusable** and is marked `aria-disabled`. Clicks, Enter and
   Space don't open the calendar.
+- **`required` blocks the form until both dates are picked**, unless the form has `noValidate`.
+  The browser shows its message at the trigger, "Choose an end date." when only the start is
+  picked, and moves focus to it.
 - **It passes your `aria-describedby` and `aria-labelledby` to the trigger**, as DatePicker does.
 - **Contrast:** the trigger's border is 6.7:1 against white and the placeholder text 5.3:1. The
   start and end days' fill and the focus ring on days are 6.7:1. Days between them have dark blue
@@ -137,14 +140,14 @@ import * as DateRangePickerStories from './DateRangePicker.stories';
   [DatePicker's example](?path=/docs/data-display-datepicker--docs#accessibility-your-responsibility).
 - **Tell users to pick two dates**, in the label or hint text. The trigger doesn't prompt for the
   end date ([#226](https://github.com/capitaltg/vero/issues/226)).
-- **Check for a complete range yourself.** A range with only a start date submits as one date. For
-  now, `required` doesn't stop the form from submitting, and the trigger isn't marked
-  `aria-required` ([#224](https://github.com/capitaltg/vero/issues/224)). Put "(required)" in the
-  label text, check both dates on submit, and show the error with FormItem's `errorText`.
+- **Show that a range is required in the label**, such as with FormItem's `isRequired`. The
+  trigger is a button, which can't be marked `aria-required`.
+- **Show your own error messages.** Set `noValidate` on the form, check both dates on submit and
+  show the message with FormItem's `errorText`, as in the With validation example. Say
+  which date is missing. Without `noValidate`, `required` blocks the form with the browser's
+  message instead. Without `required`, a range with only a start date submits as one date.
 - **Explain unavailable and excluded dates in hint text.** Disabled days are skipped and not
   explained, and a range that would include an excluded day silently restarts.
-- **Make the label say what the dates are for.** For now, the calendar dialog has no name of its
-  own ([#220](https://github.com/capitaltg/vero/issues/220)).
 - **Expect the month and year buttons to be hard to reach by voice**
   ([#223](https://github.com/capitaltg/vero/issues/223)). The previous and next month buttons and
   the arrow keys still work.

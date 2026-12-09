@@ -100,8 +100,9 @@ export interface DateRangePickerProps
    */
   name?: string;
   /**
-   * Whether the date range picker is required for form validation.
-   * When true, the form cannot be submitted without a date range selection.
+   * Whether a range is required. The browser blocks the form until both dates are picked,
+   * showing its message at the button ("Choose an end date." when only the start is picked)
+   * and moving focus to it. Show that the field is required in its label.
    */
   required?: boolean;
   /**

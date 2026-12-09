@@ -3,11 +3,12 @@ import { Calendar } from '@/components/Calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/Popover';
 import { resolveDateBounds } from '@/lib/date-bounds';
 import { formatDisplayDate } from '@/lib/date-display';
+import { FormValueInput } from '@/components/internal/FormValueInput';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useImperativeHandle, useRef, useState } from 'react';
 import { DatePickerProps } from '../types';
 
 /**
@@ -37,6 +38,8 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
     ref,
   ) => {
     const [open, setOpen] = useState(false);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    useImperativeHandle(ref, () => buttonRef.current as HTMLButtonElement);
     const resolvedZIndex = getZIndex('popover', zIndex);
     const bounds = resolveDateBounds({ minDate, maxDate, excludeDates, startMonth, endMonth });
 
@@ -45,21 +48,18 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
       setOpen(false);
     };
 
-    return (
+    const picker = (
       <>
-        {name || required ? (
-          <input
-            name={name}
-            required={required}
-            type="hidden"
-            value={value ? format(value, 'yyyy-MM-dd') : ''}
-          />
-        ) : null}
+        <FormValueInput
+          controlRef={buttonRef}
+          name={name}
+          required={required}
+          value={value ? format(value, 'yyyy-MM-dd') : ''}
+        />
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button
-              ref={ref}
-              aria-required={required}
+              ref={buttonRef}
               autoFocus={autoFocus}
               className={cn(
                 'vero-date-picker',
@@ -76,7 +76,12 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
               {value ? formatDisplayDate(value, displayFormat) : <span>{placeholder}</span>}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-auto px-0 py-0" zIndex={resolvedZIndex}>
+          <PopoverContent
+            align="start"
+            aria-label="Choose date"
+            className="w-auto px-0 py-0"
+            zIndex={resolvedZIndex}
+          >
             <Calendar
               autoFocus
               disabled={bounds.disabled}
@@ -90,6 +95,10 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
         </Popover>
       </>
     );
+
+    // A required picker is wrapped, so the input the browser checks can sit over the button.
+    // Others keep the button as their only element, so layouts around them don't change.
+    return required ? <div className="relative">{picker}</div> : picker;
   },
 );
 DatePicker.displayName = 'DatePicker';

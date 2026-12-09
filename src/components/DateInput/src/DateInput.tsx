@@ -10,7 +10,15 @@ import { format as formatWith, isSameDay } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import React, { useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { DateInputProps, DateInputStatus } from '../types';
-import { applyMask, caretAfterDigits, formatDate, getMask, parsePasted, readText } from './mask';
+import {
+  advanceSegment,
+  applyMask,
+  caretAfterDigits,
+  formatDate,
+  getMask,
+  parsePasted,
+  readText,
+} from './mask';
 
 const sameDate = (a?: Date, b?: Date) => (a && b ? isSameDay(a, b) : a === b);
 
@@ -139,13 +147,23 @@ const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
         }
       }
 
-      const masked = applyMask(raw, mask);
+      let masked = applyMask(raw, mask);
+      const atEnd = caret >= raw.length;
+
+      // A month or day typed at the end that can only be one digit moves on: `3` gives `03/`.
+      if (atEnd && inputType === 'insertText') masked = advanceSegment(masked, mask);
+
+      // Backspace just after a month or day that was padded and closed (`03/` for a typed `3`)
+      // would leave the `0` that was added. Take that too, so one Backspace undoes one digit.
+      const isDeletion = raw.length < text.length;
+      if (isDeletion && atEnd && text.endsWith(mask.separator) && /(^|\D)0$/.test(masked)) {
+        masked = masked.slice(0, -1);
+      }
+
       show(
         input,
         masked,
-        caret >= raw.length
-          ? masked.length
-          : caretAfterDigits(masked, digitsOf(raw.slice(0, caret)).length),
+        atEnd ? masked.length : caretAfterDigits(masked, digitsOf(raw.slice(0, caret)).length),
       );
     };
 

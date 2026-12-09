@@ -238,13 +238,52 @@ export const RouterLinks: Story = {
   parameters: withSource(sourceRouterLinks),
 };
 
+const SAMPLE_PROJECTS = [
+  { name: 'Website refresh', status: 'In review', due: 'Jan 12' },
+  { name: 'Billing migration', status: 'In progress', due: 'Jan 30' },
+  { name: 'Mobile onboarding', status: 'Planning', due: 'Feb 14' },
+  { name: 'Accessibility audit', status: 'In progress', due: 'Feb 28' },
+  { name: 'Reporting dashboard', status: 'Not started', due: 'Mar 15' },
+  { name: 'Support portal', status: 'Planning', due: 'Apr 1' },
+];
+
+/** Stand-in page content, so it's clear the open menu panel covers the page. */
+const SamplePage = () => (
+  <main className="flex flex-col gap-6 p-4">
+    <div className="flex flex-col gap-2">
+      <h1 className="text-2xl font-bold">Dashboard</h1>
+      <p className="text-base-600">
+        Welcome back, Jane. Here is what's happening across your projects this week.
+      </p>
+    </div>
+    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+      {SAMPLE_PROJECTS.map(project => (
+        <li key={project.name} className="flex flex-col gap-1 rounded-md border p-4">
+          <a className="font-medium" href="#">
+            {project.name}
+          </a>
+          <span className="text-sm text-base-600">
+            {project.status} · Due {project.due}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </main>
+);
+
 /**
  * The collapsed layout below the `collapseBelow` breakpoint, with the profile at the
- * bottom of the menu panel. This story opens in a mobile viewport; use the menu button to
- * open the nav, and widen the preview to see it expand.
+ * bottom of the menu panel. This story opens in a mobile viewport, with stand-in page
+ * content below the navbar; use the menu button to open the nav over it, and widen the
+ * preview to see it expand.
  */
 export const Mobile: Story = {
-  render: () => <NavbarDefault />,
+  render: () => (
+    <>
+      <NavbarDefault />
+      <SamplePage />
+    </>
+  ),
   parameters: {
     ...withSource(sourceDefault),
     viewport: { defaultViewport: 'mobile2' },

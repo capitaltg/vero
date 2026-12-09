@@ -534,6 +534,65 @@ describe('Navbar', () => {
       render(<NavbarMinimal />);
       expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument();
     });
+
+    it('moves through the whole panel with Up and Down', async () => {
+      const user = userEvent.setup();
+      render(<NavbarDefault />);
+      const toggle = screen.getByRole('button', { name: 'Menu' });
+      await user.click(toggle);
+      const dashboard = screen.getByRole('link', { name: 'Dashboard' });
+      const projects = screen.getByRole('button', { name: 'Projects' });
+
+      await user.keyboard('{ArrowDown}');
+      expect(dashboard).toHaveFocus();
+      await user.keyboard('{ArrowDown}');
+      expect(projects).toHaveFocus();
+      // Down passes a closed dropdown rather than opening it.
+      await user.keyboard('{ArrowDown}');
+      expect(screen.getByRole('button', { name: 'Reports' })).toHaveFocus();
+      expect(projects).toHaveAttribute('aria-expanded', 'false');
+      await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
+      expect(toggle).toHaveFocus();
+      // Up stops at the menu button rather than wrapping.
+      await user.keyboard('{ArrowUp}');
+      expect(toggle).toHaveFocus();
+    });
+
+    it('moves into and out of an open dropdown with Up and Down', async () => {
+      const user = userEvent.setup();
+      render(<NavbarDefault />);
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      const projects = screen.getByRole('button', { name: 'Projects' });
+      await user.click(projects);
+      expect(projects).toHaveAttribute('aria-expanded', 'true');
+
+      await user.keyboard('{ArrowDown}');
+      expect(screen.getByRole('link', { name: 'All projects' })).toHaveFocus();
+      await user.keyboard('{ArrowDown}{ArrowDown}');
+      expect(screen.getByRole('link', { name: 'Archived' })).toHaveFocus();
+      await user.keyboard('{ArrowDown}');
+      expect(screen.getByRole('button', { name: 'Reports' })).toHaveFocus();
+      // Leaving the dropdown closes it, as Tab does, so Up comes back to its button.
+      expect(projects).toHaveAttribute('aria-expanded', 'false');
+      await user.keyboard('{ArrowUp}');
+      expect(projects).toHaveFocus();
+    });
+
+    it('reaches the account items with Down, and jumps with Home and End', async () => {
+      const user = userEvent.setup();
+      render(<NavbarDefault />);
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      const signOut = screen.getByRole('button', { name: 'Sign out' });
+
+      await user.keyboard('{End}');
+      expect(signOut).toHaveFocus();
+      await user.keyboard('{ArrowUp}');
+      expect(screen.getByRole('button', { name: 'Settings' })).toHaveFocus();
+      await user.keyboard('{ArrowDown}{ArrowDown}');
+      expect(signOut).toHaveFocus();
+      await user.keyboard('{Home}');
+      expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveFocus();
+    });
   });
 
   describe('Focus after choosing an item', () => {

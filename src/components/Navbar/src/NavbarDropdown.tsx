@@ -211,7 +211,10 @@ const NavbarDisclosure = React.forwardRef<HTMLLIElement, NavbarDisclosureProps>(
     // The arrow keys of the ARIA disclosure navigation example, added to Tab: Down and Up
     // move through the links, from the button into the panel and back, and Home and End
     // jump to the first and last link. The links stay plain links in the tab order.
+    // In the small-screen panel the keys are left to the panel, which moves through all of
+    // its items in one list, so that Down doesn't open every dropdown it passes.
     const handleArrowKeys = (event: React.KeyboardEvent) => {
+      if (!isExpanded) return;
       const trigger = triggerRef.current;
       const links = panelRef.current ? getTabbables(panelRef.current) : [];
       const target = event.target as HTMLElement;

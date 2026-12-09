@@ -1,0 +1,10 @@
+import{f as l}from"./format-BCCcfMdQ.js";import{j as i}from"./jsx-runtime-DSvmvvsx.js";import{r as a}from"./index-B0WjJBI_.js";const h="LLLL d, y",f=(t,e)=>typeof e=="function"?e(t):l(t,e||h),d=({name:t,value:e,required:s,validationMessage:r,controlRef:u})=>{const o=a.useRef(null);return a.useEffect(()=>{var n;(n=o.current)==null||n.setCustomValidity(e?r??"":"")},[s,e,r]),!t&&!s?null:s?i.jsx("input",{ref:o,required:!0,"aria-hidden":"true",className:"pointer-events-none absolute inset-0 h-full w-full opacity-0",name:t,tabIndex:-1,value:e,onChange:()=>{},onFocus:()=>{var n;return(n=u.current)==null?void 0:n.focus()}}):i.jsx("input",{name:t,type:"hidden",value:e})};d.__docgenInfo={description:`Submits the value of a control that isn't a native field, such as a button that opens a
+calendar, with a form.
+
+Without \`required\` it's an \`<input type="hidden">\`. With \`required\` it's a text input the
+browser checks, since a hidden input never is. It's laid invisibly over the control, so the
+browser's message points at the control, and it's hidden from screen readers and the tab
+order. When the browser focuses it to show the message, focus moves to the control. Render
+it inside an element with \`position: relative\` that wraps the control.
+
+Internal: used by Vero's own components and not exported from the package.`,methods:[],displayName:"FormValueInput",props:{name:{required:!1,tsType:{name:"string"},description:"The name to submit the value under."},value:{required:!0,tsType:{name:"string"},description:"The value to submit. An empty string means none."},required:{required:!1,tsType:{name:"boolean"},description:"Whether the browser should block the form until there's a value."},validationMessage:{required:!1,tsType:{name:"string"},description:"Makes a value that's set invalid, with this message, such as a range with no end date.\nOnly checked when `required` is set."},controlRef:{required:!0,tsType:{name:"RefObject",elements:[{name:"union",raw:"HTMLElement | null",elements:[{name:"HTMLElement"},{name:"null"}]}],raw:"RefObject<HTMLElement | null>"},description:"The control the user fills in, such as a trigger button."}}};export{d as F,f};

@@ -85,8 +85,9 @@ export interface DatePickerProps
    */
   name?: string;
   /**
-   * Whether the date picker is required for form validation.
-   * When true, the form cannot be submitted without a date selection.
+   * Whether a date is required. The browser blocks the form until one is picked, showing its
+   * message at the button and moving focus to it. Show that the field is required in its
+   * label. A required picker is wrapped in a `div`.
    */
   required?: boolean;
   /**

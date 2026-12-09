@@ -116,8 +116,8 @@ import * as DatePickerStories from './DatePicker.stories';
 
 - **The trigger is a button** with `aria-haspopup="dialog"` and `aria-expanded`. Its text, the
   placeholder or the picked date, is its name unless you label it.
-- **Opening the calendar moves focus into it**, to the selected day, or to today when no date is
-  picked. Focus stays in the calendar until it closes.
+- **The calendar opens as a dialog named "Choose date"**, and focus moves into it, to the selected
+  day, or to today when no date is picked. Focus stays in the calendar until it closes.
 - **Keyboard in the calendar**, as in the
   [WAI-ARIA date picker example](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/):
   - Left and Right arrows move by day, Up and Down by week.
@@ -133,6 +133,8 @@ import * as DatePickerStories from './DatePicker.stories';
 - **Unavailable days are disabled**, and the arrow keys skip them.
 - **When disabled, the trigger stays focusable** and is marked `aria-disabled`, so screen reader
   users can still find it. Clicks, Enter and Space don't open the calendar.
+- **`required` blocks the form until a date is picked.** The browser shows its message at the
+  trigger and moves focus to it.
 - **It passes your `aria-describedby` and `aria-labelledby` to the trigger.** In a
   [FormItem](?path=/docs/inputs-forms-formitem--docs), the hint and error are added to your own
   `aria-describedby`, and an error sets `aria-invalid`.
@@ -172,14 +174,10 @@ import * as DatePickerStories from './DatePicker.stories';
   The trigger's name is then "Start date Pick a date", and "Start date" plus the date once one is
   picked.
 
-- **Validate required dates yourself.** For now, `required` doesn't stop the form from
-  submitting, and its `aria-required` isn't announced on a button
-  ([#224](https://github.com/capitaltg/vero/issues/224)). Put "(required)" in the label text, check
-  for a date on submit, and show the error with FormItem's `errorText`.
+- **Say that a date is required in the label**, such as "Appointment date (required)". The
+  trigger is a button, which can't be marked `aria-required`. The browser's message for
+  `required` is brief, so show your own with FormItem's `errorText` when you check the form.
 - **Explain unavailable dates in hint text.** Disabled days are skipped and not explained.
-- **Make the label say what the date is for.** For now, the calendar dialog has no name of its own
-  ([#220](https://github.com/capitaltg/vero/issues/220)), so screen readers announce only "dialog"
-  when it opens.
 - **Expect the month and year buttons to be hard to reach by voice.** For now, their names are
   "Select calendar month" and "Select calendar year", not the month and year they show
   ([#223](https://github.com/capitaltg/vero/issues/223)). The previous and next month buttons and

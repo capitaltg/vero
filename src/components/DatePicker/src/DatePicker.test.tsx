@@ -1,7 +1,9 @@
+import { expectNoViolations } from '@/test/utils';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
 import { DatePicker } from './DatePicker';
 
 /** Returns the clickable button inside the day cell for an ISO date, if rendered. */
@@ -286,6 +288,76 @@ describe('DatePicker', () => {
 
       expectNavDisabled(/previous/i, false);
       expectNavDisabled(/next/i, false);
+    });
+  });
+
+  describe('calendar dialog', () => {
+    it('is named "Choose date"', async () => {
+      const user = setup();
+      render(<Harness />);
+      await openCalendar(user);
+      const dialog = screen.getByRole('dialog', { name: 'Choose date' });
+      expectNoViolations(await axe(dialog));
+    });
+  });
+
+  describe('required', () => {
+    const renderInForm = (value?: Date) =>
+      render(
+        <form aria-label="Booking">
+          <DatePicker required name="appointment" value={value} onChange={() => {}} />
+        </form>,
+      );
+    const form = () => screen.getByRole('form', { name: 'Booking' }) as HTMLFormElement;
+    const valueInput = () => document.querySelector<HTMLInputElement>('input[name="appointment"]')!;
+
+    it('blocks the form until a date is picked', () => {
+      const { rerender } = renderInForm();
+      expect(form().checkValidity()).toBe(false);
+
+      rerender(
+        <form aria-label="Booking">
+          <DatePicker
+            required
+            name="appointment"
+            value={new Date(2025, 5, 15)}
+            onChange={() => {}}
+          />
+        </form>,
+      );
+      expect(form().checkValidity()).toBe(true);
+      expect(new FormData(form()).get('appointment')).toBe('2025-06-15');
+    });
+
+    it('checks an input hidden from screen readers and the tab order', () => {
+      renderInForm();
+      expect(valueInput()).not.toHaveAttribute('type', 'hidden');
+      expect(valueInput()).toHaveAttribute('aria-hidden', 'true');
+      expect(valueInput()).toHaveAttribute('tabindex', '-1');
+    });
+
+    it('moves focus to the button when the browser focuses the input', () => {
+      renderInForm();
+      valueInput().focus();
+      expect(screen.getByRole('button', { name: /pick a date/i })).toHaveFocus();
+    });
+
+    it("doesn't put aria-required on the button", () => {
+      renderInForm();
+      expect(screen.getByRole('button', { name: /pick a date/i })).not.toHaveAttribute(
+        'aria-required',
+      );
+    });
+
+    it('keeps a plain hidden input when not required', () => {
+      render(<DatePicker name="appointment" value={undefined} onChange={() => {}} />);
+      expect(valueInput()).toHaveAttribute('type', 'hidden');
+    });
+
+    it('forwards its ref to the button', () => {
+      const ref = { current: null as HTMLButtonElement | null };
+      render(<DatePicker ref={ref} required value={undefined} onChange={() => {}} />);
+      expect(ref.current).toBe(screen.getByRole('button', { name: /pick a date/i }));
     });
   });
 });

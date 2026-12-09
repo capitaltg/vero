@@ -19,6 +19,8 @@ import sourceCodeCustomPlaceholder from '../demos/DatePickerCustomPlaceholder.ts
 import sourceCodeWithMinAndMaxDate from '../demos/DatePickerWithMinAndMaxDate.tsx?raw';
 import sourceCodeWithExcludedDates from '../demos/DatePickerWithExcludedDates.tsx?raw';
 import sourceCodeWithDisplayFormat from '../demos/DatePickerWithDisplayFormat.tsx?raw';
+import { DatePickerRequired } from '../demos/DatePickerRequired';
+import sourceCodeRequired from '../demos/DatePickerRequired.tsx?raw';
 
 const meta = {
   title: 'Data & Display/DatePicker',
@@ -347,6 +349,26 @@ export const WithExcludedDates: Story = {
     docs: {
       source: {
         code: sourceCodeWithExcludedDates,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+/**
+ * `required` blocks the form until a date is picked. Press **Book** with no date: the browser
+ * shows its message at the button and moves focus to it. Say that the date is required in the
+ * label, since the button can't be marked `aria-required`.
+ */
+export const Required: Story = {
+  render: () => <DatePickerRequired />,
+  args: {
+    onChange: () => {},
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeRequired,
         language: 'tsx',
       },
     },

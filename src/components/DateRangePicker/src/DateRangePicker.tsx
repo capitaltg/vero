@@ -1,10 +1,11 @@
 import { resolveDateBounds } from '@/lib/date-bounds';
 import { formatDisplayDate } from '@/lib/date-display';
+import { FormValueInput } from '@/lib/form-value-input';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useImperativeHandle, useRef, useState } from 'react';
 import { rangeContainsModifiers } from 'react-day-picker';
 import { Button } from '../../Button';
 import { Calendar } from '../../Calendar';
@@ -42,6 +43,8 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
     ref,
   ) => {
     const [open, setOpen] = useState(false);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    useImperativeHandle(ref, () => buttonRef.current as HTMLButtonElement);
     const resolvedZIndex = getZIndex('popover', zIndex);
     const bounds = resolveDateBounds({ minDate, maxDate, excludeDates, startMonth, endMonth });
 
@@ -84,14 +87,18 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
     };
 
     return (
-      <div className={cn('vero-date-range-picker', 'grid gap-2', className)}>
-        {name || required ? (
-          <input name={name} required={required} type="hidden" value={formatDateRange(value)} />
-        ) : null}
+      <div className={cn('vero-date-range-picker', 'relative grid gap-2', className)}>
+        <FormValueInput
+          controlRef={buttonRef}
+          name={name}
+          required={required}
+          validationMessage={value.to ? undefined : 'Choose an end date.'}
+          value={formatDateRange(value)}
+        />
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button
-              ref={ref}
+              ref={buttonRef}
               autoFocus={autoFocus}
               className={cn(
                 'w-full justify-start px-3 text-left font-normal',
@@ -119,7 +126,12 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
               })()}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-auto px-0 py-0" zIndex={resolvedZIndex}>
+          <PopoverContent
+            align="start"
+            aria-label="Choose date range"
+            className="w-auto px-0 py-0"
+            zIndex={resolvedZIndex}
+          >
             <Calendar
               autoFocus
               defaultMonth={value.from}

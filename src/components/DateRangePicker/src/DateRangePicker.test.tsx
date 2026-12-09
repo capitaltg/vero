@@ -1,7 +1,9 @@
+import { expectNoViolations } from '@/test/utils';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
 import type { DateRange } from '../types';
 import { DateRangePicker } from './DateRangePicker';
 
@@ -461,6 +463,61 @@ describe('DateRangePicker', () => {
         from: new Date(2025, 5, 5),
         to: new Date(2025, 5, 25),
       });
+    });
+  });
+
+  describe('calendar dialog', () => {
+    it('is named "Choose date range"', async () => {
+      const user = setup();
+      render(<Harness />);
+      await openCalendar(user);
+      const dialog = screen.getByRole('dialog', { name: 'Choose date range' });
+      expectNoViolations(await axe(dialog));
+    });
+  });
+
+  describe('required', () => {
+    const renderInForm = (value: DateRange) =>
+      render(
+        <form aria-label="Trip">
+          <DateRangePicker required name="trip" value={value} onChange={() => {}} />
+        </form>,
+      );
+    const form = () => screen.getByRole('form', { name: 'Trip' }) as HTMLFormElement;
+    const valueInput = () => document.querySelector<HTMLInputElement>('input[name="trip"]')!;
+
+    it('blocks the form with no range', () => {
+      renderInForm({});
+      expect(form().checkValidity()).toBe(false);
+      expect(valueInput().validity.valueMissing).toBe(true);
+    });
+
+    it('blocks the form with only a start date, asking for the end', () => {
+      renderInForm({ from: new Date(2025, 5, 15) });
+      expect(form().checkValidity()).toBe(false);
+      expect(valueInput().validationMessage).toBe('Choose an end date.');
+    });
+
+    it('lets a complete range through', () => {
+      renderInForm({ from: new Date(2025, 5, 15), to: new Date(2025, 5, 20) });
+      expect(form().checkValidity()).toBe(true);
+      expect(new FormData(form()).get('trip')).toBe('2025-06-15,2025-06-20');
+    });
+
+    it('checks an input hidden from screen readers, and moves focus to the button', () => {
+      renderInForm({});
+      expect(valueInput()).toHaveAttribute('aria-hidden', 'true');
+      expect(valueInput()).toHaveAttribute('tabindex', '-1');
+      valueInput().focus();
+      expect(screen.getByRole('button', { name: /pick start date/i })).toHaveFocus();
+    });
+
+    it('submits a half-open range as one date when not required', () => {
+      render(
+        <DateRangePicker name="trip" value={{ from: new Date(2025, 5, 15) }} onChange={() => {}} />,
+      );
+      expect(valueInput()).toHaveAttribute('type', 'hidden');
+      expect(valueInput()).toHaveValue('2025-06-15');
     });
   });
 });

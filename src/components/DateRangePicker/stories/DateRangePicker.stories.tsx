@@ -17,6 +17,8 @@ import sourceCodeWithValue from '../demos/DateRangePickerWithValue.tsx?raw';
 import sourceCodeCustomPlaceholders from '../demos/DateRangePickerCustomPlaceholders.tsx?raw';
 import sourceCodeWithMinAndMaxDate from '../demos/DateRangePickerWithMinAndMaxDate.tsx?raw';
 import sourceCodeWithExcludedDates from '../demos/DateRangePickerWithExcludedDates.tsx?raw';
+import { DateRangePickerRequired } from '../demos/DateRangePickerRequired';
+import sourceCodeRequired from '../demos/DateRangePickerRequired.tsx?raw';
 import sourceCodeWithDisplayFormat from '../demos/DateRangePickerWithDisplayFormat.tsx?raw';
 
 const meta = {
@@ -352,6 +354,27 @@ export const WithExcludedDates: Story = {
     docs: {
       source: {
         code: sourceCodeWithExcludedDates,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+/**
+ * `required` blocks the form until both dates are picked. Press **Search** with no range, or
+ * with only a start date: the browser shows its message at the button ("Choose an end date."
+ * for a start date alone) and moves focus to it.
+ */
+export const Required: Story = {
+  render: () => <DateRangePickerRequired />,
+  args: {
+    value: {},
+    onChange: () => {},
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeRequired,
         language: 'tsx',
       },
     },

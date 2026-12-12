@@ -16,6 +16,8 @@ export const CheckboxDefault = React.forwardRef<
     { id, label, description, isChecked, isDisabled, className, 'aria-label': ariaLabel, ...props },
     ref,
   ) => {
+    const generatedId = React.useId();
+    const controlId = id ?? generatedId;
     const disabledProps = useAriaDisabled({ isDisabled });
     const { ariaProps, labelId, descriptionId } = useAriaLabelled({
       label,
@@ -35,7 +37,7 @@ export const CheckboxDefault = React.forwardRef<
           ref={ref}
           checked={isChecked}
           className={cn(styles.focusRing, styles.focusRingSm, checkboxClasses, className)}
-          id={id}
+          id={controlId}
           {...props}
           {...disabledProps}
           {...ariaProps}
@@ -53,7 +55,7 @@ export const CheckboxDefault = React.forwardRef<
                 !isDisabled && 'cursor-pointer',
                 isDisabled && 'pointer-events-none cursor-not-allowed',
               )}
-              htmlFor={id}
+              htmlFor={controlId}
               id={labelId}
             >
               {label}
@@ -65,7 +67,7 @@ export const CheckboxDefault = React.forwardRef<
                 !isDisabled && 'cursor-pointer',
                 isDisabled && 'pointer-events-none cursor-not-allowed',
               )}
-              htmlFor={id}
+              htmlFor={controlId}
             >
               <span className="inline-block pt-1 text-sm text-muted-foreground" id={descriptionId}>
                 {description}

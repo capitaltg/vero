@@ -2,7 +2,7 @@ import { FormItem } from '@/components/FormItem';
 import { expectNoViolations } from '@/test/utils';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { MultiSelect } from './MultiSelect';
@@ -409,5 +409,85 @@ describe('MultiSelect', () => {
       render(<Fixture />);
       expect(getTrigger()).toHaveAttribute('aria-haspopup', 'listbox');
     });
+  });
+});
+
+describe('MultiSelect form validation', () => {
+  type FormProps = Pick<ComponentProps<typeof MultiSelect>, 'name' | 'required' | 'isDisabled'>;
+
+  const FormFixture = ({ initialValue, ...props }: FormProps & FixtureProps) => {
+    const [value, setValue] = useState(initialValue ?? []);
+    return (
+      <form aria-label="Frameworks form">
+        <MultiSelect
+          aria-label="Frameworks (required)"
+          options={options}
+          value={value}
+          onChange={setValue}
+          {...props}
+        />
+      </form>
+    );
+  };
+
+  const form = () => screen.getByRole('form', { name: 'Frameworks form' }) as HTMLFormElement;
+  const input = () => form().querySelector('input')!;
+
+  it('requires a selection and submits the chosen values under one name', async () => {
+    const user = userEvent.setup();
+    render(<FormFixture required name="frameworks" />);
+    expect(form().checkValidity()).toBe(false);
+    expect(input().validity.valueMissing).toBe(true);
+
+    await user.click(getTrigger());
+    await user.click(screen.getByRole('option', { name: /React/ }));
+    await user.click(screen.getByRole('option', { name: /Vue/ }));
+    expect(form().checkValidity()).toBe(true);
+    expect(new FormData(form()).getAll('frameworks')).toEqual(['react,vue']);
+
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Remove React' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Vue' }));
+    expect(form().checkValidity()).toBe(false);
+  });
+
+  it('keeps the validation input outside the tab order and sends focus to the trigger', () => {
+    render(<FormFixture required />);
+    expect(input()).toHaveAttribute('aria-hidden', 'true');
+    expect(input()).toHaveAttribute('tabindex', '-1');
+    expect(input()).not.toHaveAttribute('name');
+    expect(getTrigger()).not.toHaveAttribute('aria-required');
+
+    input().focus();
+    expect(getTrigger()).toHaveFocus();
+    expect(form().checkValidity()).toBe(false);
+    expect([...new FormData(form()).keys()]).toHaveLength(0);
+  });
+
+  it('preserves submitted option values containing line breaks', () => {
+    const value = 'first\nsecond';
+    render(<FormFixture required initialValue={[value, 'vue']} name="frameworks" />);
+    expect(form().checkValidity()).toBe(true);
+    expect(input()).toBeRequired();
+    expect(input()).not.toHaveAttribute('name');
+    expect(new FormData(form()).getAll('frameworks')).toEqual([value + ',vue']);
+  });
+  it('keeps optional values and disabled values on the existing hidden-input path', () => {
+    const { rerender } = render(<FormFixture name="frameworks" />);
+    expect(input()).toHaveAttribute('type', 'hidden');
+    expect(form().checkValidity()).toBe(true);
+    expect(new FormData(form()).getAll('frameworks')).toEqual(['']);
+
+    rerender(<FormFixture isDisabled required name="frameworks" />);
+    expect(input()).toHaveAttribute('type', 'hidden');
+    expect(form().checkValidity()).toBe(true);
+    expect(getTrigger()).toHaveAttribute('aria-disabled', 'true');
+    expect(new FormData(form()).getAll('frameworks')).toEqual(['']);
+
+    rerender(
+      <FormFixture key="selected" isDisabled required initialValue={['vue']} name="frameworks" />,
+    );
+    expect(form().checkValidity()).toBe(true);
+    expect(new FormData(form()).getAll('frameworks')).toEqual(['vue']);
   });
 });

@@ -48,14 +48,12 @@ export interface MultiSelectProps
    */
   isDisabled?: boolean;
   /**
-   * The name of a hidden input that holds the selected values, joined with commas, so
-   * they're submitted with a form.
+   * The field name for the selected values, submitted as a comma-separated string.
    */
   name?: string;
   /**
-   * Adds `required` to the hidden input. Browsers don't validate hidden inputs, so this
-   * doesn't stop a form from submitting, and the trigger doesn't get `aria-required`.
-   * Check the value yourself, and show the requirement and any error with `FormItem`.
+   * When enabled, blocks native form submission until there is a selection.
+   * Show “(required)” in the label because the button role doesn't support `aria-required`.
    */
   required?: boolean;
   /**

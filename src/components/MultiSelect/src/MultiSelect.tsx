@@ -1,3 +1,4 @@
+import { FormValueInput } from '@/components/internal/FormValueInput';
 import { useAriaDisabled } from '@/hooks';
 import { styles } from '@/lib/styles';
 import { cn } from '@/lib/utils';
@@ -51,6 +52,10 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     const disabledProps = useAriaDisabled({ isDisabled });
     const triggerRef = useRef<HTMLDivElement | null>(null);
     const removeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+    const formValue = value.join(',');
+    const validate = required && !isDisabled;
+    // A text input strips line breaks. Keep the original submission value for these options.
+    const needsHiddenValue = validate && /[\r\n]/.test(formValue);
 
     // Handle autoFocus
     useEffect(() => {
@@ -159,10 +164,14 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     };
 
     return (
-      <>
-        {name || required ? (
-          <input name={name} required={required} type="hidden" value={value.join(',')} />
-        ) : null}
+      <div className="vero-multi-select relative">
+        <FormValueInput
+          controlRef={triggerRef}
+          name={needsHiddenValue ? undefined : name}
+          required={validate}
+          value={needsHiddenValue ? 'selected' : formValue}
+        />
+        {needsHiddenValue && name ? <input name={name} type="hidden" value={formValue} /> : null}
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             {/* Using div instead of button to avoid invalid button nesting (remove buttons are inside) */}
@@ -179,7 +188,6 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
               aria-expanded={open}
               aria-haspopup="listbox"
               className={cn(
-                'vero-multi-select',
                 styles.button,
                 buttonVariants({ variant: 'input' }),
                 styles.focusRing,
@@ -248,7 +256,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             </Command>
           </PopoverContent>
         </Popover>
-      </>
+      </div>
     );
   },
 );

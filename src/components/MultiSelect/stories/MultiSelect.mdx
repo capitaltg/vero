@@ -133,12 +133,14 @@ import * as MultiSelectStories from './MultiSelect.stories';
   label's id. `FormItem` gives a string label the id `form-item-{id}-label`:
 
   ```tsx
-  <FormItem hintText="Select all that apply." label="Topics">
+  <FormItem elementId="topics" hintText="Select all that apply." label="Topics (required)">
     <MultiSelect
       aria-labelledby="form-item-topics-label"
       id="topics"
+      name="topics"
       onChange={setTopics}
       options={topics}
+      required
       value={selected}
     />
   </FormItem>
@@ -149,11 +151,10 @@ import * as MultiSelectStories from './MultiSelect.stories';
   say which options are chosen ([#247](https://github.com/capitaltg/vero/issues/247)), and the
   remove buttons are nested inside the trigger, where some screen readers may not reach them
   ([#248](https://github.com/capitaltg/vero/issues/248)).
-- **Validate a required multi-select yourself.** `required` doesn't stop the form from submitting,
-  and the trigger isn't marked required
-  ([#245](https://github.com/capitaltg/vero/issues/245)). Show the requirement in the label, check
-  the value on submit, and show the error with `FormItem`'s `errorText`, which sets
-  `aria-describedby` and `aria-invalid`.
+- **Show “(required)” in the label.** An enabled `required` multi-select blocks native form
+  submission until a selection is made and moves focus to the trigger on invalid submission.
+  The button role does not support `aria-required`. Use `FormItem`'s `errorText` to associate
+  any custom error with the trigger.
 - **Ignore changes while disabled.** For now, keyboard users can still remove chips from a disabled
   multi-select ([#250](https://github.com/capitaltg/vero/issues/250)), so don't update your state
   in `onChange` while `isDisabled` is set.

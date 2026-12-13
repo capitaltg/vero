@@ -54,8 +54,9 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     const removeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
     const formValue = value.join(',');
     const validate = required && !isDisabled;
-    // A text input strips line breaks. Keep the original submission value for these options.
-    const needsHiddenValue = validate && /[\r\n]/.test(formValue);
+    // A text input treats an empty string as missing and strips line breaks.
+    const needsHiddenValue =
+      validate && value.length > 0 && (formValue === '' || /[\r\n]/.test(formValue));
 
     // Handle autoFocus
     useEffect(() => {

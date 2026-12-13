@@ -413,15 +413,20 @@ describe('MultiSelect', () => {
 });
 
 describe('MultiSelect form validation', () => {
-  type FormProps = Pick<ComponentProps<typeof MultiSelect>, 'name' | 'required' | 'isDisabled'>;
+  type FormProps = Pick<ComponentProps<typeof MultiSelect>, 'name' | 'required' | 'isDisabled'> &
+    Partial<Pick<ComponentProps<typeof MultiSelect>, 'options'>>;
 
-  const FormFixture = ({ initialValue, ...props }: FormProps & FixtureProps) => {
+  const FormFixture = ({
+    initialValue,
+    options: choices = options,
+    ...props
+  }: FormProps & FixtureProps) => {
     const [value, setValue] = useState(initialValue ?? []);
     return (
       <form aria-label="Frameworks form">
         <MultiSelect
           aria-label="Frameworks (required)"
-          options={options}
+          options={choices}
           value={value}
           onChange={setValue}
           {...props}
@@ -449,6 +454,27 @@ describe('MultiSelect form validation', () => {
     await user.click(screen.getByRole('button', { name: 'Remove React' }));
     await user.click(screen.getByRole('button', { name: 'Remove Vue' }));
     expect(form().checkValidity()).toBe(false);
+  });
+
+  it('distinguishes selecting an empty-string option from selecting nothing', async () => {
+    const user = userEvent.setup();
+    render(
+      <FormFixture required name="frameworks" options={[{ value: '', label: 'No framework' }]} />,
+    );
+    expect(form().checkValidity()).toBe(false);
+    expect([...new FormData(form())]).toEqual([['frameworks', '']]);
+
+    await user.click(getTrigger());
+    await user.click(screen.getByRole('option', { name: 'No framework' }));
+    await user.keyboard('{Escape}');
+    expect(form().checkValidity()).toBe(true);
+    expect(input()).toBeRequired();
+    expect(input()).not.toHaveAttribute('name');
+    expect([...new FormData(form())]).toEqual([['frameworks', '']]);
+
+    await user.click(screen.getByRole('button', { name: 'Remove No framework' }));
+    expect(form().checkValidity()).toBe(false);
+    await waitFor(() => expect(getTrigger()).toHaveFocus());
   });
 
   it('keeps the validation input outside the tab order and sends focus to the trigger', () => {

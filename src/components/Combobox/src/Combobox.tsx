@@ -8,10 +8,12 @@ import {
   CommandList,
 } from '@/components/Command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/Popover';
+import { FormValueInput } from '@/components/internal/FormValueInput';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
+import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import { Check, ChevronsUpDown } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ComboboxProps } from '../types';
 
 /** Default filter: case-insensitive substring match on label and value (like Autocomplete). */
@@ -52,21 +54,26 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
     ref,
   ) => {
     const [open, setOpen] = useState(false);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const composedRef = useComposedRefs(ref, triggerRef);
+    const validatesSelection = required === true && !isDisabled;
     const resolvedZIndex = getZIndex('dropdown', zIndex);
 
     return (
-      <>
-        {name || required ? (
-          <input name={name} required={required} type="hidden" value={value} />
-        ) : null}
+      <div className="vero-combobox relative">
+        <FormValueInput
+          controlRef={triggerRef}
+          name={name}
+          required={validatesSelection}
+          value={value}
+        />
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button
-              ref={ref}
+              ref={composedRef}
               aria-expanded={open}
               autoFocus={autoFocus}
               className={cn(
-                'vero-combobox',
                 'w-full justify-between px-3',
                 !value && 'text-muted-foreground',
                 className,
@@ -116,7 +123,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             </Command>
           </PopoverContent>
         </Popover>
-      </>
+      </div>
     );
   },
 );

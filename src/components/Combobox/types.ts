@@ -54,14 +54,12 @@ export interface ComboboxProps
    */
   isDisabled?: boolean;
   /**
-   * The name of a hidden input that holds the selected value, so it's submitted with a
-   * form.
+   * The name used to submit the selected value with a form.
    */
   name?: string;
   /**
-   * Adds `required` to the hidden input. Browsers don't validate hidden inputs, so this
-   * doesn't stop a form from submitting, and the trigger doesn't get `aria-required`.
-   * Check the value yourself, and show the requirement and any error with `FormItem`.
+   * Requires a selection before an enabled combobox can submit a form. Mark the visible
+   * label as required, for example with `FormItem`.
    */
   required?: boolean;
   /**

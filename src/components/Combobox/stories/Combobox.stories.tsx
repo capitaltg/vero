@@ -9,6 +9,8 @@ import { ComboboxFiltering } from '../demos/ComboboxFiltering';
 import sourceCodeFiltering from '../demos/ComboboxFiltering.tsx?raw';
 import { ComboboxMinWidthPopover } from '../demos/ComboboxMinWidthPopover';
 import sourceCodeMinWidthPopover from '../demos/ComboboxMinWidthPopover.tsx?raw';
+import { ComboboxWithNativeValidation } from '../demos/ComboboxWithNativeValidation';
+import sourceCodeWithNativeValidation from '../demos/ComboboxWithNativeValidation.tsx?raw';
 import { ComboboxWithValue } from '../demos/ComboboxWithValue';
 import sourceCodeWithValue from '../demos/ComboboxWithValue.tsx?raw';
 import { Combobox } from '../src/Combobox';
@@ -300,6 +302,23 @@ export const MinWidthPopover: Story = {
       },
       source: {
         code: sourceCodeMinWidthPopover,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+export const WithNativeValidation: Story = {
+  render: () => <ComboboxWithNativeValidation />,
+  args: Playground.args,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Activate Save with no selection and check that focus returns to Framework. Choose an option and activate Save again to see the submitted value.',
+      },
+      source: {
+        code: sourceCodeWithNativeValidation,
         language: 'tsx',
       },
     },

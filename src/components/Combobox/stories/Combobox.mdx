@@ -144,11 +144,9 @@ import * as ComboboxStories from './Combobox.stories';
 
   Where screen reader users are a priority, prefer Autocomplete or Select.
 
-- **Validate a required combobox yourself.** `required` doesn't stop the form from submitting, and
-  the trigger isn't marked required
-  ([#245](https://github.com/capitaltg/vero/issues/245)). Show the requirement in the label, check
-  the value on submit, and show the error with `FormItem`'s `errorText`, which sets
-  `aria-describedby` and `aria-invalid`.
+- **Mark required fields in the visible label.** `required` blocks a native form submission when
+  the enabled combobox has no selection and moves keyboard focus back to the trigger. Use
+  `FormItem`'s `errorText` for application validation messages.
 - **Tell keyboard users how to leave the list** if they're likely to be new to it. For now, Tab
   doesn't close the open list or move on; Escape or choosing an option does
   ([#253](https://github.com/capitaltg/vero/issues/253)).
@@ -157,7 +155,9 @@ import * as ComboboxStories from './Combobox.stories';
   ([#252](https://github.com/capitaltg/vero/issues/252)).
 - **Test it in your page.** Run the
   [USWDS combo box accessibility tests](https://designsystem.digital.gov/components/combo-box/accessibility-tests/)
-  on your own form, including a screen reader pass.
+  on your own form, including a screen reader pass. For a public test page, a separate
+  [temporary Chrome session](https://cloudbrowser.tv/browser-sandbox) lets reviewers repeat the
+  keyboard check with a fresh browser profile.
 
 </DocsA11yCard>
 

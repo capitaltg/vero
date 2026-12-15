@@ -3,7 +3,7 @@ import { expectNoViolations } from '@/test/utils';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { MultiSelect } from './MultiSelect';
 
@@ -333,6 +333,27 @@ describe('MultiSelect', () => {
       await user.click(getTrigger());
 
       expect(screen.queryByPlaceholderText('Search frameworks...')).not.toBeInTheDocument();
+    });
+
+    it('keeps selected chips visible but skips their remove buttons when disabled', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(
+        <>
+          <MultiSelect isDisabled options={options} value={['react', 'vue']} onChange={onChange} />
+          <button type="button">Continue</button>
+        </>,
+      );
+
+      expect(screen.getByText('React')).toBeVisible();
+      expect(screen.getByText('Vue')).toBeVisible();
+      await user.tab();
+      expect(getTrigger()).toHaveFocus();
+      await user.tab();
+      await user.keyboard('{Enter}');
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus();
+      expect(screen.queryByRole('button', { name: 'Remove React' })).not.toBeInTheDocument();
     });
 
     it('has aria-disabled set when disabled', () => {

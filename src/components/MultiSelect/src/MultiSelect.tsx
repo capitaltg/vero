@@ -62,6 +62,8 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     // Remove a chip and shift focus to adjacent chip or trigger
     const handleRemove = useCallback(
       (index: number) => {
+        if (isDisabled) return;
+
         const newValue = value.filter((_, i) => i !== index);
         onChange(newValue);
         // Defer focus until after React re-renders the chip list
@@ -77,7 +79,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
           }
         });
       },
-      [value, onChange],
+      [value, onChange, isDisabled],
     );
 
     // Close popover on Escape or Tab while focus is inside the dropdown
@@ -107,29 +109,31 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                 text-secondary-foreground hover:text-secondary-foreground"
             >
               {label}
-              <button
-                ref={el => {
-                  removeButtonRefs.current[index] = el;
-                }}
-                aria-label={`Remove ${label}`}
-                className="ml-0.5 rounded-full opacity-50 transition-opacity hover:opacity-100
-                  focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary-400
-                  focus:ring-offset-1"
-                type="button"
-                onClick={evt => {
-                  evt.stopPropagation();
-                  handleRemove(index);
-                }}
-                onKeyDown={evt => {
-                  if (evt.key === 'Enter' || evt.key === ' ') {
-                    evt.preventDefault();
+              {isDisabled ? null : (
+                <button
+                  ref={el => {
+                    removeButtonRefs.current[index] = el;
+                  }}
+                  aria-label={`Remove ${label}`}
+                  className="ml-0.5 rounded-full opacity-50 transition-opacity hover:opacity-100
+                    focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary-400
+                    focus:ring-offset-1"
+                  type="button"
+                  onClick={evt => {
                     evt.stopPropagation();
                     handleRemove(index);
-                  }
-                }}
-              >
-                <X className="h-3 w-3" strokeWidth={3} />
-              </button>
+                  }}
+                  onKeyDown={evt => {
+                    if (evt.key === 'Enter' || evt.key === ' ') {
+                      evt.preventDefault();
+                      evt.stopPropagation();
+                      handleRemove(index);
+                    }
+                  }}
+                >
+                  <X className="h-3 w-3" strokeWidth={3} />
+                </button>
+              )}
             </div>
           ))}
         </div>

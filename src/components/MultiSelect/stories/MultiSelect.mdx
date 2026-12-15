@@ -114,11 +114,12 @@ import * as MultiSelectStories from './MultiSelect.stories';
 - **Keyboard:** Enter or Space opens the list and moves focus to the search field. Typing filters
   the list, and Up and Down Arrow move the highlight. Enter chooses or unchooses the highlighted
   option and keeps the list open. Escape or Tab closes it and returns focus to the trigger.
-- **Each chip has a remove button**, named "Remove" and the option's label. Tab reaches it, and
+- **Each chip has a remove button when enabled**, named "Remove" and the option's label. Tab reaches it, and
   Enter or Space removes the option. Focus then moves to the next chip, or to the trigger when
   none is left.
 - **When disabled the trigger stays focusable** and is marked `aria-disabled`, so screen reader
-  users can still find it. Clicks, Enter, Space and the arrow keys don't open it.
+  users can still find it. Clicks, Enter, Space and the arrow keys don't open it. Selected chips
+  stay visible without remove buttons.
 - **Focus is visible** on the trigger and on each remove button, including in Windows High
   Contrast mode.
 - **Contrast:** the trigger's border is 6.7:1 against white, chip text 13.8:1 and the remove icon
@@ -154,9 +155,6 @@ import * as MultiSelectStories from './MultiSelect.stories';
   ([#245](https://github.com/capitaltg/vero/issues/245)). Show the requirement in the label, check
   the value on submit, and show the error with `FormItem`'s `errorText`, which sets
   `aria-describedby` and `aria-invalid`.
-- **Ignore changes while disabled.** For now, keyboard users can still remove chips from a disabled
-  multi-select ([#250](https://github.com/capitaltg/vero/issues/250)), so don't update your state
-  in `onChange` while `isDisabled` is set.
 - **Expect weak cues in the list.** For now, the empty boxes next to unchosen options are 2.3:1
   against white, below the 3:1 WCAG requires
   ([#251](https://github.com/capitaltg/vero/issues/251)), and the highlighted option looks the same

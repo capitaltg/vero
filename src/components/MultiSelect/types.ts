@@ -44,7 +44,8 @@ export interface MultiSelectProps
   zIndex?: number;
   /**
    * Disables the multi-select. The trigger stays focusable and is marked `aria-disabled`,
-   * so screen reader users can still find it, but it doesn't open. Defaults to `false`.
+   * so screen reader users can still find it, but it doesn't open and selected chips cannot be
+   * removed. Defaults to `false`.
    */
   isDisabled?: boolean;
   /**

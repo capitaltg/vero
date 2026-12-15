@@ -16,10 +16,19 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '../../Popover';
 import { MultiSelectProps } from '../types';
 
+/** Match labels and stored values like Combobox. */
+function filterOption(value: string, search: string, keywords: string[] = []): number {
+  const query = search.toLowerCase().trim();
+  return value.toLowerCase().includes(query) ||
+    keywords.some(keyword => keyword.toLowerCase().includes(query))
+    ? 1
+    : 0;
+}
+
 /**
  * A searchable multi-select: a trigger showing the selected options as removable chips,
  * which opens a popover with a search field and a list of options. The search matches each
- * option's `value`, not its label. The trigger is a `div` with `role="button"`, which a
+ * option's label and stored `value`. The trigger is a `div` with `role="button"`, which a
  * `<label for>` can't name, so pass `aria-labelledby` with the label's id, or
  * `aria-label`. A `FormItem` with a string label gives the label the id
  * `form-item-{id}-label`.
@@ -208,7 +217,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             className={cn('min-w-[--radix-popover-trigger-width] px-0 py-0', popoverClassName)}
             zIndex={resolvedZIndex}
           >
-            <Command onKeyDown={handleCommandKeyDown}>
+            <Command filter={filterOption} onKeyDown={handleCommandKeyDown}>
               <CommandInput placeholder={searchPlaceholder} />
               <CommandList className={cn('max-h-[16.5rem] overflow-y-auto', listClassName)}>
                 <CommandEmpty>{emptyMessage}</CommandEmpty>
@@ -216,6 +225,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                   {options.map(option => (
                     <CommandItem
                       key={option.value}
+                      keywords={[option.label]}
                       value={option.value}
                       onSelect={() => {
                         onChange(

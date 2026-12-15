@@ -179,6 +179,26 @@ describe('MultiSelect', () => {
         expect(screen.queryByRole('option', { name: /Angular/ })).not.toBeInTheDocument();
       });
     });
+
+    it.each(['MeXi', 'MX'])('finds a country by label or value for %s', async query => {
+      const user = userEvent.setup();
+      render(
+        <MultiSelect
+          options={[
+            { value: 'ca', label: 'Canada' },
+            { value: 'mx', label: 'Mexico' },
+          ]}
+          value={[]}
+          onChange={() => undefined}
+        />,
+      );
+
+      await user.click(getTrigger());
+      await user.type(await screen.findByPlaceholderText('Search items...'), query);
+
+      expect(await screen.findByRole('option', { name: 'Mexico' })).toBeInTheDocument();
+      expect(screen.queryByRole('option', { name: 'Canada' })).not.toBeInTheDocument();
+    });
   });
 
   describe('Keyboard accessibility (508 compliance)', () => {

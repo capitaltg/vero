@@ -1,7 +1,7 @@
 import { HTMLAttributes } from 'react';
 
 export interface MultiSelectOption {
-  /** The value stored in the `value` array. The search matches this, not the label. */
+  /** The value stored in the `value` array. Search matches both the value and the label. */
   value: string;
   /** The text shown in the list and on the selected chip. */
   label: string;

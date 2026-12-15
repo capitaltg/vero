@@ -140,7 +140,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
         <header
           ref={ref}
           className={cn(navbarVariants({ sticky }), className)}
-          style={sticky ? { zIndex: getZIndex('dropdown'), ...style } : style}
+          style={sticky ? { zIndex: getZIndex('navbar'), ...style } : style}
           {...props}
         >
           <div className={cn('vero-navbar-container', navbarContainerClasses, containerClassName)}>
@@ -408,7 +408,7 @@ const NavbarNav = React.forwardRef<HTMLElement, NavbarNavProps>(
           id={navId}
           {...props}
           // Open on a small screen, the panel fills the screen below the bar.
-          style={modal ? { ...style, top: panelTop, zIndex: getZIndex('dropdown') } : style}
+          style={modal ? { zIndex: getZIndex('navbar'), ...style, top: panelTop } : style}
         >
           <ul
             ref={listRef}

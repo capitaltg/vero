@@ -6,7 +6,7 @@ import { Meta } from '@storybook/blocks';
 
 Sets global z-index defaults for any or all overlay types. Call this once during app initialization, before any components render.
 
-All overlay components in Vero (`Select`, `Combobox`, `Popover`, `Tooltip`, `Dialog`, `DropdownButton`) use a shared z-index system configured through these functions.
+All overlay components in Vero (`Select`, `Combobox`, `Popover`, `Tooltip`, `Dialog`, `DropdownButton`) and the sticky `Navbar` use a shared z-index system configured through these functions.
 
 ## Parameters
 
@@ -28,7 +28,8 @@ All overlay components in Vero (`Select`, `Combobox`, `Popover`, `Tooltip`, `Dia
       </td>
       <td>
         An object with any subset of the z-index keys (<code>popover</code>, <code>tooltip</code>,{' '}
-        <code>overlay</code>, <code>dialog</code>, <code>dropdown</code>) mapped to number values.
+        <code>overlay</code>, <code>dialog</code>, <code>dropdown</code>, <code>navbar</code>)
+        mapped to number values.
       </td>
     </tr>
   </tbody>
@@ -45,27 +46,63 @@ All overlay components in Vero (`Select`, `Combobox`, `Popover`, `Tooltip`, `Dia
   </thead>
   <tbody>
     <tr>
-      <td><code>popover</code></td>
-      <td><code>50</code></td>
+      <td>
+        <code>popover</code>
+      </td>
+      <td>
+        <code>50</code>
+      </td>
     </tr>
     <tr>
-      <td><code>tooltip</code></td>
-      <td><code>50</code></td>
+      <td>
+        <code>tooltip</code>
+      </td>
+      <td>
+        <code>50</code>
+      </td>
     </tr>
     <tr>
-      <td><code>overlay</code></td>
-      <td><code>50</code></td>
+      <td>
+        <code>overlay</code>
+      </td>
+      <td>
+        <code>50</code>
+      </td>
     </tr>
     <tr>
-      <td><code>dialog</code></td>
-      <td><code>50</code></td>
+      <td>
+        <code>dialog</code>
+      </td>
+      <td>
+        <code>50</code>
+      </td>
     </tr>
     <tr>
-      <td><code>dropdown</code></td>
-      <td><code>50</code></td>
+      <td>
+        <code>dropdown</code>
+      </td>
+      <td>
+        <code>50</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>navbar</code>
+      </td>
+      <td>
+        <code>40</code>
+      </td>
     </tr>
   </tbody>
 </table>
+
+The overlay types share `50`. Menus, popovers and tooltips render at the end of the page, so
+when one opens from inside a `Dialog` it comes after the dialog and draws over it. Keep
+`dropdown`, `popover` and `tooltip` at or above `dialog` if you change them, or those lists
+will open behind the dialog.
+
+`navbar` sits below the overlays, so they open over a sticky navbar, and above the `10` and `20`
+that page content commonly uses.
 
 ## Example
 
@@ -73,9 +110,10 @@ All overlay components in Vero (`Select`, `Combobox`, `Popover`, `Tooltip`, `Dia
 import { configureZIndex } from '@capitaltg/vero';
 
 configureZIndex({
-  popover: 1000,
-  tooltip: 2000,
+  popover: 3000,
+  tooltip: 3000,
   dialog: 3000,
-  dropdown: 1500,
+  dropdown: 3000,
+  navbar: 900,
 });
 ```

@@ -115,6 +115,7 @@ It follows the [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/p
 - **Focus stays inside.** Tab and Shift+Tab cycle through the dialog's controls, and the rest of the
   page is hidden from screen readers (`aria-hidden`).
 - **Escape closes it**, as do the close button and a click outside.
+- **Long content scrolls inside the dialog** on short screens or at high zoom.
 - **Focus returns to the trigger** when it closes, however it closes.
 - **The close button is a native button named "Close"**, with a focus ring. Its icon is 6.6:1
   against the dialog's background.
@@ -139,9 +140,6 @@ It follows the [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/p
   users expect it to close the dialog.
 - **Send focus somewhere sensible if the trigger is gone** when the dialog closes, such as after
   deleting the row that opened it. Use `onCloseAutoFocus` to move it.
-- **Keep the content short enough to fit the screen.** For now, a dialog taller than the viewport is
-  cut off and can't be scrolled, which also happens when users zoom in
-  ([#237](https://github.com/capitaltg/vero/issues/237)).
 - **Keep `modal` at its default (`true`).** A non-modal dialog doesn't hide the rest of the page
   from screen readers.
 - **Test it in your page.** Run the

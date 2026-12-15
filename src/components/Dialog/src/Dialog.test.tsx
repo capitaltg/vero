@@ -12,6 +12,22 @@ import { DialogTitle } from './DialogTitle';
 
 describe('Dialog', () => {
   describe('Accessibility', () => {
+    it('limits dialog height and allows overflowing content to scroll', () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogTitle>Long dialog</DialogTitle>
+            <DialogDescription>Content stays reachable on short screens.</DialogDescription>
+          </DialogContent>
+        </Dialog>,
+      );
+
+      expect(screen.getByRole('dialog', { name: 'Long dialog' })).toHaveClass(
+        'max-h-[calc(100dvh-2rem)]',
+        'overflow-y-auto',
+      );
+    });
+
     it('moves focus to the first interactable element when opened', async () => {
       const user = userEvent.setup();
 

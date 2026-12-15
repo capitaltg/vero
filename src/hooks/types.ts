@@ -1,5 +1,7 @@
 export type UseAriaDisabledOptions = {
   isDisabled?: boolean;
+  /** Let a composite widget handle directional focus keys without enabling activation. */
+  allowNavigationKeys?: boolean;
 };
 
 // When disabled, override all relevant events to block interaction

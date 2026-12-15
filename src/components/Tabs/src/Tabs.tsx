@@ -43,8 +43,8 @@ TabsList.displayName = 'TabsList';
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   TabsTriggerProps
->(({ className, isDisabled, ...props }, ref) => {
-  const disabledProps = useAriaDisabled({ isDisabled });
+>(({ className, isDisabled, onFocus, ...props }, ref) => {
+  const disabledProps = useAriaDisabled({ isDisabled, allowNavigationKeys: true });
   return (
     <TabsPrimitive.Trigger
       ref={ref}
@@ -58,6 +58,11 @@ const TabsTrigger = React.forwardRef<
       )}
       {...props}
       {...disabledProps}
+      onFocus={event => {
+        onFocus?.(event);
+        // Radix automatically activates focused tabs unless this event is canceled.
+        if (isDisabled) event.preventDefault();
+      }}
     />
   );
 });

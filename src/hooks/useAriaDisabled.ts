@@ -1,6 +1,17 @@
 import { useCallback } from 'react';
 import { UseAriaDisabledOptions, UseAriaDisabledReturn } from './types';
 
+const navigationKeys = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'Home',
+  'End',
+  'PageUp',
+  'PageDown',
+]);
+
 /**
  * Hook for handling disabled state in interactive components.
  *
@@ -16,6 +27,7 @@ import { UseAriaDisabledOptions, UseAriaDisabledReturn } from './types';
  */
 export function useAriaDisabled({
   isDisabled = false,
+  allowNavigationKeys = false,
 }: UseAriaDisabledOptions = {}): UseAriaDisabledReturn {
   const handleMouseEvent = useCallback(
     (evt: React.MouseEvent) => {
@@ -58,11 +70,14 @@ export function useAriaDisabled({
         if (evt.key === 'Escape') {
           return;
         }
+        if (allowNavigationKeys && navigationKeys.has(evt.key)) {
+          return;
+        }
         evt.preventDefault();
         evt.stopPropagation();
       }
     },
-    [isDisabled],
+    [isDisabled, allowNavigationKeys],
   );
 
   const handleFormEvent = useCallback(

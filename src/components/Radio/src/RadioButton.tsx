@@ -15,7 +15,7 @@ export const RadioButton = React.forwardRef<
     { id, label, description, isChecked, isDisabled, className, 'aria-label': ariaLabel, ...props },
     ref,
   ) => {
-    const disabledProps = useAriaDisabled({ isDisabled });
+    const disabledProps = useAriaDisabled({ isDisabled, allowNavigationKeys: true });
     const { ariaProps, labelId, descriptionId } = useAriaLabelled({
       label,
       description,

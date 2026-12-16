@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogTrigger } from './Dialog';
 import { DialogDescription } from './DialogDescription';
 import { DialogFooter } from './DialogFooter';
 import { DialogHeader } from './DialogHeader';
+import { DialogOverlay } from './DialogOverlay';
 import { DialogTitle } from './DialogTitle';
 
 describe('Dialog', () => {
@@ -141,6 +142,29 @@ describe('Dialog', () => {
 
       expect(screen.getByRole('button', { name: 'Primary action' })).toHaveFocus();
       expect(screen.getByRole('button', { name: 'Close' })).not.toHaveFocus();
+    });
+  });
+
+  describe('Stacking', () => {
+    it('keeps the content z-index when style is passed', () => {
+      render(
+        <Dialog open>
+          <DialogContent style={{ maxWidth: 300 }} zIndex={77}>
+            <DialogTitle>Title</DialogTitle>
+            <DialogDescription>Description</DialogDescription>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(screen.getByRole('dialog')).toHaveStyle({ zIndex: '77', maxWidth: '300px' });
+    });
+
+    it('keeps the overlay z-index when style is passed', () => {
+      render(
+        <Dialog open>
+          <DialogOverlay data-testid="overlay" style={{ opacity: 0.5 }} zIndex={66} />
+        </Dialog>,
+      );
+      expect(screen.getByTestId('overlay')).toHaveStyle({ zIndex: '66', opacity: '0.5' });
     });
   });
 

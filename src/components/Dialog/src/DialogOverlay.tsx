@@ -11,7 +11,7 @@ import { DialogOverlayProps } from '../types';
 const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,
   DialogOverlayProps
->(({ className, zIndex, ...props }, ref) => {
+>(({ className, zIndex, style, ...props }, ref) => {
   const resolvedZIndex = getZIndex('overlay', zIndex);
 
   return (
@@ -22,7 +22,7 @@ const DialogOverlay = React.forwardRef<
         data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0`,
         className,
       )}
-      style={{ zIndex: resolvedZIndex, ...props.style }}
+      style={{ zIndex: resolvedZIndex, ...style }}
       {...props}
     />
   );

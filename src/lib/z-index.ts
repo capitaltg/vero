@@ -29,16 +29,15 @@ let zIndexConfig: ZIndexConfig = { ...DEFAULT_Z_INDEX };
  * ```tsx
  * import { configureZIndex } from '@capitaltg/vero';
  *
- * // Set custom z-index values for your app
- * // Keep dropdown, popover and tooltip at or above dialog: they render after the
- * // dialog, so equal values put them on top when they open inside one.
+ * // Menus and popovers render at the end of <body>, not inside the Dialog they open
+ * // from, so keep `dropdown` and `popover` at or above `dialog`.
  * configureZIndex({
- *   popover: 3000,
- *   tooltip: 3000,
- *   overlay: 3000,
- *   dialog: 3000,
- *   dropdown: 3000,
  *   navbar: 900,
+ *   overlay: 1000,
+ *   dialog: 1000,
+ *   dropdown: 1100,
+ *   popover: 1100,
+ *   tooltip: 1200,
  * });
  * ```
  */

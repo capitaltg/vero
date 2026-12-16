@@ -144,6 +144,24 @@ describe('Dialog', () => {
     });
   });
 
+  describe('Layout', () => {
+    it('caps its height at the viewport and scrolls, so tall content stays reachable', () => {
+      render(
+        <Dialog open>
+          <DialogContent>
+            <DialogTitle>Title</DialogTitle>
+            <DialogDescription>Description</DialogDescription>
+          </DialogContent>
+        </Dialog>,
+      );
+      // Layout isn't computed in tests; the browser check is in the PR. This guards the classes.
+      expect(screen.getByRole('dialog')).toHaveClass(
+        'max-h-[calc(100dvh-2rem)]',
+        'overflow-y-auto',
+      );
+    });
+  });
+
   describe('Nested popovers', () => {
     it('lets a Combobox option be selected inside a modal Dialog', async () => {
       const user = userEvent.setup();

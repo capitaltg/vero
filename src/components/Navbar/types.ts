@@ -14,7 +14,11 @@ export interface NavbarProps extends HTMLAttributes<HTMLElement> {
    * of your items fit on one line. Defaults to `md`.
    */
   collapseBelow?: 'sm' | 'md' | 'lg';
-  /** Keep the navbar pinned to the top of the viewport on scroll. Defaults to `false`. */
+  /**
+   * Keep the navbar pinned to the top of the viewport on scroll. Defaults to `false`. Its
+   * z-index is the `navbar` value from `configureZIndex`, which starts at `40`, so menus,
+   * popovers and dialogs open over it.
+   */
   sticky?: boolean;
   /**
    * Classes for the inner row that holds the navbar's parts. Use this to constrain its

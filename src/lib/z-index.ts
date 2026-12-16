@@ -14,6 +14,9 @@ const DEFAULT_Z_INDEX: ZIndexConfig = {
   overlay: 50,
   dialog: 50,
   dropdown: 50,
+  // Below the overlays, so menus, popovers and dialogs open over a sticky navbar, and
+  // above the 10 and 20 that components and apps use within page content.
+  navbar: 40,
 };
 
 // Global z-index configuration
@@ -26,13 +29,15 @@ let zIndexConfig: ZIndexConfig = { ...DEFAULT_Z_INDEX };
  * ```tsx
  * import { configureZIndex } from '@capitaltg/vero';
  *
- * // Set custom z-index values for your app
+ * // Menus and popovers render at the end of <body>, not inside the Dialog they open
+ * // from, so keep `dropdown` and `popover` at or above `dialog`.
  * configureZIndex({
- *   popover: 1000,
- *   tooltip: 2000,
- *   overlay: 2500,
- *   dialog: 3000,
- *   dropdown: 1500,
+ *   navbar: 900,
+ *   overlay: 1000,
+ *   dialog: 1000,
+ *   dropdown: 1100,
+ *   popover: 1100,
+ *   tooltip: 1200,
  * });
  * ```
  */

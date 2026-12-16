@@ -19,6 +19,7 @@ import { NavbarDropdown, NavbarDropdownItem } from './NavbarDropdown';
 import { NavbarProfile, NavbarProfileItem, NavbarProfileSeparator } from './NavbarProfile';
 import { NavbarNavProps } from '../types';
 import { getInitials } from './utils';
+import { configureZIndex, resetZIndexConfig } from '@/lib/z-index';
 
 const getMain = () => screen.getByRole('navigation', { name: 'Main' });
 
@@ -136,6 +137,44 @@ describe('Navbar', () => {
       const item = screen.getByRole('button', { name: 'Router link' });
       expect(item).toHaveClass('vero-navbar-link');
       expect(item).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('stacks a sticky navbar on the navbar layer, below the overlays', () => {
+      render(
+        <Navbar sticky>
+          <NavbarBrand href="/">Acme</NavbarBrand>
+        </Navbar>,
+      );
+      expect(screen.getByRole('banner')).toHaveStyle({ zIndex: '40' });
+    });
+
+    it('takes the sticky z-index from configureZIndex, and a style override over that', () => {
+      configureZIndex({ navbar: 900 });
+      try {
+        const { rerender } = render(
+          <Navbar sticky>
+            <NavbarBrand href="/">Acme</NavbarBrand>
+          </Navbar>,
+        );
+        expect(screen.getByRole('banner')).toHaveStyle({ zIndex: '900' });
+        rerender(
+          <Navbar sticky style={{ zIndex: 5 }}>
+            <NavbarBrand href="/">Acme</NavbarBrand>
+          </Navbar>,
+        );
+        expect(screen.getByRole('banner')).toHaveStyle({ zIndex: '5' });
+      } finally {
+        resetZIndexConfig();
+      }
+    });
+
+    it('leaves a navbar that is not sticky without a z-index', () => {
+      render(
+        <Navbar>
+          <NavbarBrand href="/">Acme</NavbarBrand>
+        </Navbar>,
+      );
+      expect(screen.getByRole('banner').style.zIndex).toBe('');
     });
 
     it('throws a helpful error outside a Navbar', () => {
@@ -427,6 +466,28 @@ describe('Navbar', () => {
           </main>
         </>,
       );
+
+    it('stacks the open panel on the navbar layer, unless style sets a z-index', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(
+        <Navbar>
+          <NavbarNav aria-label="Main">
+            <NavbarItem href="#">Home</NavbarItem>
+          </NavbarNav>
+        </Navbar>,
+      );
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      const panel = screen.getByRole('navigation', { name: 'Main' });
+      expect(panel).toHaveStyle({ zIndex: '40' });
+      rerender(
+        <Navbar>
+          <NavbarNav aria-label="Main" style={{ zIndex: 7 }}>
+            <NavbarItem href="#">Home</NavbarItem>
+          </NavbarNav>
+        </Navbar>,
+      );
+      expect(screen.getByRole('navigation', { name: 'Main' })).toHaveStyle({ zIndex: '7' });
+    });
 
     it('puts the menu button after the actions, as it appears', () => {
       renderWithPage();

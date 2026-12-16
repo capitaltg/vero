@@ -228,4 +228,14 @@ describe('Dialog', () => {
       });
     });
   });
+
+  describe('Layout', () => {
+    it('spaces the footer buttons both when stacked and in a row', () => {
+      render(<DialogFooter data-testid="footer" />);
+      // Layout isn't computed in tests; gap applies to the stacked column and the row alike.
+      const footer = screen.getByTestId('footer');
+      expect(footer).toHaveClass('flex-col-reverse', 'gap-2', 'sm:flex-row');
+      expect(footer).not.toHaveClass('sm:space-x-2');
+    });
+  });
 });

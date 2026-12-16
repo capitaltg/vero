@@ -144,6 +144,84 @@ describe('Dialog', () => {
     });
   });
 
+  describe('Scrolling focus into view', () => {
+    const renderLongDialog = () =>
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogTitle>Privacy notice</DialogTitle>
+            <DialogDescription>Read it before you continue.</DialogDescription>
+            <DialogFooter>
+              <Button>Cancel</Button>
+              <Button variant="primary">I agree</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>,
+      );
+
+    it('scrolls the first control into view when Tab wraps to it from the close button', async () => {
+      const user = userEvent.setup();
+      const scrollIntoView = vi
+        .spyOn(Element.prototype, 'scrollIntoView')
+        .mockImplementation(() => {});
+      renderLongDialog();
+      const close = screen.getByRole('button', { name: 'Close' });
+      const cancel = screen.getByRole('button', { name: 'Cancel' });
+
+      close.focus();
+      scrollIntoView.mockClear();
+      await user.tab();
+
+      expect(cancel).toHaveFocus();
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.contexts[0]).toBe(cancel);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+      scrollIntoView.mockRestore();
+    });
+
+    it('scrolls the close button into view when Shift+Tab wraps to it', async () => {
+      const user = userEvent.setup();
+      const scrollIntoView = vi
+        .spyOn(Element.prototype, 'scrollIntoView')
+        .mockImplementation(() => {});
+      renderLongDialog();
+      const close = screen.getByRole('button', { name: 'Close' });
+
+      screen.getByRole('button', { name: 'Cancel' }).focus();
+      scrollIntoView.mockClear();
+      await user.tab({ shift: true });
+
+      expect(close).toHaveFocus();
+      expect(scrollIntoView.mock.contexts.at(-1)).toBe(close);
+      scrollIntoView.mockRestore();
+    });
+
+    it("doesn't scroll when the dialog opens, so a tall dialog opens at its top", async () => {
+      const scrollIntoView = vi
+        .spyOn(Element.prototype, 'scrollIntoView')
+        .mockImplementation(() => {});
+      renderLongDialog();
+
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus());
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      scrollIntoView.mockRestore();
+    });
+
+    it('still calls an onFocus passed to DialogContent', async () => {
+      const onFocus = vi.fn();
+      render(
+        <Dialog defaultOpen>
+          <DialogContent onFocus={onFocus}>
+            <DialogTitle>Title</DialogTitle>
+            <DialogDescription>Description</DialogDescription>
+          </DialogContent>
+        </Dialog>,
+      );
+
+      await waitFor(() => expect(onFocus).toHaveBeenCalled());
+    });
+  });
+
   describe('Layout', () => {
     it('caps its height at the viewport and scrolls, so tall content stays reachable', () => {
       render(

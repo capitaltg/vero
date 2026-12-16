@@ -44,7 +44,8 @@ const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   TabsTriggerProps
 >(({ className, isDisabled, ...props }, ref) => {
-  const disabledProps = useAriaDisabled({ isDisabled });
+  // Tabs are navigated with the arrow keys; let focus move on from a disabled one.
+  const disabledProps = useAriaDisabled({ isDisabled, allowNavigationKeys: true });
   return (
     <TabsPrimitive.Trigger
       ref={ref}

@@ -122,8 +122,8 @@ import * as RadioGroupStories from './RadioGroup.stories';
 - **Each option gets a unique id**, built from the group's `id` and the option's `value`, so its
   label is linked to it and clicking the label selects it.
 - **Disabled options stay focusable** and are marked `aria-disabled`, so screen reader users can
-  still find them and hear that they're unavailable. Clicks and Space don't select them (but see
-  [#216](https://github.com/capitaltg/vero/issues/216)).
+  still find them and hear that they're unavailable. Clicks and Space don't select them, and the
+  arrow keys move on past them.
 - **`required` sets `aria-required`** on the group, so screen readers announce it.
 - **Contrast:** the unselected circle's border is 4.8:1 against white and the selected circle 6.7:1,
   above the 3:1 that WCAG requires for form controls.
@@ -154,9 +154,7 @@ import * as RadioGroupStories from './RadioGroup.stories';
   ([#200](https://github.com/capitaltg/vero/issues/200)). Groups built from `options` aren't
   affected.
 - **Avoid disabled options where you can.** Leave out an option that doesn't apply, or say in its
-  `description` why it's unavailable. For now, the arrow keys get stuck on a disabled radio, and
-  keyboard users can only leave it with Tab
-  ([#216](https://github.com/capitaltg/vero/issues/216)).
+  `description` why it's unavailable.
 - **Prefer the `default` style where keyboard users need to see focus.** For now, the `tile` and
   `button` styles show no focus indicator
   ([#198](https://github.com/capitaltg/vero/issues/198)).

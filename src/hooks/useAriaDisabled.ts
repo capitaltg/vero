@@ -10,12 +10,17 @@ import { UseAriaDisabledOptions, UseAriaDisabledReturn } from './types';
  *   - Uses aria-disabled for screen reader compatibility
  *   - Blocks text input, clipboard operations, and drag/drop when disabled
  *   - Allows focus events to maintain keyboard navigation accessibility
+ *   - With `allowNavigationKeys`, lets the arrow keys, Home and End through, so focus can
+ *     move on from a disabled radio or tab
  *
  * @param options - Configuration options
  * @returns Event handlers and ARIA attributes for disabled state
  */
+const NAVIGATION_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']);
+
 export function useAriaDisabled({
   isDisabled = false,
+  allowNavigationKeys = false,
 }: UseAriaDisabledOptions = {}): UseAriaDisabledReturn {
   const handleMouseEvent = useCallback(
     (evt: React.MouseEvent) => {
@@ -58,11 +63,15 @@ export function useAriaDisabled({
         if (evt.key === 'Escape') {
           return;
         }
+        // In a group navigated with the arrow keys (radios, tabs), let focus move on
+        if (allowNavigationKeys && NAVIGATION_KEYS.has(evt.key)) {
+          return;
+        }
         evt.preventDefault();
         evt.stopPropagation();
       }
     },
-    [isDisabled],
+    [isDisabled, allowNavigationKeys],
   );
 
   const handleFormEvent = useCallback(

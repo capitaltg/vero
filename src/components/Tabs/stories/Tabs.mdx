@@ -120,9 +120,8 @@ import * as TabsStories from './Tabs.stories';
 - **The panel is focusable**, so keyboard users can reach a panel that has no links or fields
   of its own.
 - **A disabled tab stays focusable** and is marked `aria-disabled`, so screen reader users can
-  still find it and hear that it's unavailable. Clicks, Enter and Space don't select it, and
-  the arrow keys move on past it (but see
-  [Your responsibility](#accessibility-your-responsibility) for `automatic` activation).
+  still find it and hear that it's unavailable. Clicks, Enter and Space don't select it, the
+  arrow keys move on past it, and with `automatic` activation focusing it doesn't select it.
 - **Focus is visible:** a 3px ring, 3.2:1 against white. In forced colors (Windows High
   Contrast) it shows as an outline.
 - **Contrast:** unselected labels are 5.3:1 against white, and the selected tab's white label
@@ -140,8 +139,6 @@ import * as TabsStories from './Tabs.stories';
   ```
 
 - **Name each tab after its panel's content**, so the tab makes sense when read on its own.
-- **Avoid `isDisabled` with `activationMode="automatic"` for now.** Arrowing onto a disabled tab
-  selects it and shows its panel ([#231](https://github.com/capitaltg/vero/issues/231)).
 - **Add a selected-tab cue other than the fill where users rely on Windows High Contrast
   mode.** In that mode the selected tab looks the same as the others
   ([#232](https://github.com/capitaltg/vero/issues/232)). An underline survives it, e.g.

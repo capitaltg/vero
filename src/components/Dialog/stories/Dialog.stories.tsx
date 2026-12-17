@@ -9,6 +9,8 @@ import { DialogDefault } from '../demos/DialogDefault';
 import sourceCodeDefault from '../demos/DialogDefault.tsx?raw';
 import { DialogInformationalOnly } from '../demos/DialogInformationalOnly';
 import sourceCodeInformationalOnly from '../demos/DialogInformationalOnly.tsx?raw';
+import { DialogLongContent } from '../demos/DialogLongContent';
+import sourceCodeLongContent from '../demos/DialogLongContent.tsx?raw';
 import { DialogWithCombobox } from '../demos/DialogWithCombobox';
 import sourceCodeWithCombobox from '../demos/DialogWithCombobox.tsx?raw';
 import { DialogWithDestructiveAction } from '../demos/DialogWithDestructiveAction';
@@ -108,6 +110,22 @@ export const InformationalOnly: Story = {
     docs: {
       source: {
         code: sourceCodeInformationalOnly,
+      },
+    },
+  },
+};
+
+/**
+ * A dialog with more content than fits on most screens.
+ * When the dialog is taller than the window, it stops 1rem from the top and bottom and scrolls.
+ * The title, close button and footer buttons scroll with the content.
+ */
+export const LongContent: Story = {
+  render: () => <DialogLongContent />,
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeLongContent,
       },
     },
   },

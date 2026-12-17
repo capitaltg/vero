@@ -6,7 +6,7 @@ import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import * as React from 'react';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { DialogContentProps } from '../types';
 import { DialogPortal } from './Dialog';
 import { DialogOverlay } from './DialogOverlay';
@@ -25,7 +25,7 @@ const OPEN_LAYER_SELECTOR = [
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, zIndex, style, onOpenAutoFocus, ...props }, ref) => {
+>(({ className, children, zIndex, style, onOpenAutoFocus, onFocus, ...props }, ref) => {
   const resolvedZIndex = getZIndex('dialog', zIndex);
 
   // A modal Dialog sets `pointer-events: none` on body, and each layer nested in it (Popover,
@@ -46,15 +46,38 @@ const DialogContent = React.forwardRef<
   }, []);
   const composedRef = useComposedRefs(ref, clearStalePointerEvents);
 
+  // Opening focuses the first control without scrolling, so a tall dialog opens at its top.
+  const isAutoFocusing = useRef(false);
+
   const handleOpenAutoFocus = useCallback(
     (event: Event) => {
       onOpenAutoFocus?.(event);
       if (event.defaultPrevented) return;
 
       event.preventDefault();
-      focusFirstInteractable(event.currentTarget as HTMLElement);
+      isAutoFocusing.current = true;
+      try {
+        focusFirstInteractable(event.currentTarget as HTMLElement);
+      } finally {
+        isAutoFocusing.current = false;
+      }
     },
     [onOpenAutoFocus],
+  );
+
+  // When Tab wraps from the last control to the first (or back), Radix's focus trap moves focus
+  // with `preventScroll`, so in a dialog that scrolls, the focused control can be out of view.
+  // Scroll it into view. Focus inside portaled layers (a Combobox list) bubbles here through
+  // React but isn't in this element, so it's left alone.
+  const handleFocus = useCallback(
+    (event: React.FocusEvent<HTMLDivElement>) => {
+      onFocus?.(event);
+      const { target, currentTarget } = event;
+      if (isAutoFocusing.current || target === currentTarget) return;
+      if (!currentTarget.contains(target)) return;
+      target.scrollIntoView?.({ block: 'nearest' });
+    },
+    [onFocus],
   );
 
   return (
@@ -64,18 +87,21 @@ const DialogContent = React.forwardRef<
         ref={composedRef}
         className={cn(
           'vero-dialog',
-          `fixed left-[50%] top-[50%] grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%]
-          gap-4 border bg-background px-6 py-6 shadow-lg duration-200 data-[state=open]:animate-in
-          data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0
-          data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95
-          data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]
-          data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]
-          sm:rounded-lg`,
+          // Capped at the viewport height and scrollable, so a dialog taller than a short or
+          // zoomed screen can still be read and its buttons reached (WCAG 1.4.10 Reflow).
+          `fixed left-[50%] top-[50%] grid max-h-[calc(100dvh-2rem)] w-full max-w-lg
+          translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto border bg-background px-6 py-6
+          shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out
+          data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95
+          data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2
+          data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2
+          data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg`,
           className,
         )}
         style={{ zIndex: resolvedZIndex, ...style }}
         onOpenAutoFocus={handleOpenAutoFocus}
         {...props}
+        onFocus={handleFocus}
       >
         {children}
         <DialogPrimitive.Close

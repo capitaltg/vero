@@ -55,7 +55,7 @@ table in the Accessibility section:
   `ScreenReaderNameCase`s: what's on the page (`when`), the markup (`example`) and the name
   (`name`). Cover a FormItem with and without a value, an `aria-label` with no visible label,
   no label at all, and any state that changes the name, such as disabled.
-- Show them with `<DocsScreenReaderNames rows={screenReaderNames} />` after the "Built in" card.
+- Show them with `<DocsScreenReaderNames rows={screenReaderNames} />` after the "Your responsibility" card.
 - Check them with `describeScreenReaderNames(screenReaderNames)` in the component's tests, so the
   table can't drift from the component.
 - Check the names in a browser too, such as in Chrome's accessibility tree. jsdom's name

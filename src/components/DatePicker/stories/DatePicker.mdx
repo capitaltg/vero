@@ -6,11 +6,13 @@ import {
   DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
+  DocsScreenReaderNames,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
+import { screenReaderNames } from './screenReaderNames';
 import { DatePicker } from '../src/DatePicker';
 import * as DatePickerStories from './DatePicker.stories';
 
@@ -175,6 +177,8 @@ import * as DatePickerStories from './DatePicker.stories';
   picker, so skip the steps for the text field.
 
 </DocsA11yCard>
+
+<DocsScreenReaderNames rows={screenReaderNames} />
 
 </DocsA11yCards>
 

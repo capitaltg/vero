@@ -43,6 +43,26 @@ Thank you for your interest in contributing! We welcome all contributions to imp
 - Describe each in its doc comment, such as "Classes for the trigger button, merged after the
   defaults."
 
+## Docs pages
+
+### What screen readers hear
+
+When a control's accessible name depends on how it's labelled or on its value, such as a
+trigger that reads "Start date March 14, 2024", its docs page shows a "What screen readers hear"
+table in the Accessibility section:
+
+- List the cases in `stories/screenReaderNames.tsx` next to the component, as
+  `ScreenReaderNameCase`s: what's on the page (`when`), the markup (`example`) and the name
+  (`name`). Cover a FormItem with and without a value, an `aria-label` with no visible label,
+  no label at all, and any state that changes the name, such as disabled.
+- Show them with `<DocsScreenReaderNames rows={screenReaderNames} />` after the "Your responsibility" card.
+- Check them with `describeScreenReaderNames(screenReaderNames)` in the component's tests, so the
+  table can't drift from the component.
+- Check the names in a browser too, such as in Chrome's accessibility tree. jsdom's name
+  calculation can differ.
+
+Update the cases whenever a change affects what's read.
+
 ## Pull Request Guidelines
 
 - Describe your changes clearly in the PR description.

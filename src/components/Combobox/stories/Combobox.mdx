@@ -6,11 +6,13 @@ import {
   DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
+  DocsScreenReaderNames,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
+import { screenReaderNames } from './screenReaderNames';
 import { Combobox } from '../src/Combobox';
 import * as ComboboxStories from './Combobox.stories';
 
@@ -161,6 +163,8 @@ import * as ComboboxStories from './Combobox.stories';
   on your own form, including a screen reader pass.
 
 </DocsA11yCard>
+
+<DocsScreenReaderNames rows={screenReaderNames} />
 
 </DocsA11yCards>
 

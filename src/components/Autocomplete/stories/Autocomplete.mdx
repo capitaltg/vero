@@ -6,11 +6,13 @@ import {
   DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
+  DocsScreenReaderNames,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
+import { screenReaderNames } from './screenReaderNames';
 import { Autocomplete } from '../src/Autocomplete';
 import * as AutocompleteStories from './Autocomplete.stories';
 
@@ -167,6 +169,8 @@ import * as AutocompleteStories from './Autocomplete.stories';
   different in each screen reader.
 
 </DocsA11yCard>
+
+<DocsScreenReaderNames rows={screenReaderNames} />
 
 </DocsA11yCards>
 

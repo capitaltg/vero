@@ -6,11 +6,13 @@ import {
   DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
+  DocsScreenReaderNames,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
+import { screenReaderNames } from './screenReaderNames';
 import { DateRangePicker } from '../src/DateRangePicker';
 import * as DateRangePickerStories from './DateRangePicker.stories';
 
@@ -161,6 +163,8 @@ import * as DateRangePickerStories from './DateRangePicker.stories';
   on your own form, including a screen reader pass. Skip the steps for the text fields.
 
 </DocsA11yCard>
+
+<DocsScreenReaderNames rows={screenReaderNames} />
 
 </DocsA11yCards>
 

@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { Combobox } from './Combobox';
+import { describeScreenReaderNames } from '@/test/screenReaderNames';
+import { screenReaderNames } from '../stories/screenReaderNames';
 
 const options = [
   { value: 'react', label: 'React' },
@@ -97,4 +99,6 @@ describe('Combobox', () => {
       expect(screen.getByRole('button')).toHaveAccessibleName('Framework Vue');
     });
   });
+
+  describeScreenReaderNames(screenReaderNames);
 });

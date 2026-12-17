@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { DatePicker } from './DatePicker';
+import { describeScreenReaderNames } from '@/test/screenReaderNames';
+import { screenReaderNames } from '../stories/screenReaderNames';
 
 /** Returns the clickable button inside the day cell for an ISO date, if rendered. */
 const dayButton = (iso: string) =>
@@ -441,4 +443,6 @@ describe('DatePicker', () => {
       expect(screen.getByRole('button')).toHaveAccessibleName('Start date January 15, 2026');
     });
   });
+
+  describeScreenReaderNames(screenReaderNames);
 });

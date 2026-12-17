@@ -1,5 +1,14 @@
 import { ArgTypes, HeaderMdx, Markdown, Stories } from '@storybook/blocks';
-import { Bug, Check, Compass, PersonStanding, ShieldCheck, UserCheck, X } from 'lucide-react';
+import {
+  AudioLines,
+  Bug,
+  Check,
+  Compass,
+  PersonStanding,
+  ShieldCheck,
+  UserCheck,
+  X,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentType, MouseEvent, ReactNode } from 'react';
@@ -426,6 +435,72 @@ interface DocsA11yCardProps {
 export const DocsA11yCard = ({ kind, children }: DocsA11yCardProps) => (
   <DocsCard config={a11yCards[kind]}>{children}</DocsCard>
 );
+
+const screenReaderNamesCard = {
+  id: 'screen-reader-names',
+  title: 'What screen readers hear',
+  Icon: AudioLines,
+  iconClassName: 'text-gray-600',
+  borderClassName: 'border-t-gray-500',
+} satisfies DocsCardConfig;
+
+interface DocsScreenReaderNamesProps {
+  /**
+   * One row per case: what's on the page (`when`), and the accessible name it gives the
+   * control (`name`). Keep each row matched by a test that checks the exact name, so the
+   * table can't drift from the component.
+   */
+  rows: { when: ReactNode; name: string }[];
+  /** A sentence above the table, when the default one doesn't fit the component. */
+  children?: ReactNode;
+}
+
+/**
+ * A card in DocsA11yCards with a table of the names a control is given in common cases, such
+ * as "Start date March 14, 2024" in a FormItem. Readers can check their own markup against
+ * it, and it shows what a label, `aria-label` or no label at all does to the name. The
+ * table scrolls sideways inside the card on narrow screens.
+ */
+export const DocsScreenReaderNames = ({ rows, children }: DocsScreenReaderNamesProps) => {
+  const headingId = useHeadingId(screenReaderNamesCard.id);
+
+  return (
+    <DocsCard config={screenReaderNamesCard}>
+      {children ?? (
+        <p>
+          The name screen readers read when focus reaches the control, as Chromium computes it. They
+          then say its role and state, such as &ldquo;button, collapsed&rdquo;, each in its own
+          words.
+        </p>
+      )}
+      <div className="mb-4 overflow-x-auto">
+        <table
+          aria-labelledby={headingId}
+          className="sb-unstyled w-full border-collapse text-left text-sm leading-normal"
+        >
+          <thead>
+            <tr className="border-b border-primary-200">
+              <th className="py-2 pr-4 font-bold" scope="col">
+                When
+              </th>
+              <th className="py-2 font-bold" scope="col">
+                Name read
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ when, name }, index) => (
+              <tr key={index} className="border-b border-gray-200 last:border-b-0">
+                <td className="py-2 pr-4 align-top">{when}</td>
+                <td className="py-2 align-top">&ldquo;{name}&rdquo;</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </DocsCard>
+  );
+};
 
 /**
  * The note under the Accessibility cards that links to the component's open accessibility

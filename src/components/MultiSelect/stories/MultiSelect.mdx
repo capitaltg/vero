@@ -6,11 +6,13 @@ import {
   DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
+  DocsScreenReaderNames,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
+import { screenReaderNames } from './screenReaderNames';
 import { MultiSelect } from '../src/MultiSelect';
 import * as MultiSelectStories from './MultiSelect.stories';
 
@@ -157,6 +159,8 @@ import * as MultiSelectStories from './MultiSelect.stories';
   cover most of the same ground.
 
 </DocsA11yCard>
+
+<DocsScreenReaderNames rows={screenReaderNames} />
 
 </DocsA11yCards>
 

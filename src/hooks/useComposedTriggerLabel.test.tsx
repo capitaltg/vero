@@ -155,3 +155,68 @@ describe('useComposedTriggerLabel', () => {
     expect(screen.getByRole('button')).toHaveAccessibleName('End date March 14, 2024');
   });
 });
+
+// The call form from 1.15.0 to 1.27.0: (triggerRef, valueId, options) returning a string.
+type LegacyTriggerProps = {
+  id?: string;
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+};
+
+const LegacyTrigger = ({ id, ...options }: LegacyTriggerProps) => {
+  const ref = useRef<HTMLButtonElement>(null);
+  const labelledBy = useComposedTriggerLabel(ref, 'value', options);
+  return (
+    <button ref={ref} id={id} type="button" {...options} aria-labelledby={labelledBy}>
+      <span id="value">March 14, 2024</span>
+    </button>
+  );
+};
+
+describe('useComposedTriggerLabel, called as in 1.27.0', () => {
+  it('leaves the name to the content when there is no label', () => {
+    render(<LegacyTrigger />);
+    expect(screen.getByRole('button')).not.toHaveAttribute('aria-labelledby');
+    expect(screen.getByRole('button')).toHaveAccessibleName('March 14, 2024');
+  });
+
+  it('returns the label ids and then the value id', () => {
+    render(
+      <>
+        <label htmlFor="start" id="start-label">
+          Start date
+        </label>
+        <LegacyTrigger id="start" />
+      </>,
+    );
+    expect(screen.getByRole('button')).toHaveAttribute('aria-labelledby', 'start-label value');
+    expect(screen.getByRole('button')).toHaveAccessibleName('Start date March 14, 2024');
+  });
+
+  it('gives a label with no id one', () => {
+    render(
+      <>
+        <label htmlFor="start">Start date</label>
+        <LegacyTrigger id="start" />
+      </>,
+    );
+    expect(screen.getByText('Start date')).toHaveAttribute('id', 'value-label-0');
+    expect(screen.getByRole('button')).toHaveAccessibleName('Start date March 14, 2024');
+  });
+
+  it('appends the value id to a passed aria-labelledby, as given', () => {
+    render(
+      <>
+        <span id="section">Travel</span>
+        <LegacyTrigger aria-labelledby="section" />
+      </>,
+    );
+    expect(screen.getByRole('button')).toHaveAttribute('aria-labelledby', 'section value');
+  });
+
+  it('returns undefined with an aria-label, which then names the trigger on its own', () => {
+    render(<LegacyTrigger aria-label="Start date" />);
+    expect(screen.getByRole('button')).not.toHaveAttribute('aria-labelledby');
+    expect(screen.getByRole('button')).toHaveAccessibleName('Start date');
+  });
+});

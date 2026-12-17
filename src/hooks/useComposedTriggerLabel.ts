@@ -48,13 +48,37 @@ type FoundLabels = { ids: string[]; text: string | undefined };
  */
 export function useComposedTriggerLabel(
   triggerRef: React.RefObject<HTMLElement | null>,
-  {
+  options?: UseComposedTriggerLabelOptions,
+): UseComposedTriggerLabelReturn;
+/**
+ * The call form from 1.15.0 to 1.27.0, kept so apps that call it keep working: pass the id of
+ * the element showing the value, and get back an `aria-labelledby` for the trigger, or
+ * `undefined` to leave the name to the trigger's content. It works as it did then: an
+ * `aria-label` names the trigger on its own, without the value, and a `<label>` with no `id`
+ * is given one.
+ *
+ * @deprecated Call `useComposedTriggerLabel(triggerRef, { id, 'aria-label', 'aria-labelledby' })`
+ *   instead. It creates the value's id, reads an `aria-label` before the value, and leaves
+ *   labels' ids alone. This form will be removed in the next major version.
+ */
+export function useComposedTriggerLabel(
+  triggerRef: React.RefObject<HTMLElement | null>,
+  valueId: string,
+  options?: Omit<UseComposedTriggerLabelOptions, 'id'>,
+): string | undefined;
+export function useComposedTriggerLabel(
+  triggerRef: React.RefObject<HTMLElement | null>,
+  valueIdOrOptions: string | UseComposedTriggerLabelOptions = {},
+  legacyOptions: Omit<UseComposedTriggerLabelOptions, 'id'> = {},
+): UseComposedTriggerLabelReturn | string | undefined {
+  const isLegacy = typeof valueIdOrOptions === 'string';
+  const {
     id,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
-  }: UseComposedTriggerLabelOptions = {},
-): UseComposedTriggerLabelReturn {
-  const valueId = useId();
+  }: UseComposedTriggerLabelOptions = isLegacy ? legacyOptions : valueIdOrOptions;
+  const generatedValueId = useId();
+  const valueId = isLegacy ? valueIdOrOptions : generatedValueId;
   const labelTextId = useId();
   const [found, setFound] = useState<FoundLabels>({ ids: [], text: undefined });
 
@@ -63,11 +87,27 @@ export function useComposedTriggerLabel(
     const el = triggerRef.current;
     if (!el) return;
 
+    // The 1.27.0 form ignores labels when given an aria-label or aria-labelledby, and finds a
+    // div trigger's labels by the element's own id.
+    if (isLegacy && (ariaLabel || ariaLabelledBy)) return;
+    const labelFor = isLegacy ? el.id : id;
+
     const nativeLabels = (el as HTMLButtonElement).labels;
     let labels: HTMLLabelElement[] = nativeLabels ? Array.from(nativeLabels) : [];
-    if (labels.length === 0 && id) {
+    if (labels.length === 0 && labelFor) {
       const root = el.getRootNode() as Document | ShadowRoot;
-      labels = Array.from(root.querySelectorAll('label')).filter(label => label.htmlFor === id);
+      labels = Array.from(root.querySelectorAll('label')).filter(
+        label => label.htmlFor === labelFor,
+      );
+    }
+
+    if (isLegacy) {
+      // As in 1.27.0, give each label without an id one, so it can be referenced.
+      labels.forEach((label, index) => {
+        if (!label.id) label.id = `${valueId}-label-${index}`;
+      });
+      setFound({ ids: labels.map(label => label.id), text: undefined });
+      return;
     }
 
     setFound({
@@ -79,7 +119,13 @@ export function useComposedTriggerLabel(
           .filter(Boolean)
           .join(' ') || undefined,
     });
-  }, [triggerRef, id]);
+  }, [triggerRef, id, isLegacy, valueId, ariaLabel, ariaLabelledBy]);
+
+  if (isLegacy) {
+    if (ariaLabel) return undefined;
+    if (ariaLabelledBy) return `${ariaLabelledBy} ${valueId}`;
+    return found.ids.length > 0 ? `${found.ids.join(' ')} ${valueId}` : undefined;
+  }
 
   const consumerIds = (ariaLabelledBy ?? '')
     .split(/\s+/)

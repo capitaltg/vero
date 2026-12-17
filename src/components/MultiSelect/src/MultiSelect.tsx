@@ -20,10 +20,10 @@ import { MultiSelectProps } from '../types';
 /**
  * A searchable multi-select: a trigger showing the selected options as removable chips,
  * which opens a popover with a search field and a list of options. The search matches each
- * option's label and `value`, ignoring case. The trigger is a `div` with `role="button"`, which a
- * `<label for>` can't name, so pass `aria-labelledby` with the label's id, or
- * `aria-label`. A `FormItem` with a string label gives the label the id
- * `form-item-{id}-label`.
+ * option's label and `value`, ignoring case, unless you pass a `filter`. The trigger is a
+ * `div` with `role="button"`, which a `<label for>` can't name, so pass `aria-labelledby`
+ * with the label's id, or `aria-label`. A `FormItem` with a string label gives the label the
+ * id `form-item-{id}-label`.
  */
 const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
   (
@@ -34,6 +34,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       placeholder = 'Select items...',
       searchPlaceholder = 'Search items...',
       emptyMessage = 'No items found',
+      filter,
       className,
       listClassName,
       popoverClassName,
@@ -209,7 +210,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             className={cn('min-w-[--radix-popover-trigger-width] px-0 py-0', popoverClassName)}
             zIndex={resolvedZIndex}
           >
-            <Command filter={labelAndValueFilter} onKeyDown={handleCommandKeyDown}>
+            <Command filter={filter ?? labelAndValueFilter} onKeyDown={handleCommandKeyDown}>
               <CommandInput placeholder={searchPlaceholder} />
               <CommandList className={cn('max-h-[16.5rem] overflow-y-auto', listClassName)}>
                 <CommandEmpty>{emptyMessage}</CommandEmpty>

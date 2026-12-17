@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import { Check, ChevronsUpDown } from 'lucide-react';
-import React, { useId, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ComboboxProps } from '../types';
 
 /**
@@ -52,8 +52,8 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
     // of only the field label. See useComposedTriggerLabel for the full rationale.
     const triggerRef = useRef<HTMLButtonElement>(null);
     const composedRef = useComposedRefs(ref, triggerRef);
-    const valueId = useId();
-    const triggerLabelledBy = useComposedTriggerLabel(triggerRef, valueId, {
+    const labelling = useComposedTriggerLabel(triggerRef, {
+      id: props.id,
       'aria-label': props['aria-label'],
       'aria-labelledby': props['aria-labelledby'],
     });
@@ -79,11 +79,16 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
               isDisabled={isDisabled}
               variant="input"
               {...props}
-              aria-labelledby={triggerLabelledBy}
+              aria-labelledby={labelling['aria-labelledby']}
             >
-              <span className="min-w-0 truncate" id={valueId}>
+              <span className="min-w-0 truncate" id={labelling.valueId}>
                 {value ? options.find(option => option.value === value)?.label : placeholder}
               </span>
+              {labelling.labelText ? (
+                <span hidden id={labelling.labelTextId}>
+                  {labelling.labelText}
+                </span>
+              ) : null}
               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           </PopoverTrigger>

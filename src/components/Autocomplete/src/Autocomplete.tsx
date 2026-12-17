@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import { Check, ChevronsUpDown, X } from 'lucide-react';
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AutocompleteProps } from '../types';
 
 function AutocompleteInner<T>(
@@ -205,8 +205,8 @@ function AutocompleteInner<T>(
   // drops the value. See useComposedTriggerLabel for the full rationale. The
   // value span also carries a visually-hidden "selected" (below), so the
   // composed name reads "<label> <value> selected".
-  const valueId = useId();
-  const triggerLabelledBy = useComposedTriggerLabel(triggerRef, valueId, {
+  const labelling = useComposedTriggerLabel(triggerRef, {
+    id: props.id,
     'aria-label': props['aria-label'],
     'aria-labelledby': props['aria-labelledby'],
   });
@@ -297,7 +297,7 @@ function AutocompleteInner<T>(
               isDisabled={isDisabled}
               variant="input"
               {...props}
-              aria-labelledby={triggerLabelledBy}
+              aria-labelledby={labelling['aria-labelledby']}
               onKeyDown={e => {
                 if ((e.key === 'Delete' || e.key === 'Backspace') && value && !open) {
                   e.preventDefault();
@@ -311,7 +311,7 @@ function AutocompleteInner<T>(
                 props.onKeyDown?.(e);
               }}
             >
-              <span className="truncate" id={valueId}>
+              <span className="truncate" id={labelling.valueId}>
                 {displayItem
                   ? renderValue
                     ? renderValue(displayItem)
@@ -322,6 +322,11 @@ function AutocompleteInner<T>(
                     the name comes from aria-labelledby or the trigger content. */}
                 {hasSelection ? <span className="sr-only"> selected</span> : null}
               </span>
+              {labelling.labelText ? (
+                <span hidden id={labelling.labelTextId}>
+                  {labelling.labelText}
+                </span>
+              ) : null}
             </Button>
           </PopoverTrigger>
           <PopoverContent

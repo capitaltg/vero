@@ -576,5 +576,37 @@ describe('DateRangePicker', () => {
       );
       expect(screen.getByRole('button', { name: /January 1, 2026/ })).not.toBeNull();
     });
+
+    it('reads the range once when aria-labelledby also points at the trigger', () => {
+      render(
+        <>
+          <label htmlFor="trip" id="trip-label">
+            Trip dates
+          </label>
+          <DateRangePicker
+            aria-labelledby="trip-label trip"
+            id="trip"
+            value={{ from: new Date(2026, 0, 1), to: new Date(2026, 0, 5) }}
+            onChange={() => {}}
+          />
+        </>,
+      );
+      expect(screen.getByRole('button')).toHaveAccessibleName(
+        'Trip dates January 1, 2026 – January 5, 2026',
+      );
+    });
+
+    it('reads an aria-label and then the range', () => {
+      render(
+        <DateRangePicker
+          aria-label="Trip dates"
+          value={{ from: new Date(2026, 0, 1), to: new Date(2026, 0, 5) }}
+          onChange={() => {}}
+        />,
+      );
+      expect(screen.getByRole('button')).toHaveAccessibleName(
+        'Trip dates January 1, 2026 – January 5, 2026',
+      );
+    });
   });
 });

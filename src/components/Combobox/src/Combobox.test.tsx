@@ -86,5 +86,15 @@ describe('Combobox', () => {
       );
       expect(screen.getByRole('button', { name: 'Vue' })).not.toBeNull();
     });
+
+    it('reads the label and then the chosen option, once each', () => {
+      render(<LabeledFixture />);
+      expect(screen.getByRole('button')).toHaveAccessibleName('Framework React');
+    });
+
+    it('reads an aria-label and then the chosen option', () => {
+      render(<Combobox aria-label="Framework" options={options} value="vue" onChange={() => {}} />);
+      expect(screen.getByRole('button')).toHaveAccessibleName('Framework Vue');
+    });
   });
 });

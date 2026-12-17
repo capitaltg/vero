@@ -3,7 +3,7 @@ import { styles } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { Check, ChevronsUpDown, X } from 'lucide-react';
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { buttonVariants } from '../../Button/constants';
 import {
   Command,
@@ -21,9 +21,8 @@ import { MultiSelectProps } from '../types';
  * A searchable multi-select: a trigger showing the selected options as removable chips,
  * which opens a popover with a search field and a list of options. The search matches each
  * option's label and `value`, ignoring case, unless you pass a `filter`. The trigger is a
- * `div` with `role="button"`, which a `<label for>` can't name, so pass `aria-labelledby`
- * with the label's id, or `aria-label`. A `FormItem` with a string label gives the label the
- * id `form-item-{id}-label`.
+ * `div` with `role="button"`. Give it an `id` and point a `FormItem` or `<label htmlFor>` at
+ * it, and its name is the label and then the chosen options.
  */
 const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
   (
@@ -54,12 +53,12 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     const triggerRef = useRef<HTMLDivElement | null>(null);
     const removeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-    // The trigger is a <div role="button">, which is not labelable — so a FormItem
-    // <label for> would otherwise be orphaned (label not announced). Compose the trigger's
-    // accessible name from its associated label plus the selected values so screen readers
-    // announce both. See useComposedTriggerLabel.
-    const valueId = useId();
-    const triggerLabelledBy = useComposedTriggerLabel(triggerRef, valueId, {
+    // The trigger is a <div role="button">, which a <label for> can't name. Name it with
+    // its label and then the chosen options, read from a hidden list of their labels rather
+    // than from the chips, whose remove buttons would add "Remove React" to the name. With
+    // no label at all, the name is that list. See useComposedTriggerLabel.
+    const labelling = useComposedTriggerLabel(triggerRef, {
+      id: props.id,
       'aria-label': props['aria-label'],
       'aria-labelledby': props['aria-labelledby'],
     });
@@ -106,7 +105,11 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
 
     const renderTriggerContent = () => {
       if (value.length === 0) {
-        return <span className="self-center text-muted-foreground">{placeholder}</span>;
+        return (
+          <span className="self-center text-muted-foreground" id={labelling.valueId}>
+            {placeholder}
+          </span>
+        );
       }
 
       return (
@@ -215,11 +218,19 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
               onKeyDown={handleTriggerKeyDown}
               {...disabledProps}
               {...props}
-              aria-labelledby={triggerLabelledBy}
+              aria-labelledby={labelling['aria-labelledby'] ?? labelling.valueId}
             >
-              <div className="flex flex-1 text-left" id={valueId}>
-                {renderTriggerContent()}
-              </div>
+              <div className="flex flex-1 text-left">{renderTriggerContent()}</div>
+              {value.length > 0 ? (
+                <span hidden id={labelling.valueId}>
+                  {selectedLabels.join(', ')}
+                </span>
+              ) : null}
+              {labelling.labelText ? (
+                <span hidden id={labelling.labelTextId}>
+                  {labelling.labelText}
+                </span>
+              ) : null}
               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 self-center opacity-50" />
             </div>
           </PopoverTrigger>

@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import React, { useId, useImperativeHandle, useRef, useState } from 'react';
+import React, { useImperativeHandle, useRef, useState } from 'react';
 import { rangeContainsModifiers } from 'react-day-picker';
 import { Button } from '../../Button';
 import { Calendar } from '../../Calendar';
@@ -51,8 +51,8 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
 
     // Compose the trigger's accessible name from its associated label plus the displayed
     // range, so screen readers read back the selection. See useComposedTriggerLabel.
-    const valueId = useId();
-    const triggerLabelledBy = useComposedTriggerLabel(buttonRef, valueId, {
+    const labelling = useComposedTriggerLabel(buttonRef, {
+      id: props.id,
       'aria-label': props['aria-label'],
       'aria-labelledby': props['aria-labelledby'],
     });
@@ -121,10 +121,10 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
               isDisabled={isDisabled}
               variant="input"
               {...props}
-              aria-labelledby={triggerLabelledBy}
+              aria-labelledby={labelling['aria-labelledby']}
             >
               <CalendarIcon className="mr-2 h-4 w-4" />
-              <span id={valueId}>
+              <span id={labelling.valueId}>
                 {(() => {
                   if (value.from) {
                     if (value.to) {
@@ -140,6 +140,11 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
                   return placeholder.from;
                 })()}
               </span>
+              {labelling.labelText ? (
+                <span hidden id={labelling.labelTextId}>
+                  {labelling.labelText}
+                </span>
+              ) : null}
             </Button>
           </PopoverTrigger>
           <PopoverContent

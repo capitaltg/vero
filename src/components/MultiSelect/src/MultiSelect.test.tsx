@@ -575,5 +575,57 @@ describe('MultiSelect', () => {
       render(<Fixture initialValue={['react']} />);
       expect(getTrigger()).toHaveAccessibleName(/React/);
     });
+
+    it("reads the label and the chosen options, without the remove buttons' names", () => {
+      render(<LabeledFixture initialValue={['react', 'vue']} />);
+      expect(getTrigger()).toHaveAccessibleName('Frameworks React, Vue');
+    });
+
+    it('reads the label and the chosen options while disabled', () => {
+      render(
+        <FormItem elementId="frameworks" label="Frameworks">
+          <MultiSelect
+            isDisabled
+            id="frameworks"
+            options={options}
+            value={['react', 'vue']}
+            onChange={() => {}}
+          />
+        </FormItem>,
+      );
+      expect(getTrigger()).toHaveAccessibleName('Frameworks React, Vue');
+    });
+
+    it('reads the label and the placeholder when nothing is chosen', () => {
+      render(<LabeledFixture initialValue={[]} />);
+      expect(getTrigger()).toHaveAccessibleName('Frameworks Select items...');
+    });
+
+    it('reads the label once with the older aria-labelledby advice', () => {
+      render(
+        <FormItem elementId="frameworks" label="Frameworks">
+          <MultiSelect
+            aria-labelledby="form-item-frameworks-label"
+            id="frameworks"
+            options={options}
+            value={['react']}
+            onChange={() => {}}
+          />
+        </FormItem>,
+      );
+      expect(getTrigger()).toHaveAccessibleName('Frameworks React');
+    });
+
+    it('reads an aria-label and then the chosen options', () => {
+      render(
+        <MultiSelect
+          aria-label="Frameworks"
+          options={options}
+          value={['vue']}
+          onChange={() => {}}
+        />,
+      );
+      expect(getTrigger()).toHaveAccessibleName('Frameworks Vue');
+    });
   });
 });

@@ -416,5 +416,29 @@ describe('DatePicker', () => {
       render(<DatePicker value={new Date(2026, 0, 15)} onChange={() => {}} />);
       expect(screen.getByRole('button', { name: /January 15, 2026/ })).not.toBeNull();
     });
+
+    it('reads the date once when aria-labelledby also points at the trigger', () => {
+      render(
+        <>
+          <label htmlFor="start" id="start-label">
+            Start date
+          </label>
+          <DatePicker
+            aria-labelledby="start-label start"
+            id="start"
+            value={new Date(2026, 0, 15)}
+            onChange={() => {}}
+          />
+        </>,
+      );
+      expect(screen.getByRole('button')).toHaveAccessibleName('Start date January 15, 2026');
+    });
+
+    it('reads an aria-label and then the date', () => {
+      render(
+        <DatePicker aria-label="Start date" value={new Date(2026, 0, 15)} onChange={() => {}} />,
+      );
+      expect(screen.getByRole('button')).toHaveAccessibleName('Start date January 15, 2026');
+    });
   });
 });

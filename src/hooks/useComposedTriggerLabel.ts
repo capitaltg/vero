@@ -1,103 +1,99 @@
 import * as React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 export type UseComposedTriggerLabelOptions = {
-  /** A consumer-supplied aria-label, if any. When present it provides the whole name. */
+  /** The trigger's `id`. Labels pointing at it with `for` are found again when it changes. */
+  id?: string;
+  /** A consumer's `aria-label`. Read before the value, like a label. */
   'aria-label'?: string;
-  /** A consumer-supplied aria-labelledby, if any. The value id is appended to it. */
+  /** A consumer's `aria-labelledby`. Read before the value, with any associated labels. */
   'aria-labelledby'?: string;
 };
 
+export type UseComposedTriggerLabelReturn = {
+  /** Put this `id` on the element that shows the trigger's value. */
+  valueId: string;
+  /** Put this `id` on a `hidden` element that renders `labelText`, when there is any. */
+  labelTextId: string;
+  /** Label text that has no element to reference: an `aria-label`, or a `<label>` with no `id`. */
+  labelText: string | undefined;
+  /** Pass to the trigger, after spreading the consumer's props. */
+  'aria-labelledby': string | undefined;
+};
+
+type FoundLabels = { ids: string[]; text: string | undefined };
+
 /**
- * Composes an `aria-labelledby` for a button-style trigger whose accessible name must
- * combine an associated external `<label>` with the trigger's displayed value.
+ * Names a button-style trigger with its label and then its value, such as "Start date
+ * March 14, 2024", for Combobox, MultiSelect, Autocomplete and the date pickers.
  *
- * A native `<label for>` (e.g. the one FormItem renders) becomes a `<button>`'s accessible
- * name and *overrides* its text content, so the value shown in the trigger ("John Doe")
- * gets dropped from the accessibility tree and is never read back. Given a ref to the
- * trigger and the id of the element that holds the value, this returns an `aria-labelledby`
- * listing the associated label id(s) followed by the value id, so screen readers announce
- * "Label, Value".
+ * A `<label for>` becomes a `<button>`'s whole accessible name and replaces its text, so the
+ * value shown in the trigger isn't read. A `<div role="button">` (MultiSelect) can't be named
+ * by a `<label for>` at all. This hook returns an `aria-labelledby` that lists, in order:
  *
- * Returns `undefined` when the trigger has no associated label and no consumer-supplied
- * `aria-labelledby` — letting the accessible name fall back to the trigger's content
- * (which is the value), so an unlabeled trigger still reads correctly.
+ * 1. the consumer's `aria-labelledby` ids, without the trigger's own id or the value's id,
+ *    so the older advice to pass `aria-labelledby="start-label start"` doesn't read the value
+ *    twice;
+ * 2. the ids of the `<label>`s pointing at the trigger, found after mount;
+ * 3. `labelTextId`, when there's an `aria-label` or a `<label>` with no `id`. Their text is
+ *    copied into a hidden element rather than adding an `id` to markup React renders;
+ * 4. `valueId`.
  *
- * Known gap — a bare `aria-label`: when the consumer supplies an `aria-label` (a plain
- * string, with no associated `<label>` or `aria-labelledby`), it becomes the entire
- * accessible name and the value is NOT appended, so the selection is not read back. This
- * is a deliberate decision: we respect the consumer's explicit `aria-label` rather than
- * override it, and it is not a regression (a bare `aria-label` already overrode the
- * trigger's content before this hook existed). It could be closed by rendering a
- * visually-hidden element holding the label text and composing it with the value id, at
- * the cost of an extra DOM node; we opted not to since a bare `aria-label` on a
- * select-style trigger is uncommon. Prefer a visible label (via FormItem, a `<label for>`,
- * or `aria-labelledby`) to get the value read back.
+ * With no label of any kind it returns `undefined`, so the name comes from the trigger's
+ * content, which is the value.
  *
- * @param triggerRef - Ref to the trigger element. Works with labelable elements (`<button>`,
- *   via `.labels`) and non-labelable triggers like `<div role="button">` (matched by id
- *   against `<label for>`); the latter must carry an `id` for its label to be found.
- * @param valueId - Id of the element rendering the current value.
- * @param options - Consumer-supplied aria-label / aria-labelledby to respect.
+ * @param triggerRef - The trigger. `.labels` finds labels for a `<button>`; for a
+ *   `<div role="button">` they're matched by `options.id`.
+ * @param options - The trigger's `id` and the consumer's `aria-label` and `aria-labelledby`.
  */
 export function useComposedTriggerLabel(
   triggerRef: React.RefObject<HTMLElement | null>,
-  valueId: string,
   {
+    id,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
   }: UseComposedTriggerLabelOptions = {},
-): string | undefined {
-  // Seed with the consumer value so SSR / first paint has a sensible name; the effect
-  // refines it once the DOM (and any associated label) is available.
-  const [labelledBy, setLabelledBy] = useState<string | undefined>(ariaLabelledBy);
+): UseComposedTriggerLabelReturn {
+  const valueId = useId();
+  const labelTextId = useId();
+  const [found, setFound] = useState<FoundLabels>({ ids: [], text: undefined });
 
+  // Associated labels are only known once the trigger is in the DOM.
   useEffect(() => {
-    // An explicit aria-label provides the entire accessible name; don't compose.
-    if (ariaLabel) {
-      setLabelledBy(undefined);
-      return;
-    }
-
-    // A consumer-supplied aria-labelledby wins for the label portion; append the value.
-    if (ariaLabelledBy) {
-      setLabelledBy(`${ariaLabelledBy} ${valueId}`);
-      return;
-    }
-
     const el = triggerRef.current;
-    if (!el) {
-      setLabelledBy(undefined);
-      return;
-    }
+    if (!el) return;
 
-    // Prefer the native `.labels` collection (labelable elements like <button>). For a
-    // non-labelable trigger such as a `<div role="button">` (MultiSelect), a `<label for>`
-    // never associates, so fall back to finding it by the trigger's id.
     const nativeLabels = (el as HTMLButtonElement).labels;
-    let labels: HTMLElement[] =
-      nativeLabels && nativeLabels.length > 0 ? Array.from(nativeLabels) : [];
-    if (labels.length === 0 && el.id) {
-      labels = Array.from(el.ownerDocument.querySelectorAll('label')).filter(
-        label => (label as HTMLLabelElement).htmlFor === el.id,
-      );
+    let labels: HTMLLabelElement[] = nativeLabels ? Array.from(nativeLabels) : [];
+    if (labels.length === 0 && id) {
+      const root = el.getRootNode() as Document | ShadowRoot;
+      labels = Array.from(root.querySelectorAll('label')).filter(label => label.htmlFor === id);
     }
 
-    if (labels.length === 0) {
-      // No associated label: fall back to the trigger's content (the value).
-      setLabelledBy(undefined);
-      return;
-    }
-
-    const labelIds = labels.map((label, index) => {
-      // Ensure every associated label can be referenced; only assign when missing so we
-      // never clobber an id a consumer set.
-      if (!label.id) label.id = `${valueId}-label-${index}`;
-      return label.id;
+    setFound({
+      ids: labels.map(label => label.id).filter(Boolean),
+      text:
+        labels
+          .filter(label => !label.id)
+          .map(label => label.textContent?.trim())
+          .filter(Boolean)
+          .join(' ') || undefined,
     });
+  }, [triggerRef, id]);
 
-    setLabelledBy(`${labelIds.join(' ')} ${valueId}`);
-  }, [triggerRef, valueId, ariaLabel, ariaLabelledBy]);
+  const consumerIds = (ariaLabelledBy ?? '')
+    .split(/\s+/)
+    .filter(ref => ref && ref !== id && ref !== valueId);
+  const labelIds = [...new Set([...consumerIds, ...found.ids])];
+  const labelText = [ariaLabel, found.text].filter(Boolean).join(' ') || undefined;
 
-  return labelledBy;
+  const hasLabel = labelIds.length > 0 || Boolean(labelText);
+  return {
+    valueId,
+    labelTextId,
+    labelText,
+    'aria-labelledby': hasLabel
+      ? [...labelIds, labelText ? labelTextId : null, valueId].filter(Boolean).join(' ')
+      : undefined,
+  };
 }

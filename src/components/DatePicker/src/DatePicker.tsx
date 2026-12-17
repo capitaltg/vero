@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
 import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import React, { useId, useImperativeHandle, useRef, useState } from 'react';
+import React, { useImperativeHandle, useRef, useState } from 'react';
 import { DatePickerProps } from '../types';
 
 /**
@@ -46,8 +46,8 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
 
     // Compose the trigger's accessible name from its associated label plus the displayed
     // date, so screen readers read back the selection. See useComposedTriggerLabel.
-    const valueId = useId();
-    const triggerLabelledBy = useComposedTriggerLabel(buttonRef, valueId, {
+    const labelling = useComposedTriggerLabel(buttonRef, {
+      id: props.id,
       'aria-label': props['aria-label'],
       'aria-labelledby': props['aria-labelledby'],
     });
@@ -82,12 +82,17 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
               isDisabled={isDisabled}
               variant="input"
               {...props}
-              aria-labelledby={triggerLabelledBy}
+              aria-labelledby={labelling['aria-labelledby']}
             >
               <CalendarIcon className="mr-2 h-4 w-4" />
-              <span id={valueId}>
+              <span id={labelling.valueId}>
                 {value ? formatDisplayDate(value, displayFormat) : placeholder}
               </span>
+              {labelling.labelText ? (
+                <span hidden id={labelling.labelTextId}>
+                  {labelling.labelText}
+                </span>
+              ) : null}
             </Button>
           </PopoverTrigger>
           <PopoverContent

@@ -25,7 +25,7 @@ const OPEN_LAYER_SELECTOR = [
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, zIndex, onOpenAutoFocus, onFocus, ...props }, ref) => {
+>(({ className, children, zIndex, style, onOpenAutoFocus, onFocus, ...props }, ref) => {
   const resolvedZIndex = getZIndex('dialog', zIndex);
 
   // A modal Dialog sets `pointer-events: none` on body, and each layer nested in it (Popover,
@@ -98,7 +98,7 @@ const DialogContent = React.forwardRef<
           data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg`,
           className,
         )}
-        style={{ zIndex: resolvedZIndex, ...props.style }}
+        style={{ zIndex: resolvedZIndex, ...style }}
         onOpenAutoFocus={handleOpenAutoFocus}
         {...props}
         onFocus={handleFocus}

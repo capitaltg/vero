@@ -28,8 +28,8 @@ type FoundLabels = { ids: string[]; text: string | undefined };
  * March 14, 2024", for Combobox, MultiSelect, Autocomplete and the date pickers.
  *
  * A `<label for>` becomes a `<button>`'s whole accessible name and replaces its text, so the
- * value shown in the trigger isn't read. A `<div role="button">` (MultiSelect) can't be named
- * by a `<label for>` at all. This hook returns an `aria-labelledby` that lists, in order:
+ * value shown in the trigger isn't read. A `<div role="button">` can't be named by a
+ * `<label for>` at all. This hook returns an `aria-labelledby` that lists, in order:
  *
  * 1. the consumer's `aria-labelledby` ids, without the trigger's own id or the value's id,
  *    so the older advice to pass `aria-labelledby="start-label start"` doesn't read the value

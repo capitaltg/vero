@@ -9,10 +9,12 @@ import {
 } from '@/components/Command';
 import { labelAndValueFilter } from '@/components/Command/src/filter';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/Popover';
+import { useComposedTriggerLabel } from '@/hooks';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
+import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import { Check, ChevronsUpDown } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ComboboxProps } from '../types';
 
 /**
@@ -45,6 +47,17 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
     const [open, setOpen] = useState(false);
     const resolvedZIndex = getZIndex('dropdown', zIndex);
 
+    // Compose the trigger's accessible name from its associated label (e.g. from FormItem)
+    // plus the displayed value, so screen readers read back the current selection instead
+    // of only the field label. See useComposedTriggerLabel for the full rationale.
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const composedRef = useComposedRefs(ref, triggerRef);
+    const labelling = useComposedTriggerLabel(triggerRef, {
+      id: props.id,
+      'aria-label': props['aria-label'],
+      'aria-labelledby': props['aria-labelledby'],
+    });
+
     return (
       <>
         {name || required ? (
@@ -53,7 +66,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button
-              ref={ref}
+              ref={composedRef}
               aria-expanded={open}
               autoFocus={autoFocus}
               className={cn(
@@ -66,10 +79,16 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
               isDisabled={isDisabled}
               variant="input"
               {...props}
+              aria-labelledby={labelling['aria-labelledby']}
             >
-              <span className="min-w-0 truncate">
+              <span className="min-w-0 truncate" id={labelling.valueId}>
                 {value ? options.find(option => option.value === value)?.label : placeholder}
               </span>
+              {labelling.labelText ? (
+                <span hidden id={labelling.labelTextId}>
+                  {labelling.labelText}
+                </span>
+              ) : null}
               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           </PopoverTrigger>

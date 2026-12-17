@@ -4,6 +4,8 @@ import { useArgs } from 'storybook/internal/preview-api';
 import { toStoryDate } from '../../../lib/storybook';
 import { DateDisplayFormat, formatDisplayDate } from '../../../lib/date-display';
 import { DatePicker } from '../src/DatePicker';
+import { DatePickerAnnouncementDebug } from '../demos/DatePickerAnnouncementDebug';
+import sourceCodeAnnouncementDebug from '../demos/DatePickerAnnouncementDebug.tsx?raw';
 import type { DatePickerProps } from '../types';
 import { DatePickerDefault } from '../demos/DatePickerDefault';
 import { DatePickerWithValue } from '../demos/DatePickerWithValue';
@@ -370,6 +372,29 @@ export const WithValidation: Story = {
     docs: {
       source: {
         code: sourceCodeWithValidation,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+/**
+ * Debug harness (508). Focus the trigger to confirm its accessible name reads
+ * back the field label + the selected date, and watch focus/live-region events
+ * as you open the calendar and choose a day. The debug panels are aria-hidden
+ * so a screen reader reads only the DatePicker.
+ */
+export const AnnouncementDebug: Story = {
+  render: () => <DatePickerAnnouncementDebug />,
+  args: {
+    value: undefined,
+    onChange: () => {},
+  },
+  tags: ['!autodocs'],
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeAnnouncementDebug,
         language: 'tsx',
       },
     },

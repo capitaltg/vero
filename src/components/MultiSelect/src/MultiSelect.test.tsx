@@ -181,6 +181,57 @@ describe('MultiSelect', () => {
     });
   });
 
+  describe('Search', () => {
+    const countries = [
+      { value: 'ca', label: 'Canada' },
+      { value: 'mx', label: 'Mexico' },
+    ];
+
+    const renderCountries = () =>
+      render(
+        <MultiSelect
+          aria-label="Countries"
+          options={countries}
+          searchPlaceholder="Search countries..."
+          value={[]}
+          onChange={() => {}}
+        />,
+      );
+
+    it('matches the label users see, ignoring case', async () => {
+      const user = userEvent.setup();
+      renderCountries();
+      await user.click(getTrigger());
+      await user.type(await screen.findByPlaceholderText('Search countries...'), 'mexi');
+
+      await waitFor(() => {
+        expect(screen.getByRole('option', { name: /Mexico/ })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: /Canada/ })).not.toBeInTheDocument();
+      });
+    });
+
+    it('still matches the value', async () => {
+      const user = userEvent.setup();
+      renderCountries();
+      await user.click(getTrigger());
+      await user.type(await screen.findByPlaceholderText('Search countries...'), 'MX');
+
+      await waitFor(() => {
+        expect(screen.getByRole('option', { name: /Mexico/ })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: /Canada/ })).not.toBeInTheDocument();
+      });
+    });
+
+    it('shows the empty message when nothing matches', async () => {
+      const user = userEvent.setup();
+      renderCountries();
+      await user.click(getTrigger());
+      await user.type(await screen.findByPlaceholderText('Search countries...'), 'brazil');
+
+      expect(await screen.findByText('No items found')).toBeInTheDocument();
+    });
+  });
+
   describe('Keyboard accessibility (508 compliance)', () => {
     it('opens the dropdown when Enter is pressed on the trigger', async () => {
       const user = userEvent.setup();

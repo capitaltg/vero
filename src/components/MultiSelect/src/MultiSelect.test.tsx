@@ -230,6 +230,66 @@ describe('MultiSelect', () => {
 
       expect(await screen.findByText('No items found')).toBeInTheDocument();
     });
+
+    it('uses a custom filter in place of the default', async () => {
+      const user = userEvent.setup();
+      const exactValue = (value: string, search: string) =>
+        !search || value === search.toLowerCase() ? 1 : 0;
+      render(
+        <MultiSelect
+          aria-label="Countries"
+          filter={exactValue}
+          options={countries}
+          searchPlaceholder="Search countries..."
+          value={[]}
+          onChange={() => {}}
+        />,
+      );
+      await user.click(getTrigger());
+      const search = await screen.findByPlaceholderText('Search countries...');
+
+      await user.type(search, 'mexi');
+      expect(await screen.findByText('No items found')).toBeInTheDocument();
+
+      await user.clear(search);
+      await user.type(search, 'mx');
+      await waitFor(() => {
+        expect(screen.getByRole('option', { name: /Mexico/ })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: /Canada/ })).not.toBeInTheDocument();
+      });
+    });
+
+    it("passes the option's label to a custom filter and ranks options by its score", async () => {
+      const user = userEvent.setup();
+      // Labels that start with the search rank above labels that only contain it.
+      const byLabel = (_value: string, search: string, keywords?: string[]) => {
+        const label = (keywords?.[0] ?? '').toLowerCase();
+        const s = search.toLowerCase();
+        if (label.startsWith(s)) return 2;
+        return label.includes(s) ? 1 : 0;
+      };
+      render(
+        <MultiSelect
+          aria-label="Places"
+          filter={byLabel}
+          options={[
+            { value: 'nm', label: 'New Mexico' },
+            { value: 'mx', label: 'Mexico' },
+            { value: 'ca', label: 'Canada' },
+          ]}
+          searchPlaceholder="Search places..."
+          value={[]}
+          onChange={() => {}}
+        />,
+      );
+      await user.click(getTrigger());
+      await user.type(await screen.findByPlaceholderText('Search places...'), 'mex');
+
+      await waitFor(() => {
+        const names = screen.getAllByRole('option').map(o => o.textContent);
+        expect(names).toEqual(['Mexico', 'New Mexico']);
+      });
+    });
   });
 
   describe('Keyboard accessibility (508 compliance)', () => {

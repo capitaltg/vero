@@ -13,9 +13,18 @@ import {
   CommandItem,
   CommandList,
 } from '../../Command';
+import { labelAndValueFilter } from '../../Command/src/filter';
 import { Popover, PopoverContent, PopoverTrigger } from '../../Popover';
 import { MultiSelectProps } from '../types';
 
+/**
+ * A searchable multi-select: a trigger showing the selected options as removable chips,
+ * which opens a popover with a search field and a list of options. The search matches each
+ * option's label and `value`, ignoring case, unless you pass a `filter`. The trigger is a
+ * `div` with `role="button"`, which a `<label for>` can't name, so pass `aria-labelledby`
+ * with the label's id, or `aria-label`. A `FormItem` with a string label gives the label the
+ * id `form-item-{id}-label`.
+ */
 const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
   (
     {
@@ -25,6 +34,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       placeholder = 'Select items...',
       searchPlaceholder = 'Search items...',
       emptyMessage = 'No items found',
+      filter,
       className,
       listClassName,
       popoverClassName,
@@ -64,6 +74,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     // Remove a chip and shift focus to adjacent chip or trigger
     const handleRemove = useCallback(
       (index: number) => {
+        if (isDisabled) return;
         const newValue = value.filter((_, i) => i !== index);
         onChange(newValue);
         // Defer focus until after React re-renders the chip list
@@ -79,7 +90,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
           }
         });
       },
-      [value, onChange],
+      [isDisabled, value, onChange],
     );
 
     // Close popover on Escape or Tab while focus is inside the dropdown
@@ -109,29 +120,33 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                 text-secondary-foreground hover:text-secondary-foreground"
             >
               {label}
-              <button
-                ref={el => {
-                  removeButtonRefs.current[index] = el;
-                }}
-                aria-label={`Remove ${label}`}
-                className="ml-0.5 rounded-full opacity-50 transition-opacity hover:opacity-100
-                  focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary-400
-                  focus:ring-offset-1"
-                type="button"
-                onClick={evt => {
-                  evt.stopPropagation();
-                  handleRemove(index);
-                }}
-                onKeyDown={evt => {
-                  if (evt.key === 'Enter' || evt.key === ' ') {
-                    evt.preventDefault();
+              {/* A disabled multi-select's value can't change, so its chips have no remove
+                  button: nothing looks removable, and nothing extra is in the tab order. */}
+              {isDisabled ? null : (
+                <button
+                  ref={el => {
+                    removeButtonRefs.current[index] = el;
+                  }}
+                  aria-label={`Remove ${label}`}
+                  className="ml-0.5 rounded-full opacity-50 transition-opacity hover:opacity-100
+                    focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary-400
+                    focus:ring-offset-1"
+                  type="button"
+                  onClick={evt => {
                     evt.stopPropagation();
                     handleRemove(index);
-                  }
-                }}
-              >
-                <X className="h-3 w-3" strokeWidth={3} />
-              </button>
+                  }}
+                  onKeyDown={evt => {
+                    if (evt.key === 'Enter' || evt.key === ' ') {
+                      evt.preventDefault();
+                      evt.stopPropagation();
+                      handleRemove(index);
+                    }
+                  }}
+                >
+                  <X className="h-3 w-3" strokeWidth={3} />
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -213,7 +228,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             className={cn('min-w-[--radix-popover-trigger-width] px-0 py-0', popoverClassName)}
             zIndex={resolvedZIndex}
           >
-            <Command onKeyDown={handleCommandKeyDown}>
+            <Command filter={filter ?? labelAndValueFilter} onKeyDown={handleCommandKeyDown}>
               <CommandInput placeholder={searchPlaceholder} />
               <CommandList className={cn('max-h-[16.5rem] overflow-y-auto', listClassName)}>
                 <CommandEmpty>{emptyMessage}</CommandEmpty>
@@ -221,6 +236,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                   {options.map(option => (
                     <CommandItem
                       key={option.value}
+                      keywords={[option.label]}
                       value={option.value}
                       onSelect={() => {
                         onChange(

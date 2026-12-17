@@ -7,6 +7,7 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/Command';
+import { labelAndValueFilter } from '@/components/Command/src/filter';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/Popover';
 import { useComposedTriggerLabel } from '@/hooks';
 import { cn } from '@/lib/utils';
@@ -16,16 +17,11 @@ import { Check, ChevronsUpDown } from 'lucide-react';
 import React, { useId, useRef, useState } from 'react';
 import { ComboboxProps } from '../types';
 
-/** Default filter: case-insensitive substring match on label and value (like Autocomplete). */
-function defaultFilter(value: string, search: string, keywords?: string[]): number {
-  const s = search.toLowerCase().trim();
-  if (s.length === 0) return 1;
-  if (value.toLowerCase().includes(s)) return 1;
-  const kws = keywords ?? [];
-  if (kws.some(kw => String(kw).toLowerCase().includes(s))) return 1;
-  return 0;
-}
-
+/**
+ * A searchable single-select: a button that opens a popover with a search field and a list
+ * of options. The trigger is a `<button>` with `aria-expanded`, so a `Label` or `FormItem`
+ * label can name it through its `id`.
+ */
 const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
   (
     {
@@ -96,7 +92,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             className={cn('min-w-[--radix-popover-trigger-width] px-0 py-0', popoverClassName)}
             zIndex={resolvedZIndex}
           >
-            <Command filter={filter ?? defaultFilter}>
+            <Command filter={filter ?? labelAndValueFilter}>
               <CommandInput placeholder={searchPlaceholder} />
               <CommandList className={cn('max-h-[16.5rem] overflow-y-auto', listClassName)}>
                 <CommandEmpty>{emptyMessage}</CommandEmpty>

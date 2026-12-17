@@ -5,11 +5,18 @@ import { useId } from 'react';
 import { Checkbox } from '../../Checkbox';
 import { CheckboxGroupProps } from '../types';
 
+/**
+ * A set of checkboxes for choosing any number of options. Pass `options` with `value` and
+ * `onChange`, or `Checkbox` children for a custom layout. The group renders a plain `div`
+ * with no role or name, so put it in a `fieldset` with a `legend`, or pass
+ * `role="group"` and `aria-labelledby`, to name it for screen readers.
+ */
 const CheckboxGroup = React.forwardRef<HTMLDivElement, CheckboxGroupProps>(
   (
     {
       options,
-      value,
+      children,
+      value = [],
       onChange,
       className,
       columns = 1,
@@ -32,27 +39,29 @@ const CheckboxGroup = React.forwardRef<HTMLDivElement, CheckboxGroupProps>(
         id={groupId}
         {...props}
       >
-        {options.map(option => {
-          const inputId = option.inputId ?? `${computedId}-${option.id}`;
-          return (
-            <Checkbox
-              key={option.id}
-              description={option.description}
-              id={inputId}
-              isChecked={value.includes(option.id)}
-              isDisabled={isDisabled || option.isDisabled}
-              label={option.label}
-              variant={variant}
-              onCheckedChange={isChecked => {
-                if (isChecked) {
-                  onChange([...value, option.id]);
-                } else {
-                  onChange(value.filter(id => id !== option.id));
-                }
-              }}
-            />
-          );
-        })}
+        {options
+          ? options.map(option => {
+              const inputId = option.inputId ?? `${computedId}-${option.id}`;
+              return (
+                <Checkbox
+                  key={option.id}
+                  description={option.description}
+                  id={inputId}
+                  isChecked={value.includes(option.id)}
+                  isDisabled={isDisabled || option.isDisabled}
+                  label={option.label}
+                  variant={variant}
+                  onCheckedChange={isChecked => {
+                    if (isChecked) {
+                      onChange?.([...value, option.id]);
+                    } else {
+                      onChange?.(value.filter(id => id !== option.id));
+                    }
+                  }}
+                />
+              );
+            })
+          : children}
       </div>
     );
   },

@@ -1,3 +1,5 @@
+import { format, isValid, parseISO } from 'date-fns';
+
 /**
  * Helper function to create Storybook navigation URLs that work both locally and on GitHub Pages.
  *
@@ -25,3 +27,19 @@ export const getStorybookUrl = (path: string): string => {
 
   return `${origin}${basePath}?${pathParam}`;
 };
+
+/**
+ * Turns a control's value into a `Date`: a timestamp from Storybook's `date` control, a
+ * `yyyy-MM-dd` string typed in an object control (read as a local date, not UTC midnight), or a
+ * `Date`. Anything else, including a half-typed or invalid date, becomes `undefined`.
+ */
+export const toStoryDate = (value: unknown): Date | undefined => {
+  let date: Date | undefined;
+  if (value instanceof Date || typeof value === 'number') date = new Date(value);
+  else if (typeof value === 'string') date = parseISO(value);
+  return date && isValid(date) ? date : undefined;
+};
+
+/** Turns a `Date` into the `yyyy-MM-dd` string shown in an object control. */
+export const toStoryDateString = (date?: Date): string | undefined =>
+  date ? format(date, 'yyyy-MM-dd') : undefined;

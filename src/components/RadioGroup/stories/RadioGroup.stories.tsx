@@ -43,33 +43,25 @@ const meta = {
   argTypes: {
     id: {
       control: 'text',
-      description:
-        'Optional ID for the group. Used to derive unique input IDs for each option when multiple groups share option values (e.g. `payment-method` → inputs get `payment-method-credit-card`, etc.).',
       table: {
         type: { summary: 'string' },
       },
     },
     value: {
       control: 'text',
-      description: 'Currently selected value',
       type: { name: 'string', required: false },
     },
     onChange: {
-      description: 'Callback when selection changes',
       type: { name: 'function', required: true },
       action: 'selection changed',
     },
     options: {
       control: 'object',
-      description:
-        'Array of radio options. Each option: `value`, `label`, optional `description`, optional `id` (overrides the generated input ID when you need a specific DOM id).',
       type: { name: 'array', value: { name: 'object', value: {} }, required: true },
     },
     orientation: {
       control: 'radio',
       options: ['horizontal', 'vertical'],
-      description:
-        'Layout orientation of the radio group (only applies to default and button variants)',
       type: { name: 'string', required: false },
       table: {
         type: {
@@ -80,7 +72,6 @@ const meta = {
     variant: {
       control: 'radio',
       options: ['default', 'tile', 'button'],
-      description: 'Visual variant of radio buttons',
       type: { name: 'string', required: false },
       table: {
         type: {
@@ -91,20 +82,24 @@ const meta = {
     columns: {
       control: 'radio',
       options: [1, 2, 3, 4],
-      description:
-        'Number of columns for default and tile variants (only applies when orientation is vertical). Defaults to 1.',
       type: { name: 'number', required: false },
+    },
+    isDisabled: {
+      control: 'boolean',
+      type: { name: 'boolean', required: false },
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+      },
     },
     required: {
       control: 'boolean',
-      description:
-        'Marks the group as required for form validation. Sets `aria-required` on the group root and `required` on the underlying hidden inputs so screen readers announce it and the form cannot be submitted without a selection.',
       table: {
         type: { summary: 'boolean' },
       },
     },
   },
-  tags: ['autodocs'],
+  // The docs page is RadioGroup.mdx, so there's no autodocs page.
 } satisfies Meta<typeof RadioGroup>;
 
 export default meta;
@@ -135,8 +130,8 @@ const tileOptions = [
 ];
 
 /**
- * Interactive playground for the RadioGroup component.
- * Use the controls to experiment with different props and states.
+ * Use the controls to try each option. The docs page shows it under "Try it"; keep it the
+ * first story, since the Examples section skips the first one.
  */
 export const Playground: Story = {
   args: {
@@ -144,8 +139,6 @@ export const Playground: Story = {
     value: '',
     onChange: () => {},
   },
-  // Removes this story from auto-generated documentation
-  tags: ['!autodocs'],
 };
 
 /**

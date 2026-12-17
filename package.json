@@ -1,24 +1,40 @@
 {
   "name": "@capitaltg/vero",
-  "version": "1.14.0",
+  "version": "1.27.0",
   "description": "Accessible, modern, open source React component library inspired by USWDS built with Radix UI",
   "type": "module",
-  "main": "dist/index.js",
+  "main": "dist/index.cjs",
   "module": "dist/index.js",
   "types": "dist/types/index.d.ts",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "files": [
-    "dist"
+    "dist",
+    "preflight.css",
+    "index.css",
+    "theme.css",
+    "components.css",
+    "utilities.css"
   ],
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./tailwind.config.js": "./dist/tailwind.config.js",
-    "./preflight.css": "./dist/preflight.css",
-    "./index.css": "./dist/index.css"
+    "./preflight.css": "./preflight.css",
+    "./index.css": "./index.css",
+    "./theme.css": "./theme.css",
+    "./components.css": "./components.css",
+    "./utilities.css": "./utilities.css",
+    "./package.json": "./package.json"
   },
   "scripts": {
     "dev": "npm run storybook",
@@ -31,12 +47,13 @@
     "format": "prettier --write .",
     "prepare": "husky install",
     "commitlint": "commitlint --edit",
-    "storybook": "storybook dev -p 6006",
+    "storybook": "node scripts/storybook.mjs",
     "build-storybook": "storybook build",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "size": "size-limit",
+    "preversion": "sh scripts/check-release-branch.sh",
     "release:patch": "npm run build && npm version patch && git push && git push --tags && npm publish",
     "release:minor": "npm run build && npm version minor && git push && git push --tags && npm publish"
   },
@@ -53,35 +70,39 @@
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0",
-    "tailwindcss": "^3.4.1",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss": "^3.4.1"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.1.2",
     "@radix-ui/react-checkbox": "^1.0.4",
+    "@radix-ui/react-compose-refs": "^1.1.2",
     "@radix-ui/react-dialog": "^1.0.5",
     "@radix-ui/react-dropdown-menu": "^2.0.6",
     "@radix-ui/react-label": "^2.0.2",
     "@radix-ui/react-popover": "^1.0.7",
+    "@radix-ui/react-primitive": "^2.1.0",
     "@radix-ui/react-radio-group": "^1.1.3",
     "@radix-ui/react-select": "^2.0.0",
     "@radix-ui/react-slot": "^1.0.2",
     "@radix-ui/react-switch": "^1.0.3",
     "@radix-ui/react-tabs": "^1.0.4",
     "@radix-ui/react-tooltip": "^1.0.7",
+    "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",
     "lucide-react": "^0.525.0",
     "react-day-picker": "^9.7.0",
-    "tailwind-merge": "^2.2.1"
+    "tailwind-merge": "^2.2.1",
+    "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
     "@axe-core/react": "^4.11.0",
     "@commitlint/cli": "^17.7.0",
     "@commitlint/config-conventional": "^17.7.0",
     "@eslint/js": "^9.22.0",
+    "@microsoft/api-extractor": "^7.60.2",
     "@size-limit/preset-small-lib": "^12.0.0",
     "@storybook/addon-a11y": "^8.6.18",
     "@storybook/addon-essentials": "^8.0.0",
@@ -106,12 +127,12 @@
     "eslint-plugin-react-refresh": "^0.4.19",
     "eslint-plugin-storybook": "^0.12.0",
     "globals": "^16.0.0",
-    "happy-dom": "^20.0.11",
+    "happy-dom": "^21.0.4",
     "husky": "^8.0.0",
     "postcss": "^8.4.35",
     "prettier": "^3.5.3",
-    "prettier-plugin-classnames": "^0.8.5",
-    "prettier-plugin-merge": "^0.8.0",
+    "prettier-plugin-classnames": "^0.10.5",
+    "prettier-plugin-merge": "^0.10.1",
     "prettier-plugin-organize-imports": "^4.1.0",
     "prettier-plugin-tailwindcss": "^0.6.11",
     "react": "^18.2.0",
@@ -123,10 +144,20 @@
     "typescript": "~5.4.2",
     "typescript-eslint": "^8.26.1",
     "vite": "^6.2.2",
-    "vite-plugin-clean": "^2.0.1",
-    "vite-plugin-dts": "^4.5.3",
+    "vite-plugin-dts": "^5.1.2",
     "vitest": "^4.0.14",
     "vitest-axe": "^0.1.0"
+  },
+  "overrides": {
+    "@storybook/addon-actions": {
+      "uuid": "^11.1.1"
+    },
+    "@joshwooding/vite-plugin-react-docgen-typescript": {
+      "glob": "^14.0.7"
+    },
+    "@microsoft/api-extractor": {
+      "minimatch": "^11.0.10"
+    }
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,json,css,md}": [
@@ -137,11 +168,59 @@
   "size-limit": [
     {
       "path": "dist/index.js",
-      "limit": "150 KB"
+      "limit": "50 KB",
+      "ignore": [
+        "@radix-ui/react-accordion",
+        "@radix-ui/react-checkbox",
+        "@radix-ui/react-compose-refs",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-label",
+        "@radix-ui/react-popover",
+        "@radix-ui/react-primitive",
+        "@radix-ui/react-radio-group",
+        "@radix-ui/react-select",
+        "@radix-ui/react-slot",
+        "@radix-ui/react-switch",
+        "@radix-ui/react-tabs",
+        "@radix-ui/react-tooltip",
+        "@tanstack/react-table",
+        "class-variance-authority",
+        "clsx",
+        "cmdk",
+        "date-fns",
+        "lucide-react",
+        "react-day-picker",
+        "tailwind-merge"
+      ]
     },
     {
       "path": "dist/index.cjs",
-      "limit": "150 KB"
+      "limit": "50 KB",
+      "ignore": [
+        "@radix-ui/react-accordion",
+        "@radix-ui/react-checkbox",
+        "@radix-ui/react-compose-refs",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-label",
+        "@radix-ui/react-popover",
+        "@radix-ui/react-primitive",
+        "@radix-ui/react-radio-group",
+        "@radix-ui/react-select",
+        "@radix-ui/react-slot",
+        "@radix-ui/react-switch",
+        "@radix-ui/react-tabs",
+        "@radix-ui/react-tooltip",
+        "@tanstack/react-table",
+        "class-variance-authority",
+        "clsx",
+        "cmdk",
+        "date-fns",
+        "lucide-react",
+        "react-day-picker",
+        "tailwind-merge"
+      ]
     },
     {
       "path": "dist/index.css",
@@ -150,6 +229,22 @@
     {
       "path": "dist/preflight.css",
       "limit": "10 KB"
+    },
+    {
+      "path": "dist/theme.css",
+      "limit": "10 KB"
+    },
+    {
+      "path": "dist/components.css",
+      "limit": "10 KB"
+    },
+    {
+      "path": "dist/utilities.css",
+      "limit": "50 KB"
     }
-  ]
+  ],
+  "allowScripts": {
+    "esbuild": true,
+    "fsevents": false
+  }
 }

@@ -3,12 +3,11 @@ import { useAriaDisabled, useAriaLabelled } from '@/hooks';
 import { styles } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
-import { Check } from 'lucide-react';
 import * as React from 'react';
+import { useId } from 'react';
+import { checkboxClasses } from '../constants';
+import { CheckboxCheckMark } from '../graphic';
 import { CheckboxProps } from '../types';
-
-export const checkboxClasses =
-  'peer h-5 w-5 shrink-0 rounded-sm border-2 border-gray-500 ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary-400 data-[state=checked]:bg-primary-400 data-[state=checked]:text-white';
 
 export const CheckboxDefault = React.forwardRef<
   React.ElementRef<typeof CheckboxPrimitive.Root>,
@@ -18,6 +17,10 @@ export const CheckboxDefault = React.forwardRef<
     { id, label, description, isChecked, isDisabled, className, 'aria-label': ariaLabel, ...props },
     ref,
   ) => {
+    // The label points at the control with htmlFor, so the control always needs an id. Without
+    // one, clicking the label text would do nothing.
+    const generatedId = useId();
+    const controlId = id ?? generatedId;
     const disabledProps = useAriaDisabled({ isDisabled });
     const { ariaProps, labelId, descriptionId } = useAriaLabelled({
       label,
@@ -37,7 +40,7 @@ export const CheckboxDefault = React.forwardRef<
           ref={ref}
           checked={isChecked}
           className={cn(styles.focusRing, styles.focusRingSm, checkboxClasses, className)}
-          id={id}
+          id={controlId}
           {...props}
           {...disabledProps}
           {...ariaProps}
@@ -45,7 +48,7 @@ export const CheckboxDefault = React.forwardRef<
           <CheckboxPrimitive.Indicator
             className={cn('flex items-center justify-center text-current')}
           >
-            <Check className="h-4 w-4" strokeWidth={3} />
+            <CheckboxCheckMark />
           </CheckboxPrimitive.Indicator>
         </CheckboxPrimitive.Root>
         <div className="mt-[3px] flex flex-col">
@@ -55,7 +58,7 @@ export const CheckboxDefault = React.forwardRef<
                 !isDisabled && 'cursor-pointer',
                 isDisabled && 'pointer-events-none cursor-not-allowed',
               )}
-              htmlFor={id}
+              htmlFor={controlId}
               id={labelId}
             >
               {label}
@@ -67,7 +70,7 @@ export const CheckboxDefault = React.forwardRef<
                 !isDisabled && 'cursor-pointer',
                 isDisabled && 'pointer-events-none cursor-not-allowed',
               )}
-              htmlFor={id}
+              htmlFor={controlId}
             >
               <span className="inline-block pt-1 text-sm text-muted-foreground" id={descriptionId}>
                 {description}

@@ -1,9 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Dialog } from '../src/Dialog';
+import { Button } from '@/components/Button';
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from '../src/Dialog';
+import { DialogDescription } from '../src/DialogDescription';
+import { DialogFooter } from '../src/DialogFooter';
+import { DialogHeader } from '../src/DialogHeader';
+import { DialogTitle } from '../src/DialogTitle';
 import { DialogDefault } from '../demos/DialogDefault';
 import sourceCodeDefault from '../demos/DialogDefault.tsx?raw';
 import { DialogInformationalOnly } from '../demos/DialogInformationalOnly';
 import sourceCodeInformationalOnly from '../demos/DialogInformationalOnly.tsx?raw';
+import { DialogLongContent } from '../demos/DialogLongContent';
+import sourceCodeLongContent from '../demos/DialogLongContent.tsx?raw';
+import { DialogWithCombobox } from '../demos/DialogWithCombobox';
+import sourceCodeWithCombobox from '../demos/DialogWithCombobox.tsx?raw';
 import { DialogWithDestructiveAction } from '../demos/DialogWithDestructiveAction';
 import sourceCodeWithDestructiveAction from '../demos/DialogWithDestructiveAction.tsx?raw';
 
@@ -11,43 +20,55 @@ const meta = {
   title: 'Overlays & Feedback/Dialog',
   component: Dialog,
   parameters: {},
-  tags: ['autodocs'],
+  // The docs page is Dialog.mdx, so there's no autodocs page.
   argTypes: {
+    // A controlled `open` with no handler to update it would leave the dialog stuck open over
+    // the docs page, and `defaultOpen` only applies on mount, so neither gets a control.
     open: {
-      control: 'boolean',
-      description: 'The controlled open state of the dialog',
-      table: {
-        type: {
-          summary: 'boolean',
-        },
-      },
+      control: false,
     },
     defaultOpen: {
-      control: 'boolean',
-      description: 'The default open state of the dialog',
-      table: {
-        type: {
-          summary: 'boolean',
-        },
-      },
+      control: false,
     },
     modal: {
       control: 'boolean',
-      description: 'Whether the dialog is modal (blocks interaction with other elements)',
-      table: {
-        defaultValue: {
-          summary: 'true',
-        },
-        type: {
-          summary: 'boolean',
-        },
-      },
     },
   },
 } satisfies Meta<typeof Dialog>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+/**
+ * Use the controls to try each option. The docs page shows it under "Try it"; keep it the
+ * first story, since the Examples section skips the first one.
+ */
+export const Playground: Story = {
+  args: {
+    modal: true,
+  },
+  render: args => (
+    <Dialog {...args}>
+      <DialogTrigger asChild>
+        <Button variant="primary">Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Publish changes</DialogTitle>
+          <DialogDescription>Your changes will be visible to everyone.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button>Cancel</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button variant="primary">Publish</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+};
 
 /**
  * The default dialog with a form layout.
@@ -89,6 +110,38 @@ export const InformationalOnly: Story = {
     docs: {
       source: {
         code: sourceCodeInformationalOnly,
+      },
+    },
+  },
+};
+
+/**
+ * A dialog with more content than fits on most screens.
+ * When the dialog is taller than the window, it stops 1rem from the top and bottom and scrolls.
+ * The title, close button and footer buttons scroll with the content.
+ */
+export const LongContent: Story = {
+  render: () => <DialogLongContent />,
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeLongContent,
+      },
+    },
+  },
+};
+
+/**
+ * A dialog containing a Combobox.
+ * The Combobox dropdown renders outside the dialog, yet its options stay clickable even though
+ * a modal dialog disables pointer events on the rest of the page.
+ */
+export const WithCombobox: Story = {
+  render: () => <DialogWithCombobox />,
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeWithCombobox,
       },
     },
   },

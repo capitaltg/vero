@@ -60,6 +60,24 @@ describe('Popover', () => {
       });
     });
 
+    it('enables pointer events so it stays clickable when a modal Dialog disables them on body', async () => {
+      const user = userEvent.setup();
+      render(
+        <Popover>
+          <PopoverTrigger asChild>
+            <button>Open</button>
+          </PopoverTrigger>
+          <PopoverContent>Content</PopoverContent>
+        </Popover>,
+      );
+
+      await user.click(screen.getByText('Open'));
+
+      await waitFor(() => {
+        expect(screen.getByText('Content')).toHaveClass('pointer-events-auto');
+      });
+    });
+
     it('renders with React node content', async () => {
       const user = userEvent.setup();
       render(
@@ -78,6 +96,35 @@ describe('Popover', () => {
 
       await waitFor(() => {
         expect(screen.getByTestId('custom-content')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('Stacking', () => {
+    it('keeps the z-index when style is passed', () => {
+      render(
+        <Popover open>
+          <PopoverTrigger>Open</PopoverTrigger>
+          <PopoverContent style={{ width: 100 }} zIndex={77}>
+            Popover content
+          </PopoverContent>
+        </Popover>,
+      );
+      const content = screen.getByText('Popover content').closest('.vero-popover');
+      expect(content).toHaveStyle({ zIndex: '77', width: '100px' });
+    });
+
+    it('lets a z-index in style win over the zIndex prop', () => {
+      render(
+        <Popover open>
+          <PopoverTrigger>Open</PopoverTrigger>
+          <PopoverContent style={{ zIndex: 5 }} zIndex={77}>
+            Popover content
+          </PopoverContent>
+        </Popover>,
+      );
+      expect(screen.getByText('Popover content').closest('.vero-popover')).toHaveStyle({
+        zIndex: '5',
       });
     });
   });

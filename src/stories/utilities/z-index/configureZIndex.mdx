@@ -6,7 +6,7 @@ import { Meta } from '@storybook/blocks';
 
 Sets global z-index defaults for any or all overlay types. Call this once during app initialization, before any components render.
 
-All overlay components in Vero (`Select`, `Combobox`, `Popover`, `Tooltip`, `Dialog`, `DropdownButton`) use a shared z-index system configured through these functions.
+All overlay components in Vero (`Select`, `Combobox`, `Popover`, `Tooltip`, `Dialog`, `DropdownButton`) and the sticky `Navbar` use a shared z-index system configured through these functions.
 
 ## Parameters
 
@@ -28,7 +28,8 @@ All overlay components in Vero (`Select`, `Combobox`, `Popover`, `Tooltip`, `Dia
       </td>
       <td>
         An object with any subset of the z-index keys (<code>popover</code>, <code>tooltip</code>,{' '}
-        <code>overlay</code>, <code>dialog</code>, <code>dropdown</code>) mapped to number values.
+        <code>overlay</code>, <code>dialog</code>, <code>dropdown</code>, <code>navbar</code>)
+        mapped to number values.
       </td>
     </tr>
   </tbody>
@@ -45,37 +46,84 @@ All overlay components in Vero (`Select`, `Combobox`, `Popover`, `Tooltip`, `Dia
   </thead>
   <tbody>
     <tr>
-      <td><code>popover</code></td>
-      <td><code>50</code></td>
+      <td>
+        <code>popover</code>
+      </td>
+      <td>
+        <code>50</code>
+      </td>
     </tr>
     <tr>
-      <td><code>tooltip</code></td>
-      <td><code>50</code></td>
+      <td>
+        <code>tooltip</code>
+      </td>
+      <td>
+        <code>50</code>
+      </td>
     </tr>
     <tr>
-      <td><code>overlay</code></td>
-      <td><code>50</code></td>
+      <td>
+        <code>overlay</code>
+      </td>
+      <td>
+        <code>50</code>
+      </td>
     </tr>
     <tr>
-      <td><code>dialog</code></td>
-      <td><code>50</code></td>
+      <td>
+        <code>dialog</code>
+      </td>
+      <td>
+        <code>50</code>
+      </td>
     </tr>
     <tr>
-      <td><code>dropdown</code></td>
-      <td><code>50</code></td>
+      <td>
+        <code>dropdown</code>
+      </td>
+      <td>
+        <code>50</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>navbar</code>
+      </td>
+      <td>
+        <code>40</code>
+      </td>
     </tr>
   </tbody>
 </table>
+
+## How the layers stack
+
+- **Menus and popovers render at the end of `<body>`.** `Select`, `Combobox`, `MultiSelect`,
+  `Autocomplete`, `DropdownButton`, `Popover` and the date pickers don't render inside the
+  component they open from, so their z-index is compared with the rest of the page. One opened
+  from inside a `Dialog` is compared with the dialog's own z-index.
+- **Keep `dropdown` and `popover` at or above `dialog`.** With the defaults they all share `50`,
+  and a list opened from a dialog wins because it comes later in the page. Set `dialog` higher and
+  those lists open behind the dialog.
+- **Tooltips render next to their trigger.** Inside a dialog a tooltip is already above it. The
+  `tooltip` value matters when a tooltip has to clear other layers on the page.
+- **A sticky `navbar` sits below the overlays**, so they open over it, and above the `10` and `20`
+  that page content commonly uses. A sticky navbar forms its own stacking layer, so anything that
+  renders inside it, such as a tooltip on a navbar action, ranks against the rest of the page at
+  the `navbar` value.
 
 ## Example
 
 ```ts
 import { configureZIndex } from '@capitaltg/vero';
 
+// Every layer that can open inside a dialog sits above it.
 configureZIndex({
-  popover: 1000,
-  tooltip: 2000,
-  dialog: 3000,
-  dropdown: 1500,
+  navbar: 900,
+  overlay: 1000,
+  dialog: 1000,
+  dropdown: 1100,
+  popover: 1100,
+  tooltip: 1200,
 });
 ```

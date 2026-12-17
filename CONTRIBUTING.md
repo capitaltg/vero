@@ -31,6 +31,18 @@ Thank you for your interest in contributing! We welcome all contributions to imp
 - Use Prettier for formatting: `npm run format`.
 - Run ESLint before submitting: `npm run lint:fix`.
 
+### Class names and refs on components
+
+- Put the `vero-*` class (such as `vero-date-picker`) on the component's outermost element.
+- On a form field or other control, put `className` and `ref` on the same element: the one the
+  user interacts with, such as the input, the trigger button or the switch. For a component
+  with no wrapper, that's the one element. On a layout or display component, such as FormItem
+  or Image, `className` goes on the outer element.
+- Give any other part that needs styling its own prop, named after the part:
+  `popoverClassName`, `listClassName`, `triggerClassName`, `panelClassName`.
+- Describe each in its doc comment, such as "Classes for the trigger button, merged after the
+  defaults."
+
 ## Pull Request Guidelines
 
 - Describe your changes clearly in the PR description.

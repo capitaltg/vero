@@ -7,7 +7,11 @@ import { SwitchGroupWithSelection } from '../demos/SwitchGroupWithSelection';
 import { SwitchGroupSingleColumn } from '../demos/SwitchGroupSingleColumn';
 import { SwitchGroupThreeColumns } from '../demos/SwitchGroupThreeColumns';
 import { SwitchGroupWithManyOptions } from '../demos/SwitchGroupWithManyOptions';
+import { SwitchGroupWithChildren } from '../demos/SwitchGroupWithChildren';
+import { SwitchGroupWithChildrenRef } from '../demos/SwitchGroupWithChildrenRef';
 import sourceCodeDefault from '../demos/SwitchGroupDefault.tsx?raw';
+import sourceCodeWithChildren from '../demos/SwitchGroupWithChildren.tsx?raw';
+import sourceCodeWithChildrenRef from '../demos/SwitchGroupWithChildrenRef.tsx?raw';
 import sourceCodeHorizontal from '../demos/SwitchGroupHorizontal.tsx?raw';
 import sourceCodeVertical from '../demos/SwitchGroupVertical.tsx?raw';
 import sourceCodeWithSelection from '../demos/SwitchGroupWithSelection.tsx?raw';
@@ -29,22 +33,18 @@ const meta = {
   argTypes: {
     value: {
       control: 'object',
-      description: 'Array of selected switch IDs',
       type: { name: 'array', value: { name: 'string' }, required: false },
     },
     onChange: {
-      description: 'Callback when selection changes',
       type: { name: 'function', required: true },
     },
     options: {
       control: 'object',
-      description: 'Array of switch options',
       type: { name: 'array', value: { name: 'object', value: {} }, required: true },
     },
     orientation: {
       control: 'radio',
       options: ['horizontal', 'vertical'],
-      description: 'Layout orientation of the switch group',
       type: { name: 'string', required: false },
       table: {
         type: { summary: 'horizontal | vertical' },
@@ -53,19 +53,26 @@ const meta = {
     columns: {
       control: 'radio',
       options: [1, 2, 3, 4],
-      description: 'Number of columns in the grid (only applies when orientation is vertical)',
       type: { name: 'number', required: false },
     },
+    isDisabled: {
+      control: 'boolean',
+      type: { name: 'boolean', required: false },
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+      },
+    },
   },
-  tags: ['autodocs'],
+  // The docs page is SwitchGroup.mdx, so there's no autodocs page.
 } satisfies Meta<typeof SwitchGroup>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Interactive playground for the SwitchGroup component.
- * Use the controls to experiment with different props and states.
+ * Use the controls to try each option. The docs page shows it under "Try it"; keep it the
+ * first story, since the Examples section skips the first one.
  */
 export const Playground: Story = {
   args: {
@@ -73,8 +80,6 @@ export const Playground: Story = {
     value: [],
     onChange: () => {},
   },
-  // Removes this story from auto-generated documentation
-  tags: ['!autodocs'],
 };
 
 /**
@@ -232,6 +237,47 @@ export const WithManyOptions: Story = {
     docs: {
       source: {
         code: sourceCodeWithManyOptions,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+/**
+ * Instead of an `options` array, pass **Switch** components as `children` when
+ * you need custom layout or structure. In this mode you manage each Switch's
+ * `isChecked`/`onCheckedChange` yourself; SwitchGroup just provides the group
+ * wrapper and layout.
+ */
+export const WithChildren: Story = {
+  render: () => <SwitchGroupWithChildren />,
+  args: {
+    // The children variant takes no value/onChange (the caller manages state).
+    children: undefined,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeWithChildren,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+/**
+ * Passing Switch components as `children` lets you hold a ref to an individual
+ * Switch — e.g. to move focus to it programmatically.
+ */
+export const WithChildrenAndRef: Story = {
+  render: () => <SwitchGroupWithChildrenRef />,
+  args: {
+    children: undefined,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeWithChildrenRef,
         language: 'tsx',
       },
     },

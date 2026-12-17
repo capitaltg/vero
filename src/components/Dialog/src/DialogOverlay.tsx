@@ -4,10 +4,14 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as React from 'react';
 import { DialogOverlayProps } from '../types';
 
+/**
+ * The dimmed layer behind the dialog. `DialogContent` already renders one, so you rarely need
+ * it on its own.
+ */
 const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,
   DialogOverlayProps
->(({ className, zIndex, ...props }, ref) => {
+>(({ className, zIndex, style, ...props }, ref) => {
   const resolvedZIndex = getZIndex('overlay', zIndex);
 
   return (
@@ -18,11 +22,11 @@ const DialogOverlay = React.forwardRef<
         data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0`,
         className,
       )}
-      style={{ zIndex: resolvedZIndex, ...props.style }}
+      style={{ zIndex: resolvedZIndex, ...style }}
       {...props}
     />
   );
 });
-DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
+DialogOverlay.displayName = 'DialogOverlay';
 
 export { DialogOverlay };

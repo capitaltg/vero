@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { MultiSelectAnnouncementDebug } from '../demos/MultiSelectAnnouncementDebug';
 import sourceCodeAnnouncementDebug from '../demos/MultiSelectAnnouncementDebug.tsx?raw';
+import { MultiSelectCustomFilter } from '../demos/MultiSelectCustomFilter';
+import sourceCodeCustomFilter from '../demos/MultiSelectCustomFilter.tsx?raw';
 import { MultiSelectCustomPlaceholders } from '../demos/MultiSelectCustomPlaceholders';
 import sourceCodeCustomPlaceholders from '../demos/MultiSelectCustomPlaceholders.tsx?raw';
 import { MultiSelectDefault } from '../demos/MultiSelectDefault';
 import sourceCodeDefault from '../demos/MultiSelectDefault.tsx?raw';
+import { MultiSelectFiltering } from '../demos/MultiSelectFiltering';
+import sourceCodeFiltering from '../demos/MultiSelectFiltering.tsx?raw';
 import { MultiSelectMinWidthPopover } from '../demos/MultiSelectMinWidthPopover';
 import sourceCodeMinWidthPopover from '../demos/MultiSelectMinWidthPopover.tsx?raw';
 import { MultiSelectWithManyOptions } from '../demos/MultiSelectWithManyOptions';
@@ -17,11 +21,10 @@ const meta = {
   title: 'Inputs & Forms/MultiSelect',
   component: MultiSelect,
   parameters: {},
-  tags: ['autodocs'],
+  // The docs page is MultiSelect.mdx, so there's no autodocs page.
   argTypes: {
     placeholder: {
       control: 'text',
-      description: 'Placeholder text for the multiselect',
       table: {
         type: {
           summary: 'string',
@@ -30,7 +33,6 @@ const meta = {
     },
     searchPlaceholder: {
       control: 'text',
-      description: 'Placeholder text for the search input',
       table: {
         type: {
           summary: 'string',
@@ -39,7 +41,6 @@ const meta = {
     },
     emptyMessage: {
       control: 'text',
-      description: 'Message to display when no options are found',
       table: {
         type: {
           summary: 'string',
@@ -48,7 +49,6 @@ const meta = {
     },
     zIndex: {
       control: 'number',
-      description: 'Z-index for the popover',
       table: {
         type: {
           summary: 'number',
@@ -57,25 +57,27 @@ const meta = {
     },
     isDisabled: {
       control: 'boolean',
-      description: 'Whether the component is disabled',
       table: {
         type: {
           summary: 'boolean',
         },
       },
     },
+    filter: {
+      table: {
+        type: {
+          summary: '(value: string, search: string, keywords?: string[]) => number',
+        },
+      },
+    },
     className: {
       type: 'string',
-      description: 'Additional class names to apply to the component',
     },
     listClassName: {
       type: 'string',
-      description: 'Additional class names to apply to the options list',
     },
     name: {
       control: 'text',
-      description:
-        'The name attribute for form submission. This is required for the multi-select value to be included in form data.',
       type: { name: 'string', required: false },
       table: {
         type: {
@@ -85,8 +87,6 @@ const meta = {
     },
     required: {
       control: 'boolean',
-      description:
-        'Whether the multi-select is required for form validation. When true, the form cannot be submitted without at least one selection.',
       type: { name: 'boolean', required: false },
       table: {
         type: {
@@ -96,7 +96,6 @@ const meta = {
     },
     autoFocus: {
       control: 'boolean',
-      description: 'Automatically focuses the multi-select when the page loads.',
       type: { name: 'boolean', required: false },
       table: {
         type: {
@@ -119,8 +118,8 @@ const options = [
 ];
 
 /**
- * Interactive playground for the MultiSelect component.
- * Use the controls to experiment with different props and states.
+ * Use the controls to try each option. The docs page shows it under "Try it"; keep it the
+ * first story, since the Examples section skips the first one.
  */
 export const Playground: Story = {
   args: {
@@ -129,8 +128,6 @@ export const Playground: Story = {
     onChange: () => {},
     placeholder: 'Select frameworks...',
   },
-  // Removes this story from auto-generated documentation
-  tags: ['!autodocs'],
 };
 
 /**
@@ -195,6 +192,57 @@ export const CustomPlaceholders: Story = {
     docs: {
       source: {
         code: sourceCodeCustomPlaceholders,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+const filteringOptions = [
+  { value: 'US', label: 'United States' },
+  { value: 'CA', label: 'Canada' },
+  { value: 'GB', label: 'United Kingdom' },
+  { value: 'MX', label: 'Mexico' },
+  { value: 'AU', label: 'Australia' },
+];
+
+/**
+ * The search matches each option's label and value, ignoring case. Try "united" to find
+ * United States and United Kingdom by label, or "gb" to find United Kingdom by value.
+ */
+export const Filtering: Story = {
+  render: args => <MultiSelectFiltering {...args} />,
+  args: {
+    options: filteringOptions,
+    value: [],
+    onChange: () => {},
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeFiltering,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+/**
+ * A custom `filter` that matches the start of any word in the label and lists labels that
+ * start with the search first. Try "new": New Zealand comes first, then Papua New Guinea.
+ * The filter gets the option's label in `keywords`.
+ */
+export const CustomFilter: Story = {
+  render: args => <MultiSelectCustomFilter {...args} />,
+  args: {
+    options: [],
+    value: [],
+    onChange: () => {},
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeCustomFilter,
         language: 'tsx',
       },
     },

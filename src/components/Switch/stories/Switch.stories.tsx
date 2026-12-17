@@ -26,23 +26,21 @@ const meta = {
       action: 'checked changed',
     },
   },
-  tags: ['autodocs'],
+  // The docs page is Switch.mdx, so there's no autodocs page.
 } satisfies Meta<typeof Switch>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Interactive playground for the Switch component.
- * Use the controls to experiment with different props and states.
+ * Use the controls to try each option. The docs page shows it under "Try it"; keep it the
+ * first story, since the Examples section skips the first one.
  */
 export const Playground: Story = {
   args: {
     label: 'Airplane Mode',
-    id: 'airplane-mode',
+    id: 'switch-playground',
   },
-  // Removes this story from auto-generated documentation
-  tags: ['!autodocs'],
 };
 
 /**
@@ -53,7 +51,7 @@ export const Default: Story = {
   render: () => <SwitchDefault />,
   args: {
     label: 'Airplane Mode',
-    id: 'airplane-mode',
+    id: 'switch-airplane-mode',
   },
   parameters: {
     docs: {
@@ -73,7 +71,7 @@ export const Checked: Story = {
   render: () => <SwitchChecked />,
   args: {
     label: 'Notifications',
-    id: 'notifications',
+    id: 'switch-notifications',
     isChecked: true,
   },
   parameters: {
@@ -94,7 +92,7 @@ export const Disabled: Story = {
   render: () => <SwitchDisabled />,
   args: {
     label: 'Disabled switch',
-    id: 'disabled',
+    id: 'switch-disabled',
     isDisabled: true,
   },
   parameters: {
@@ -115,7 +113,7 @@ export const DisabledChecked: Story = {
   render: () => <SwitchDisabledChecked />,
   args: {
     label: 'Disabled checked switch',
-    id: 'disabled-checked',
+    id: 'switch-disabled-checked',
     isChecked: true,
     isDisabled: true,
   },
@@ -142,7 +140,7 @@ export const WithCustomLabel: Story = {
         <span className="text-sm text-muted-foreground">Enable dark mode theme</span>
       </div>
     ),
-    id: 'dark-mode',
+    id: 'switch-dark-mode',
   },
   parameters: {
     docs: {

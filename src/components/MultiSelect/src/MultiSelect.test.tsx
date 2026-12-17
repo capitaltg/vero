@@ -3,7 +3,7 @@ import { expectNoViolations } from '@/test/utils';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { MultiSelect } from './MultiSelect';
 
@@ -458,6 +458,35 @@ describe('MultiSelect', () => {
       );
 
       expect(getTrigger()).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it("shows chosen options without remove buttons, so they can't be removed", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(
+        <MultiSelect isDisabled options={options} value={['react', 'vue']} onChange={onChange} />,
+      );
+
+      expect(screen.getByText('React')).toBeInTheDocument();
+      expect(screen.getByText('Vue')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument();
+
+      await user.tab();
+      expect(getTrigger()).toHaveFocus();
+      await user.keyboard('{Enter} {Backspace}{Delete}');
+      await user.tab();
+      expect(getTrigger()).not.toHaveFocus();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('brings the remove buttons back when re-enabled', () => {
+      const { rerender } = render(
+        <MultiSelect isDisabled options={options} value={['react']} onChange={() => {}} />,
+      );
+      expect(screen.queryByRole('button', { name: 'Remove React' })).not.toBeInTheDocument();
+
+      rerender(<MultiSelect options={options} value={['react']} onChange={() => {}} />);
+      expect(screen.getByRole('button', { name: 'Remove React' })).toBeInTheDocument();
     });
   });
 

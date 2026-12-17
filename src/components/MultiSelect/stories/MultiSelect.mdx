@@ -6,11 +6,13 @@ import {
   DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
+  DocsScreenReaderNames,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
+import { screenReaderNames } from './screenReaderNames';
 import { MultiSelect } from '../src/MultiSelect';
 import * as MultiSelectStories from './MultiSelect.stories';
 
@@ -130,6 +132,8 @@ import * as MultiSelectStories from './MultiSelect.stories';
   3.1:1 against the chip. A chosen option's box is 6.7:1.
 
 </DocsA11yCard>
+
+<DocsScreenReaderNames rows={screenReaderNames} />
 
 <DocsA11yCard kind="your-responsibility">
 

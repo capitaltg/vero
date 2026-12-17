@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { Autocomplete } from './Autocomplete';
+import { describeScreenReaderNames } from '@/test/screenReaderNames';
+import { screenReaderNames } from '../stories/screenReaderNames';
 
 const options = [
   { value: 'react', label: 'React' },
@@ -339,4 +341,6 @@ describe('Autocomplete', () => {
       );
     });
   });
+
+  describeScreenReaderNames(screenReaderNames);
 });

@@ -6,11 +6,13 @@ import {
   DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
+  DocsScreenReaderNames,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
+import { screenReaderNames } from './screenReaderNames';
 import { Autocomplete } from '../src/Autocomplete';
 import * as AutocompleteStories from './Autocomplete.stories';
 
@@ -140,6 +142,8 @@ import * as AutocompleteStories from './Autocomplete.stories';
   highlighted option's text is 5.1:1 against its background.
 
 </DocsA11yCard>
+
+<DocsScreenReaderNames rows={screenReaderNames} />
 
 <DocsA11yCard kind="your-responsibility">
 

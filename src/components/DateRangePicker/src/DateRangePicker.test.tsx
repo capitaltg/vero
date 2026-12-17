@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import type { DateRange } from '../types';
 import { DateRangePicker } from './DateRangePicker';
+import { describeScreenReaderNames } from '@/test/screenReaderNames';
+import { screenReaderNames } from '../stories/screenReaderNames';
 
 /** Returns the clickable button inside the day cell for an ISO date, if rendered. */
 const dayButton = (iso: string) =>
@@ -609,4 +611,6 @@ describe('DateRangePicker', () => {
       );
     });
   });
+
+  describeScreenReaderNames(screenReaderNames);
 });

@@ -6,11 +6,13 @@ import {
   DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
+  DocsScreenReaderNames,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
+import { screenReaderNames } from './screenReaderNames';
 import { Combobox } from '../src/Combobox';
 import * as ComboboxStories from './Combobox.stories';
 
@@ -131,6 +133,8 @@ import * as ComboboxStories from './Combobox.stories';
   highlighted option's text is 5.1:1 against its background.
 
 </DocsA11yCard>
+
+<DocsScreenReaderNames rows={screenReaderNames} />
 
 <DocsA11yCard kind="your-responsibility">
 

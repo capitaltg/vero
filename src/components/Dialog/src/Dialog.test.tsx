@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,6 +10,7 @@ import { DialogFooter } from './DialogFooter';
 import { DialogHeader } from './DialogHeader';
 import { DialogOverlay } from './DialogOverlay';
 import { DialogTitle } from './DialogTitle';
+import type { DialogContentProps } from '../types';
 
 describe('Dialog', () => {
   describe('Accessibility', () => {
@@ -114,6 +115,79 @@ describe('Dialog', () => {
       await waitFor(() => {
         expect(screen.getByLabelText('Name')).toHaveFocus();
       });
+    });
+  });
+
+  describe('Closing', () => {
+    const renderDialog = (contentProps: Partial<DialogContentProps> = {}) => {
+      const onOpenChange = vi.fn();
+      render(
+        <Dialog defaultOpen onOpenChange={onOpenChange}>
+          <DialogContent {...contentProps}>
+            <DialogTitle>Edit Profile</DialogTitle>
+            <DialogDescription>Make changes to your profile here.</DialogDescription>
+            <Button>Save changes</Button>
+          </DialogContent>
+        </Dialog>,
+      );
+      return onOpenChange;
+    };
+
+    // Radix starts listening a tick after the dialog opens, and closes it on the click that
+    // follows a pointerdown on the backdrop.
+    const clickOutside = async () => {
+      await act(() => new Promise(resolve => setTimeout(resolve, 0)));
+      const backdrop = document.querySelector<HTMLElement>('.fixed.inset-0[data-state="open"]')!;
+      fireEvent.pointerDown(backdrop, { button: 0 });
+      fireEvent.pointerUp(backdrop, { button: 0 });
+      fireEvent.click(backdrop, { button: 0 });
+    };
+
+    it('closes on a click outside by default', async () => {
+      const onOpenChange = renderDialog();
+      await clickOutside();
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('stays open on a click outside with closeOnOutsideClick={false}', async () => {
+      const onOpenChange = renderDialog({ closeOnOutsideClick: false });
+      await clickOutside();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    it("stays open on a click outside when it's an alert dialog", async () => {
+      const onOpenChange = renderDialog({ role: 'alertdialog' });
+      await clickOutside();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    });
+
+    it('closes an alert dialog on a click outside when closeOnOutsideClick is true', async () => {
+      const onOpenChange = renderDialog({ role: 'alertdialog', closeOnOutsideClick: true });
+      await clickOutside();
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('still calls onPointerDownOutside when it stays open', async () => {
+      const onPointerDownOutside = vi.fn();
+      renderDialog({ closeOnOutsideClick: false, onPointerDownOutside });
+      await clickOutside();
+      expect(onPointerDownOutside).toHaveBeenCalledTimes(1);
+    });
+
+    it('still closes on Escape with closeOnOutsideClick={false}', async () => {
+      const user = userEvent.setup();
+      const onOpenChange = renderDialog({ closeOnOutsideClick: false });
+      await user.keyboard('{Escape}');
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('still closes on the close button with closeOnOutsideClick={false}', async () => {
+      const user = userEvent.setup();
+      const onOpenChange = renderDialog({ closeOnOutsideClick: false });
+      await user.click(screen.getByRole('button', { name: 'Close' }));
+      expect(onOpenChange).toHaveBeenCalledWith(false);
     });
   });
 

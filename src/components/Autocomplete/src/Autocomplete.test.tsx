@@ -107,6 +107,32 @@ describe('Autocomplete', () => {
       expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
     });
 
+    it('is not rendered while searching with nothing chosen', async () => {
+      const user = userEvent.setup();
+      const { container } = render(<Fixture />);
+      const trigger = container.querySelector<HTMLButtonElement>(
+        'button[data-component="autocomplete"]',
+      )!;
+
+      await user.click(trigger);
+      await user.type(screen.getByRole('combobox'), 'Rea');
+      expect(screen.getByRole('option', { name: /React/ })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+
+      // Still not there once the list closes with the search text left in it.
+      await user.keyboard('{Escape}');
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+    });
+
+    it('stays while searching for another option', async () => {
+      const user = userEvent.setup();
+      const { container } = render(<Fixture initialValue="react" />);
+      await user.click(container.querySelector('button[data-component="autocomplete"]')!);
+      await user.type(screen.getByRole('combobox'), 'Vu');
+      expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+    });
+
     it('renders as a standalone button, not nested inside the trigger', () => {
       const { container } = render(<Fixture initialValue="react" />);
       const clear = screen.getByRole('button', { name: 'Clear' });

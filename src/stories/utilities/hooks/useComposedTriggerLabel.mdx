@@ -17,155 +17,35 @@ With no label of any kind, it returns `undefined`, and the name comes from the b
 
 ## Parameters
 
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Type</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>triggerRef</code>
-      </td>
-      <td>
-        <code>RefObject&lt;HTMLElement | null&gt;</code>
-      </td>
-      <td>
-        The trigger. Its <code>&lt;label&gt;</code>s are found through <code>.labels</code> on a{' '}
-        <code>&lt;button&gt;</code>, or by matching <code>id</code> on other elements.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>id</code>
-      </td>
-      <td>
-        <code>string</code>
-      </td>
-      <td>
-        The trigger's <code>id</code>. The labels are found again when it changes.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>aria-label</code>
-      </td>
-      <td>
-        <code>string</code>
-      </td>
-      <td>
-        The trigger's own <code>aria-label</code>, read before the value.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>aria-labelledby</code>
-      </td>
-      <td>
-        <code>string</code>
-      </td>
-      <td>
-        The trigger's own <code>aria-labelledby</code>, read before the value and any associated
-        labels. Each id is read once.
-      </td>
-    </tr>
-  </tbody>
-</table>
+| Name              | Type                             | Description                                                                                                     |
+| ----------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `triggerRef`      | `RefObject<HTMLElement \| null>` | The trigger. Its `<label>`s are found through `.labels` on a `<button>`, or by matching `id` on other elements. |
+| `id`              | `string`                         | The trigger's `id`. The labels are found again when it changes.                                                 |
+| `aria-label`      | `string`                         | The trigger's own `aria-label`, read before the value.                                                          |
+| `aria-labelledby` | `string`                         | The trigger's own `aria-labelledby`, read before the value and any associated labels. Each id is read once.     |
 
 `id`, `aria-label` and `aria-labelledby` are passed in one options object, the second argument.
 
 ## Returns
 
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>aria-labelledby</code>
-      </td>
-      <td>
-        Set on the trigger, after spreading your other props, so it wins. <code>undefined</code>{' '}
-        when there's no label.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>valueId</code>
-      </td>
-      <td>Stable generated ID to set on the element showing the value.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>labelText</code>
-      </td>
-      <td>
-        Label text with no element to point at: your <code>aria-label</code>, or the text of a{' '}
-        <code>&lt;label&gt;</code> with no <code>id</code>. <code>undefined</code> when there's
-        none.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>labelTextId</code>
-      </td>
-      <td>
-        Stable generated ID to set on a <code>hidden</code> element rendering <code>labelText</code>
-        , when there is any.
-      </td>
-    </tr>
-  </tbody>
-</table>
+| Name              | Description                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `aria-labelledby` | Set on the trigger, after spreading your other props, so it wins. `undefined` when there's no label.                               |
+| `valueId`         | Stable generated ID to set on the element showing the value.                                                                       |
+| `labelText`       | Label text with no element to point at: your `aria-label`, or the text of a `<label>` with no `id`. `undefined` when there's none. |
+| `labelTextId`     | Stable generated ID to set on a `hidden` element rendering `labelText`, when there is any.                                         |
 
 ## What the trigger reads
 
 For a trigger showing "March 14, 2024". The hook's tests check each of these names.
 
-<table>
-  <thead>
-    <tr>
-      <th>When</th>
-      <th>Name read</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        A <code>&lt;label for&gt;</code> with an <code>id</code>, such as FormItem's
-      </td>
-      <td>"Start date March 14, 2024"</td>
-    </tr>
-    <tr>
-      <td>
-        A <code>&lt;label for&gt;</code> without an <code>id</code>
-      </td>
-      <td>"Start date March 14, 2024"</td>
-    </tr>
-    <tr>
-      <td>
-        <code>aria-label="Start date"</code>
-      </td>
-      <td>"Start date March 14, 2024"</td>
-    </tr>
-    <tr>
-      <td>
-        <code>aria-labelledby</code> pointing at the label and at the trigger itself
-      </td>
-      <td>"Start date March 14, 2024"</td>
-    </tr>
-    <tr>
-      <td>No label</td>
-      <td>"March 14, 2024"</td>
-    </tr>
-  </tbody>
-</table>
+| When                                                              | Name read                   |
+| ----------------------------------------------------------------- | --------------------------- |
+| A `<label for>` with an `id`, such as FormItem's                  | "Start date March 14, 2024" |
+| A `<label for>` without an `id`                                   | "Start date March 14, 2024" |
+| `aria-label="Start date"`                                         | "Start date March 14, 2024" |
+| `aria-labelledby` pointing at the label and at the trigger itself | "Start date March 14, 2024" |
+| No label                                                          | "March 14, 2024"            |
 
 ## Example
 

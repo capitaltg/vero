@@ -87,7 +87,7 @@ import * as ComboboxStories from './Combobox.stories';
 - **Word the search for your data.** Set `searchPlaceholder` and `emptyMessage`, such as "Search
   countries" and "No countries found", instead of the generic defaults.
 - **Choosing the chosen option again clears it**, and calls `onChange` with `''`. If a value is
-  required, check for it.
+  required, set `required` or check for it on submit.
 - **Use a good default.** If most users choose the same option, pass it as the `value`.
 - **Don't act on a change.** Don't submit the form or go to another page when an option is chosen.
   Use a submit button.
@@ -128,6 +128,8 @@ import * as ComboboxStories from './Combobox.stories';
   same way. `FormItem`'s `aria-describedby` is added to any you pass.
 - **When disabled it stays focusable** and is marked `aria-disabled`, so screen reader users can
   still find it. Clicks, Enter, Space and the arrow keys don't open it.
+- **`required` blocks the form until an option is chosen**, unless the form has `noValidate`. The
+  browser shows its message at the trigger and moves focus to it.
 - **Focus is visible:** a ring around the trigger, and an outline in Windows High Contrast mode.
 - **Contrast:** the trigger's border is 6.7:1 against white and the placeholder text 5.3:1. The
   highlighted option's text is 5.1:1 against its background.
@@ -147,11 +149,13 @@ import * as ComboboxStories from './Combobox.stories';
 
   Where screen reader users are a priority, prefer Autocomplete or Select.
 
-- **Validate a required combobox yourself.** `required` doesn't stop the form from submitting, and
-  the trigger isn't marked required
-  ([#245](https://github.com/capitaltg/vero/issues/245)). Show the requirement in the label, check
-  the value on submit, and show the error with `FormItem`'s `errorText`, which sets
-  `aria-describedby` and `aria-invalid`.
+- **Show that an option is required in the label**, such as with FormItem's `isRequired`. The
+  trigger is a button, which can't be marked `aria-required`.
+- **Show your own error messages.** Set `noValidate` on the form, check for a value on submit and
+  show the message with FormItem's `errorText`, which links it to the trigger and sets
+  `aria-invalid`. It stays on the page, where the browser's message disappears after a moment and
+  isn't announced the same way everywhere. Without `noValidate`, `required` blocks the form with
+  the browser's message instead, and your submit handler doesn't run.
 - **Tell keyboard users how to leave the list** if they're likely to be new to it. For now, Tab
   doesn't close the open list or move on; Escape or choosing an option does
   ([#253](https://github.com/capitaltg/vero/issues/253)).

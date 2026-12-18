@@ -100,5 +100,94 @@ describe('Combobox', () => {
     });
   });
 
+  describe('required', () => {
+    const renderInForm = (value = '') =>
+      render(
+        <form aria-label="Signup">
+          <Combobox
+            required
+            aria-label="Framework"
+            name="framework"
+            options={options}
+            value={value}
+            onChange={() => {}}
+          />
+        </form>,
+      );
+    const form = () => screen.getByRole('form', { name: 'Signup' }) as HTMLFormElement;
+    const valueInput = () => document.querySelector<HTMLInputElement>('input[name="framework"]')!;
+    const trigger = () => screen.getByRole('button', { name: /Framework/ });
+
+    it('blocks the form until an option is chosen', () => {
+      const { unmount } = renderInForm();
+      expect(form().checkValidity()).toBe(false);
+      unmount();
+
+      renderInForm('vue');
+      expect(form().checkValidity()).toBe(true);
+      expect(new FormData(form()).get('framework')).toBe('vue');
+    });
+
+    it('checks an input hidden from screen readers and the tab order', () => {
+      renderInForm();
+      expect(valueInput()).not.toHaveAttribute('type', 'hidden');
+      expect(valueInput()).toHaveAttribute('aria-hidden', 'true');
+      expect(valueInput()).toHaveAttribute('tabindex', '-1');
+    });
+
+    it('moves focus to the trigger when the browser focuses the input', () => {
+      renderInForm();
+      valueInput().focus();
+      expect(trigger()).toHaveFocus();
+    });
+
+    it("doesn't put aria-required on the trigger", () => {
+      renderInForm();
+      expect(trigger()).not.toHaveAttribute('aria-required');
+    });
+
+    it('keeps a plain hidden input when not required', () => {
+      render(<Combobox name="framework" options={options} value="vue" onChange={() => {}} />);
+      expect(valueInput()).toHaveAttribute('type', 'hidden');
+      expect(valueInput()).toHaveValue('vue');
+    });
+
+    it('renders no input without a name or required', () => {
+      const { container } = render(<Combobox options={options} value="" onChange={() => {}} />);
+      expect(container.querySelector('input')).toBeNull();
+    });
+
+    it('has no violations when required', async () => {
+      const { container } = renderInForm();
+      expectNoViolations(await axe(container));
+    });
+  });
+
+  describe('markup', () => {
+    it('puts vero-combobox on its outer element, and className and ref on the trigger', () => {
+      const ref = { current: null as HTMLButtonElement | null };
+      const { container } = render(
+        <Combobox ref={ref} className="w-48" options={options} value="" onChange={() => {}} />,
+      );
+      const button = screen.getByRole('button');
+      expect(container.firstElementChild).toHaveClass('vero-combobox');
+      expect(container.firstElementChild).toContainElement(button);
+      expect(button).not.toHaveClass('vero-combobox');
+      expect(button).toHaveClass('w-48');
+      expect(button).toHaveAttribute('data-component', 'combobox');
+      expect(ref.current).toBe(button);
+    });
+
+    it('has the same outer element with or without required', () => {
+      const { container, rerender } = render(
+        <Combobox options={options} value="" onChange={() => {}} />,
+      );
+      const outer = container.firstElementChild;
+      rerender(<Combobox required options={options} value="" onChange={() => {}} />);
+      expect(container.firstElementChild).toBe(outer);
+      expect(container.children).toHaveLength(1);
+    });
+  });
+
   describeScreenReaderNames(screenReaderNames);
 });

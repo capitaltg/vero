@@ -14,7 +14,20 @@ type MultiSelectFormAttributes = Pick<
 >;
 
 export interface MultiSelectProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'disabled' | 'value'>,
+  extends Omit<
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      | 'onChange'
+      | 'disabled'
+      | 'value'
+      // The trigger only opens the list, so it never submits a form.
+      | 'type'
+      | 'form'
+      | 'formAction'
+      | 'formEncType'
+      | 'formMethod'
+      | 'formNoValidate'
+      | 'formTarget'
+    >,
     MultiSelectFormAttributes {
   /** The options to choose from, in order. */
   options: MultiSelectOption[];
@@ -43,6 +56,11 @@ export interface MultiSelectProps
    * defaults.
    */
   className?: string;
+  /**
+   * Inline styles for the wrapper around the trigger button and the chips, like `className`, so
+   * the trigger and the chips stay the same size.
+   */
+  style?: React.CSSProperties;
   /** Classes for the scrolling options list. */
   listClassName?: string;
   /** Additional class names for the popover content (e.g. to set min-width or width). */

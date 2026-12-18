@@ -448,6 +448,28 @@ describe('MultiSelect', () => {
       expect(screen.queryByPlaceholderText('Search frameworks...')).not.toBeInTheDocument();
     });
 
+    it.each(['{Enter}', ' ', '{ArrowDown}'])(
+      'does not open the dropdown with %s while disabled',
+      async key => {
+        const user = userEvent.setup();
+        render(
+          <MultiSelect
+            isDisabled
+            options={options}
+            searchPlaceholder="Search frameworks..."
+            value={[]}
+            onChange={() => {}}
+          />,
+        );
+
+        getTrigger().focus();
+        await user.keyboard(key);
+
+        expect(getTrigger()).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByPlaceholderText('Search frameworks...')).not.toBeInTheDocument();
+      },
+    );
+
     it('has aria-disabled set when disabled', () => {
       render(
         <MultiSelect
@@ -569,6 +591,64 @@ describe('MultiSelect', () => {
       expect(trigger).toHaveAttribute('type', 'button');
       expect(trigger.querySelector('button')).toBeNull();
       expect(trigger).not.toContainElement(screen.getByRole('button', { name: 'Remove React' }));
+    });
+
+    it('keeps the list open when a chip is removed while it is open', async () => {
+      const user = userEvent.setup();
+      render(<Fixture initialValue={['react', 'vue']} />);
+
+      await user.click(getTrigger());
+      expect(getTrigger()).toHaveAttribute('aria-expanded', 'true');
+
+      await user.click(screen.getByRole('button', { name: 'Remove React' }));
+
+      expect(getTrigger()).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByPlaceholderText('Search frameworks...')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Remove React' })).not.toBeInTheDocument();
+    });
+
+    it('still closes the list on a click outside the field', async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <Fixture initialValue={['react']} />
+          <p>Page content</p>
+        </>,
+      );
+
+      await user.click(getTrigger());
+      await user.click(screen.getByText('Page content'));
+
+      expect(getTrigger()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it("keeps the trigger a plain button, so it can't submit a form", async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+      // `type` isn't in MultiSelectProps; pass it anyway, as untyped code could.
+      const untyped = { type: 'submit' } as object;
+      render(
+        <form onSubmit={onSubmit}>
+          <MultiSelect {...untyped} options={options} value={[]} onChange={() => {}} />
+        </form>,
+      );
+
+      expect(getTrigger()).toHaveAttribute('type', 'button');
+      await user.click(getTrigger());
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('puts style on the outer element, with className, so the chips stay over the trigger', () => {
+      const { container } = render(
+        <MultiSelect
+          options={options}
+          style={{ width: 300 }}
+          value={['react']}
+          onChange={() => {}}
+        />,
+      );
+      expect(container.querySelector('.vero-multi-select')).toHaveStyle({ width: '300px' });
+      expect(getTrigger()).not.toHaveAttribute('style');
     });
 
     it('opens the dropdown when its label is clicked, as Combobox does', async () => {

@@ -36,6 +36,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
       emptyMessage = 'No items found',
       filter,
       className,
+      style,
       listClassName,
       popoverClassName,
       zIndex,
@@ -53,6 +54,20 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
     const triggerRef = useRef<HTMLButtonElement | null>(null);
     const composedRef = useComposedRefs(ref, triggerRef);
     const removeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const wrapperPointerDown = useRef<Event | null>(null);
+
+    // The remove buttons sit outside the trigger, so to the popover a click on one, and the
+    // focus that follows, is an interaction outside it. Keep the list open, as it stayed when
+    // the chips were inside the trigger. Radix reports a click only once it ends, after the
+    // chip and its button are gone, so a pointer press is matched to the one that started in
+    // the wrapper rather than by where its target is now.
+    const keepOpenForChips = useCallback((event: CustomEvent<{ originalEvent: Event }>) => {
+      const startedInWrapper = event.detail.originalEvent === wrapperPointerDown.current;
+      const isInWrapper =
+        event.target instanceof Node && wrapperRef.current?.contains(event.target);
+      if (startedInWrapper || isInWrapper) event.preventDefault();
+    }, []);
 
     // Name the trigger with its label and then the chosen options. The chips sit outside the
     // trigger, so the options are read from a hidden list of their labels. With no label at
@@ -152,12 +167,19 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
     // the input the browser checks for `required` can sit over the trigger.
     return (
       <div
+        ref={wrapperRef}
         className={cn(
           'vero-multi-select',
-          'group/multi-select relative grid w-full',
+          // One column that can shrink, so a long chip label can't stretch the trigger past
+          // the wrapper.
+          'group/multi-select relative grid w-full grid-cols-[minmax(0,1fr)]',
           isDisabled && 'opacity-50',
           className,
         )}
+        style={style}
+        onPointerDownCapture={event => {
+          wrapperPointerDown.current = event.nativeEvent;
+        }}
       >
         <FormValueInput
           controlRef={triggerRef}
@@ -185,6 +207,9 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
               variant="input"
               {...props}
               aria-labelledby={labelling['aria-labelledby'] ?? labelling.valueId}
+              // Always a plain button, so a `type` or `form` attribute passed in can't make the
+              // trigger submit a form.
+              type="button"
             >
               <span className="flex flex-1 text-left">
                 {value.length === 0 ? (
@@ -210,6 +235,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
             align="start"
             className={cn('min-w-[--radix-popover-trigger-width] px-0 py-0', popoverClassName)}
             zIndex={resolvedZIndex}
+            onInteractOutside={keepOpenForChips}
           >
             <Command filter={filter ?? labelAndValueFilter} onKeyDown={handleCommandKeyDown}>
               <CommandInput placeholder={searchPlaceholder} />

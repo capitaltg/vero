@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs';
 
-const renderTabs = () =>
+const renderTabs = (activationMode: 'automatic' | 'manual' = 'manual') =>
   render(
-    <Tabs defaultValue="one">
+    <Tabs activationMode={activationMode} defaultValue="one">
       <TabsList aria-label="Sections">
         <TabsTrigger value="one">One</TabsTrigger>
         <TabsTrigger isDisabled value="two">
@@ -115,5 +115,50 @@ describe('Tabs keyboard', () => {
     expect(screen.getByRole('tab', { name: 'Two' })).toHaveFocus();
     await user.keyboard('{End}{ArrowRight}');
     expect(screen.getByRole('tab', { name: 'One' })).toHaveFocus();
+  });
+
+  describe('automatic activation', () => {
+    it("doesn't select a disabled tab when the arrow keys reach it", async () => {
+      const user = userEvent.setup();
+      renderTabs('automatic');
+
+      await user.tab();
+      await user.keyboard('{ArrowRight}');
+      const disabled = screen.getByRole('tab', { name: 'Two' });
+      expect(disabled).toHaveFocus();
+      expect(disabled).toHaveAttribute('aria-selected', 'false');
+      expect(screen.getByRole('tab', { name: 'One' })).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByText('Panel one')).toBeVisible();
+    });
+
+    it('still selects an enabled tab when the arrow keys reach it', async () => {
+      const user = userEvent.setup();
+      renderTabs('automatic');
+
+      await user.tab();
+      await user.keyboard('{ArrowRight}{ArrowRight}');
+      expect(screen.getByRole('tab', { name: 'Three' })).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('still calls an onFocus passed to a disabled tab', async () => {
+      const user = userEvent.setup();
+      const onFocus = vi.fn();
+      render(
+        <Tabs activationMode="automatic" defaultValue="one">
+          <TabsList aria-label="Sections">
+            <TabsTrigger value="one">One</TabsTrigger>
+            <TabsTrigger isDisabled value="two" onFocus={onFocus}>
+              Two
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="one">Panel one</TabsContent>
+          <TabsContent value="two">Panel two</TabsContent>
+        </Tabs>,
+      );
+
+      await user.tab();
+      await user.keyboard('{ArrowRight}');
+      expect(onFocus).toHaveBeenCalled();
+    });
   });
 });

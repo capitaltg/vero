@@ -45,6 +45,12 @@ Thank you for your interest in contributing! We welcome all contributions to imp
 
 ## Docs pages
 
+### Markdown in MDX
+
+MDX pages support GitHub-flavored Markdown through `remark-gfm`, so write tables as Markdown
+tables rather than HTML. It also turns bare URLs and email addresses into links: write an
+example address as a string, such as `{'name@example.com'}`, to keep it plain text.
+
 ### What screen readers hear
 
 When a control's accessible name depends on how it's labelled or on its value, such as a

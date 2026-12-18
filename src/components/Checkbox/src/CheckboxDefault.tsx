@@ -4,6 +4,7 @@ import { styles } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import * as React from 'react';
+import { useId } from 'react';
 import { checkboxClasses } from '../constants';
 import { CheckboxCheckMark } from '../graphic';
 import { CheckboxProps } from '../types';
@@ -16,6 +17,10 @@ export const CheckboxDefault = React.forwardRef<
     { id, label, description, isChecked, isDisabled, className, 'aria-label': ariaLabel, ...props },
     ref,
   ) => {
+    // The label points at the control with htmlFor, so the control always needs an id. Without
+    // one, clicking the label text would do nothing.
+    const generatedId = useId();
+    const controlId = id ?? generatedId;
     const disabledProps = useAriaDisabled({ isDisabled });
     const { ariaProps, labelId, descriptionId } = useAriaLabelled({
       label,
@@ -35,7 +40,7 @@ export const CheckboxDefault = React.forwardRef<
           ref={ref}
           checked={isChecked}
           className={cn(styles.focusRing, styles.focusRingSm, checkboxClasses, className)}
-          id={id}
+          id={controlId}
           {...props}
           {...disabledProps}
           {...ariaProps}
@@ -53,7 +58,7 @@ export const CheckboxDefault = React.forwardRef<
                 !isDisabled && 'cursor-pointer',
                 isDisabled && 'pointer-events-none cursor-not-allowed',
               )}
-              htmlFor={id}
+              htmlFor={controlId}
               id={labelId}
             >
               {label}
@@ -65,7 +70,7 @@ export const CheckboxDefault = React.forwardRef<
                 !isDisabled && 'cursor-pointer',
                 isDisabled && 'pointer-events-none cursor-not-allowed',
               )}
-              htmlFor={id}
+              htmlFor={controlId}
             >
               <span className="inline-block pt-1 text-sm text-muted-foreground" id={descriptionId}>
                 {description}

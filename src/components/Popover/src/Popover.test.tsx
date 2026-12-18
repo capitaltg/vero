@@ -100,6 +100,35 @@ describe('Popover', () => {
     });
   });
 
+  describe('Stacking', () => {
+    it('keeps the z-index when style is passed', () => {
+      render(
+        <Popover open>
+          <PopoverTrigger>Open</PopoverTrigger>
+          <PopoverContent style={{ width: 100 }} zIndex={77}>
+            Popover content
+          </PopoverContent>
+        </Popover>,
+      );
+      const content = screen.getByText('Popover content').closest('.vero-popover');
+      expect(content).toHaveStyle({ zIndex: '77', width: '100px' });
+    });
+
+    it('lets a z-index in style win over the zIndex prop', () => {
+      render(
+        <Popover open>
+          <PopoverTrigger>Open</PopoverTrigger>
+          <PopoverContent style={{ zIndex: 5 }} zIndex={77}>
+            Popover content
+          </PopoverContent>
+        </Popover>,
+      );
+      expect(screen.getByText('Popover content').closest('.vero-popover')).toHaveStyle({
+        zIndex: '5',
+      });
+    });
+  });
+
   describe('Positioning', () => {
     it('renders with different align props', async () => {
       const user = userEvent.setup();

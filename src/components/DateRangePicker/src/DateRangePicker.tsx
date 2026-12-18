@@ -1,3 +1,4 @@
+import { useComposedTriggerLabel } from '@/hooks';
 import { resolveDateBounds } from '@/lib/date-bounds';
 import { formatDisplayDate } from '@/lib/date-display';
 import { FormValueInput } from '@/components/internal/FormValueInput';
@@ -47,6 +48,14 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
     useImperativeHandle(ref, () => buttonRef.current as HTMLButtonElement);
     const resolvedZIndex = getZIndex('popover', zIndex);
     const bounds = resolveDateBounds({ minDate, maxDate, excludeDates, startMonth, endMonth });
+
+    // Compose the trigger's accessible name from its associated label plus the displayed
+    // range, so screen readers read back the selection. See useComposedTriggerLabel.
+    const labelling = useComposedTriggerLabel(buttonRef, {
+      id: props.id,
+      'aria-label': props['aria-label'],
+      'aria-labelledby': props['aria-labelledby'],
+    });
 
     const handleDayClick = (day: Date) => {
       const { from, to } = value;
@@ -112,22 +121,30 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
               isDisabled={isDisabled}
               variant="input"
               {...props}
+              aria-labelledby={labelling['aria-labelledby']}
             >
               <CalendarIcon className="mr-2 h-4 w-4" />
-              {(() => {
-                if (value.from) {
-                  if (value.to) {
-                    return (
-                      <>
-                        {formatDisplayDate(value.from, displayFormat)} –{' '}
-                        {formatDisplayDate(value.to, displayFormat)}
-                      </>
-                    );
+              <span id={labelling.valueId}>
+                {(() => {
+                  if (value.from) {
+                    if (value.to) {
+                      return (
+                        <>
+                          {formatDisplayDate(value.from, displayFormat)} –{' '}
+                          {formatDisplayDate(value.to, displayFormat)}
+                        </>
+                      );
+                    }
+                    return formatDisplayDate(value.from, displayFormat);
                   }
-                  return formatDisplayDate(value.from, displayFormat);
-                }
-                return <span>{placeholder.from}</span>;
-              })()}
+                  return placeholder.from;
+                })()}
+              </span>
+              {labelling.labelText ? (
+                <span hidden id={labelling.labelTextId}>
+                  {labelling.labelText}
+                </span>
+              ) : null}
             </Button>
           </PopoverTrigger>
           <PopoverContent

@@ -1,8 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { MultiSelectAnnouncementDebug } from '../demos/MultiSelectAnnouncementDebug';
+import sourceCodeAnnouncementDebug from '../demos/MultiSelectAnnouncementDebug.tsx?raw';
+import { MultiSelectCustomFilter } from '../demos/MultiSelectCustomFilter';
+import sourceCodeCustomFilter from '../demos/MultiSelectCustomFilter.tsx?raw';
 import { MultiSelectCustomPlaceholders } from '../demos/MultiSelectCustomPlaceholders';
 import sourceCodeCustomPlaceholders from '../demos/MultiSelectCustomPlaceholders.tsx?raw';
 import { MultiSelectDefault } from '../demos/MultiSelectDefault';
 import sourceCodeDefault from '../demos/MultiSelectDefault.tsx?raw';
+import { MultiSelectFiltering } from '../demos/MultiSelectFiltering';
+import sourceCodeFiltering from '../demos/MultiSelectFiltering.tsx?raw';
 import { MultiSelectMinWidthPopover } from '../demos/MultiSelectMinWidthPopover';
 import sourceCodeMinWidthPopover from '../demos/MultiSelectMinWidthPopover.tsx?raw';
 import { MultiSelectWithManyOptions } from '../demos/MultiSelectWithManyOptions';
@@ -54,6 +60,13 @@ const meta = {
       table: {
         type: {
           summary: 'boolean',
+        },
+      },
+    },
+    filter: {
+      table: {
+        type: {
+          summary: '(value: string, search: string, keywords?: string[]) => number',
         },
       },
     },
@@ -185,6 +198,57 @@ export const CustomPlaceholders: Story = {
   },
 };
 
+const filteringOptions = [
+  { value: 'US', label: 'United States' },
+  { value: 'CA', label: 'Canada' },
+  { value: 'GB', label: 'United Kingdom' },
+  { value: 'MX', label: 'Mexico' },
+  { value: 'AU', label: 'Australia' },
+];
+
+/**
+ * The search matches each option's label and value, ignoring case. Try "united" to find
+ * United States and United Kingdom by label, or "gb" to find United Kingdom by value.
+ */
+export const Filtering: Story = {
+  render: args => <MultiSelectFiltering {...args} />,
+  args: {
+    options: filteringOptions,
+    value: [],
+    onChange: () => {},
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeFiltering,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+/**
+ * A custom `filter` that matches the start of any word in the label and lists labels that
+ * start with the search first. Try "new": New Zealand comes first, then Papua New Guinea.
+ * The filter gets the option's label in `keywords`.
+ */
+export const CustomFilter: Story = {
+  render: args => <MultiSelectCustomFilter {...args} />,
+  args: {
+    options: [],
+    value: [],
+    onChange: () => {},
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeCustomFilter,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
 /**
  * MultiSelect with an extended list of options.
  * Demonstrates how the component handles a larger set of choices with scrolling.
@@ -234,6 +298,30 @@ export const MinWidthPopover: Story = {
       },
       source: {
         code: sourceCodeMinWidthPopover,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+/**
+ * Debug harness (508). Focus the trigger to confirm its accessible name reads
+ * back the field label + the selected values, and watch focus move across the
+ * remove-chip buttons and trigger as you add and remove selections. The debug
+ * panels are aria-hidden so a screen reader reads only the MultiSelect.
+ */
+export const AnnouncementDebug: Story = {
+  render: () => <MultiSelectAnnouncementDebug />,
+  args: {
+    options: [],
+    value: [],
+    onChange: () => {},
+  },
+  tags: ['!autodocs'],
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeAnnouncementDebug,
         language: 'tsx',
       },
     },

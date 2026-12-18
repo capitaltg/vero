@@ -10,7 +10,7 @@ export const DialogWithDestructiveAction = () => (
     <DialogTrigger asChild>
       <Button variant="danger">Delete Account</Button>
     </DialogTrigger>
-    <DialogContent>
+    <DialogContent role="alertdialog">
       <DialogHeader>
         <DialogTitle>Are you sure?</DialogTitle>
         <DialogDescription>

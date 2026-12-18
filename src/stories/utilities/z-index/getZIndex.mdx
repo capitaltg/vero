@@ -8,40 +8,10 @@ Returns the z-index value for a given overlay type, applying an optional per-ins
 
 ## Parameters
 
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Type</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>type</code>
-      </td>
-      <td>
-        <code>keyof ZIndexConfig</code>
-      </td>
-      <td>
-        The overlay type: <code>'popover'</code>, <code>'tooltip'</code>, <code>'overlay'</code>,{' '}
-        <code>'dialog'</code>, <code>'dropdown'</code>, or <code>'navbar'</code>.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>override</code>
-      </td>
-      <td>
-        <code>number</code>
-      </td>
-      <td>
-        Optional. When provided, this value is returned directly instead of the configured default.
-      </td>
-    </tr>
-  </tbody>
-</table>
+| Name       | Type                 | Description                                                                                       |
+| ---------- | -------------------- | ------------------------------------------------------------------------------------------------- |
+| `type`     | `keyof ZIndexConfig` | The overlay type: `'popover'`, `'tooltip'`, `'overlay'`, `'dialog'`, `'dropdown'`, or `'navbar'`. |
+| `override` | `number`             | Optional. When provided, this value is returned directly instead of the configured default.       |
 
 ## Example
 

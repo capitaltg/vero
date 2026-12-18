@@ -1,9 +1,11 @@
 export type UseAriaDisabledOptions = {
   isDisabled?: boolean;
   /**
-   * Let the arrow keys, Home and End through while disabled, so focus can move on from a
-   * disabled item in a group navigated with the arrow keys, such as a radio group or tab list.
-   * Defaults to `false`.
+   * Let the arrow keys, Home and End through while disabled, for an item in a group navigated
+   * with the arrow keys, such as a radio or tab. Focus then stops on the disabled item, so
+   * screen readers announce it as unavailable, and the next press moves on from it. Without
+   * it, focus gets stuck on the item. Enter, Space and typing are still blocked. Defaults to
+   * `false`.
    */
   allowNavigationKeys?: boolean;
 };

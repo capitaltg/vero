@@ -2,10 +2,19 @@ import { Dialog, DialogContent } from '@/components/Dialog/src/Dialog';
 import { CommandDialogProps } from '../types';
 import { Command } from './Command';
 
+// A command palette opens ready to type, so focus the search field rather than the close button
+// a Dialog focuses by default.
+const focusSearch = (event: Event) => {
+  const search = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('[cmdk-input]');
+  if (!search) return;
+  event.preventDefault();
+  search.focus();
+};
+
 const CommandDialog = ({ children, ...props }: CommandDialogProps) => {
   return (
     <Dialog {...props}>
-      <DialogContent className="overflow-hidden px-0 py-0 shadow-lg">
+      <DialogContent className="overflow-hidden px-0 py-0 shadow-lg" onOpenAutoFocus={focusSearch}>
         <Command
           className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium
             [&_[cmdk-group-heading]]:text-muted-foreground

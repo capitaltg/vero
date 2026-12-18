@@ -1,7 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { copyFileSync } from 'fs';
 import path from 'path';
-import copy from 'rollup-plugin-copy';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
@@ -33,15 +32,11 @@ export default defineConfig({
     },
     rollupOptions: {
       plugins: [
-        copy({
-          targets: [
-            {
-              src: './tailwind.config.js',
-              dest: 'dist/', // Output to the root of dist
-            },
-          ],
-          hook: 'writeBundle', // Make sure this is done after the build
-        }),
+        // Ship the Tailwind config at the root of dist, after the bundle is written.
+        {
+          name: 'copy-tailwind-config',
+          writeBundle: () => copyFileSync('tailwind.config.js', 'dist/tailwind.config.js'),
+        },
       ],
       // Externalize every bare (node_modules) import so consumers install,
       // dedupe, and tree-shake them — instead of inlining ~400 kB of Radix /

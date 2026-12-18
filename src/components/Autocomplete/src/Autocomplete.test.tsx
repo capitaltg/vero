@@ -342,6 +342,50 @@ describe('Autocomplete', () => {
     });
   });
 
+  describe('markup', () => {
+    it('puts vero-autocomplete on its outer element, and className and ref on the trigger', () => {
+      const ref = { current: null as HTMLButtonElement | null };
+      const { container } = render(
+        <Autocomplete
+          ref={ref}
+          aria-label="Framework"
+          className="w-48"
+          getOptionValue={o => o.value}
+          options={options}
+          value=""
+          onChange={() => {}}
+        />,
+      );
+      const outer = container.firstElementChild;
+      const trigger = screen.getByRole('button', { name: /Framework/ });
+      expect(outer).toHaveClass('vero-autocomplete', 'relative', 'w-full');
+      expect(outer).not.toHaveClass('w-48');
+      expect(outer).toContainElement(trigger);
+      expect(trigger).not.toHaveClass('vero-autocomplete');
+      expect(trigger).toHaveClass('w-48');
+      expect(trigger).not.toHaveClass('w-full');
+      expect(trigger).toHaveAttribute('data-component', 'autocomplete');
+      expect(ref.current).toBe(trigger);
+    });
+
+    it('puts the Clear button and the chevron right after the trigger', () => {
+      render(
+        <Autocomplete
+          aria-label="Framework"
+          className="w-48"
+          getOptionValue={o => o.value}
+          options={options}
+          value="vue"
+          onChange={() => {}}
+        />,
+      );
+      const trigger = screen.getByRole('button', { name: /Framework/ });
+      const clear = screen.getByRole('button', { name: 'Clear' });
+      expect(trigger.nextElementSibling).toBe(clear);
+      expect(clear.nextElementSibling).toHaveClass('lucide-chevrons-up-down');
+    });
+  });
+
   describe('required', () => {
     const renderInForm = (value = '') =>
       render(

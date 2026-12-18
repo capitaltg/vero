@@ -121,8 +121,8 @@ import * as MultiSelectStories from './MultiSelect.stories';
   option and keeps the list open. Escape or Tab closes it and returns focus to the trigger.
 - **Each chip has a remove button**, named "Remove" and the option's label. The chips sit beside
   the trigger, not inside it, so each remove button is a control of its own. Tab reaches it after
-  the trigger, and Enter or Space removes the option. Focus then moves to the next chip, or to the trigger when
-  none is left.
+  the trigger, and Enter or Space removes the option. Focus then moves to the next chip, or to the
+  trigger when none is left. Removing a chip while the list is open keeps the list open.
 - **When disabled the trigger stays focusable** and is marked `aria-disabled`, so screen reader
   users can still find it. Clicks, Enter, Space and the arrow keys don't open it.
 - **Focus is visible** on the trigger and on each remove button, including in Windows High

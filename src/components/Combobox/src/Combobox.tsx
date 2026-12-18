@@ -8,6 +8,7 @@ import {
   CommandList,
 } from '@/components/Command';
 import { labelAndValueFilter } from '@/components/Command/src/filter';
+import { FormValueInput } from '@/components/internal/FormValueInput';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/Popover';
 import { useComposedTriggerLabel } from '@/hooks';
 import { cn } from '@/lib/utils';
@@ -58,11 +59,12 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       'aria-labelledby': props['aria-labelledby'],
     });
 
+    // The outer element carries the `vero-combobox` class, as on DatePicker. It's positioned so
+    // the input the browser checks for `required` can sit over the trigger. `className`, `ref`
+    // and `data-component` stay on the trigger.
     return (
-      <>
-        {name || required ? (
-          <input name={name} required={required} type="hidden" value={value} />
-        ) : null}
+      <div className="vero-combobox relative">
+        <FormValueInput controlRef={triggerRef} name={name} required={required} value={value} />
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button
@@ -70,7 +72,6 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
               aria-expanded={open}
               autoFocus={autoFocus}
               className={cn(
-                'vero-combobox',
                 'w-full justify-between px-3',
                 !value && 'text-muted-foreground',
                 className,
@@ -126,7 +127,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             </Command>
           </PopoverContent>
         </Popover>
-      </>
+      </div>
     );
   },
 );

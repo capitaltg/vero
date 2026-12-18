@@ -1,0 +1,202 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="Utilities/Hooks/useComposedTriggerLabel" />
+
+# useComposedTriggerLabel
+
+Names a button that shows a value, such as a picker's trigger, with its label and then the value: "Start date March 14, 2024". Vero's Autocomplete, Combobox, DatePicker, DateRangePicker and MultiSelect use it for their triggers.
+
+A `<label for>` becomes a `<button>`'s whole accessible name and replaces its text, so without this hook screen readers would hear "Start date" but not the date. The hook returns an `aria-labelledby` that lists, in order:
+
+1. the ids in your `aria-labelledby`, without the trigger's own id or the value's id;
+2. the ids of the `<label>`s pointing at the trigger, found after it mounts;
+3. a hidden element with your `aria-label`, or the text of a `<label>` that has no `id`;
+4. the element showing the value.
+
+With no label of any kind, it returns `undefined`, and the name comes from the button's text, which is the value.
+
+## Parameters
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>triggerRef</code>
+      </td>
+      <td>
+        <code>RefObject&lt;HTMLElement | null&gt;</code>
+      </td>
+      <td>
+        The trigger. Its <code>&lt;label&gt;</code>s are found through <code>.labels</code> on a{' '}
+        <code>&lt;button&gt;</code>, or by matching <code>id</code> on other elements.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>id</code>
+      </td>
+      <td>
+        <code>string</code>
+      </td>
+      <td>
+        The trigger's <code>id</code>. The labels are found again when it changes.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>aria-label</code>
+      </td>
+      <td>
+        <code>string</code>
+      </td>
+      <td>
+        The trigger's own <code>aria-label</code>, read before the value.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>aria-labelledby</code>
+      </td>
+      <td>
+        <code>string</code>
+      </td>
+      <td>
+        The trigger's own <code>aria-labelledby</code>, read before the value and any associated
+        labels. Each id is read once.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+`id`, `aria-label` and `aria-labelledby` are passed in one options object, the second argument.
+
+## Returns
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>aria-labelledby</code>
+      </td>
+      <td>
+        Set on the trigger, after spreading your other props, so it wins. <code>undefined</code>{' '}
+        when there's no label.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>valueId</code>
+      </td>
+      <td>Stable generated ID to set on the element showing the value.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>labelText</code>
+      </td>
+      <td>
+        Label text with no element to point at: your <code>aria-label</code>, or the text of a{' '}
+        <code>&lt;label&gt;</code> with no <code>id</code>. <code>undefined</code> when there's
+        none.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>labelTextId</code>
+      </td>
+      <td>
+        Stable generated ID to set on a <code>hidden</code> element rendering <code>labelText</code>
+        , when there is any.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## What the trigger reads
+
+For a trigger showing "March 14, 2024". The hook's tests check each of these names.
+
+<table>
+  <thead>
+    <tr>
+      <th>When</th>
+      <th>Name read</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        A <code>&lt;label for&gt;</code> with an <code>id</code>, such as FormItem's
+      </td>
+      <td>"Start date March 14, 2024"</td>
+    </tr>
+    <tr>
+      <td>
+        A <code>&lt;label for&gt;</code> without an <code>id</code>
+      </td>
+      <td>"Start date March 14, 2024"</td>
+    </tr>
+    <tr>
+      <td>
+        <code>aria-label="Start date"</code>
+      </td>
+      <td>"Start date March 14, 2024"</td>
+    </tr>
+    <tr>
+      <td>
+        <code>aria-labelledby</code> pointing at the label and at the trigger itself
+      </td>
+      <td>"Start date March 14, 2024"</td>
+    </tr>
+    <tr>
+      <td>No label</td>
+      <td>"March 14, 2024"</td>
+    </tr>
+  </tbody>
+</table>
+
+## Example
+
+```tsx
+import { useComposedTriggerLabel } from '@capitaltg/vero';
+import { useRef } from 'react';
+
+function DateTrigger({ value, ...props }) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const labelling = useComposedTriggerLabel(triggerRef, {
+    id: props.id,
+    'aria-label': props['aria-label'],
+    'aria-labelledby': props['aria-labelledby'],
+  });
+
+  return (
+    <button
+      ref={triggerRef}
+      type="button"
+      {...props}
+      aria-labelledby={labelling['aria-labelledby']}
+    >
+      <span id={labelling.valueId}>{value}</span>
+      {labelling.labelText ? (
+        <span hidden id={labelling.labelTextId}>
+          {labelling.labelText}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+```
+
+Give the trigger an `id` and point a `<label htmlFor>` or FormItem at it, as with any form field.

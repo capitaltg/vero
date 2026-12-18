@@ -120,9 +120,9 @@ import * as TabsStories from './Tabs.stories';
 - **The panel is focusable**, so keyboard users can reach a panel that has no links or fields
   of its own.
 - **A disabled tab stays focusable** and is marked `aria-disabled`, so screen reader users can
-  still find it and hear that it's unavailable. Clicks, Enter and Space don't select it, and
-  the arrow keys move on past it (but see
-  [Your responsibility](#accessibility-your-responsibility) for `automatic` activation).
+  still find it and hear that it's unavailable. The arrow keys, Home and End stop on a disabled
+  tab, so it's announced, and the next press moves on. Clicks, Enter and Space don't select it
+  (but see [Your responsibility](#accessibility-your-responsibility) for `automatic` activation).
 - **Focus is visible:** a 3px ring, 3.2:1 against white. In forced colors (Windows High
   Contrast) it shows as an outline.
 - **Contrast:** unselected labels are 5.3:1 against white, and the selected tab's white label

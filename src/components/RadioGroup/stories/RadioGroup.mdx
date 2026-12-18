@@ -122,8 +122,9 @@ import * as RadioGroupStories from './RadioGroup.stories';
 - **Each option gets a unique id**, built from the group's `id` and the option's `value`, so its
   label is linked to it and clicking the label selects it.
 - **Disabled options stay focusable** and are marked `aria-disabled`, so screen reader users can
-  still find them and hear that they're unavailable. Clicks and Space don't select them, and the
-  arrow keys move on past them.
+  still find them and hear that they're unavailable. The arrow keys stop on a disabled option, so
+  it's announced, without selecting it: the selected option stays selected. The next arrow press
+  moves on. Clicks and Space don't select it either.
 - **`required` sets `aria-required`** on the group, so screen readers announce it.
 - **Contrast:** the unselected circle's border is 4.8:1 against white and the selected circle 6.7:1,
   above the 3:1 that WCAG requires for form controls.

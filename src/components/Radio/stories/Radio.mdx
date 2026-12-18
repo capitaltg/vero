@@ -108,7 +108,8 @@ import * as RadioStories from './Radio.stories';
 - **It must have a name.** Without a `label` or an `aria-label`, it throws an error, so an unnamed
   radio can't ship unnoticed (but see [#164](https://github.com/capitaltg/vero/issues/164)).
 - **When disabled it stays focusable** and is marked `aria-disabled`, so screen reader users can
-  still find it and hear that it's unavailable. Clicks and Space don't select it.
+  still find it and hear that it's unavailable. Clicks and Space don't select it. In a
+  [RadioGroup](?path=/docs/inputs-forms-radiogroup--docs), the arrow keys stop on it, then move on.
 - **Contrast:** the unselected circle's border is 4.8:1 against white and the selected circle
   6.7:1, above the 3:1 that WCAG requires for form controls.
 

@@ -109,21 +109,20 @@ import * as MultiSelectStories from './MultiSelect.stories';
 
 <DocsA11yCard kind="built-in">
 
-- **The trigger is a button** (`role="button"`) with `aria-expanded` and `aria-haspopup`. Its
-  name is its label and then the chosen options, such as "Topics React, Vue", or the placeholder
-  when nothing is chosen. A `FormItem` or `<label htmlFor>` pointed at its `id` names it, and
-  your own `aria-labelledby` or `aria-label` is read the same way. Clicking the label doesn't
-  move focus to it, because the trigger isn't a `<button>`
-  ([#248](https://github.com/capitaltg/vero/issues/248)). It opens a popover with a search field
-  and a list. The search field follows the
+- **The trigger is a `<button>`** with `aria-expanded` and `aria-haspopup`. Its name is its label
+  and then the chosen options, such as "Topics React, Vue", or the placeholder when nothing is
+  chosen. A `FormItem` or `<label htmlFor>` pointed at its `id` names it, and your own
+  `aria-labelledby` or `aria-label` is read the same way. Clicking the label opens it, as with
+  Combobox. It opens a popover with a search field and a list. The search field follows the
   [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/): a `combobox`
   that controls a `listbox` of `option`s, with `aria-activedescendant` on the highlighted option.
 - **Keyboard:** Enter or Space opens the list and moves focus to the search field. Typing filters
   the list, and Up and Down Arrow move the highlight. Enter chooses or unchooses the highlighted
   option and keeps the list open. Escape or Tab closes it and returns focus to the trigger.
-- **Each chip has a remove button**, named "Remove" and the option's label. Tab reaches it, and
-  Enter or Space removes the option. Focus then moves to the next chip, or to the trigger when
-  none is left.
+- **Each chip has a remove button**, named "Remove" and the option's label. The chips sit beside
+  the trigger, not inside it, so each remove button is a control of its own. Tab reaches it after
+  the trigger, and Enter or Space removes the option. Focus then moves to the next chip, or to the
+  trigger when none is left. Removing a chip while the list is open keeps the list open.
 - **When disabled the trigger stays focusable** and is marked `aria-disabled`, so screen reader
   users can still find it. Clicks, Enter, Space and the arrow keys don't open it.
 - **Focus is visible** on the trigger and on each remove button, including in Windows High
@@ -139,10 +138,8 @@ import * as MultiSelectStories from './MultiSelect.stories';
   multi-select. If you pass `aria-labelledby` with the label's id, as this page advised before,
   you can remove it. It still works, and the label is read once.
 - **Prefer a CheckboxGroup where screen reader users are a priority.** For now, the search field
-  has no accessible name ([#246](https://github.com/capitaltg/vero/issues/246)), the list doesn't
-  say which options are chosen ([#247](https://github.com/capitaltg/vero/issues/247)), and the
-  remove buttons are nested inside the trigger, where some screen readers may not reach them
-  ([#248](https://github.com/capitaltg/vero/issues/248)).
+  has no accessible name ([#246](https://github.com/capitaltg/vero/issues/246)), and the list
+  doesn't say which options are chosen ([#247](https://github.com/capitaltg/vero/issues/247)).
 - **Validate a required multi-select yourself.** `required` doesn't stop the form from submitting,
   and the trigger isn't marked required
   ([#245](https://github.com/capitaltg/vero/issues/245)). Show the requirement in the label, check

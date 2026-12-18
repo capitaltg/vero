@@ -120,5 +120,6 @@ Each component gives you three ways in:
 - **Named class props** style the other parts, such as `popoverClassName` and `listClassName` on
   Combobox, or `triggerClassName` on Accordion. Each component's API reference lists them.
 
-Autocomplete still applies `className` to its wrapper
-([#314](https://github.com/capitaltg/vero/issues/314)).
+Autocomplete and MultiSelect still apply `className` to the wrapper around their trigger button
+([#314](https://github.com/capitaltg/vero/issues/314)). MultiSelect's wrapper also holds the chips,
+whose remove buttons can't go inside the trigger.

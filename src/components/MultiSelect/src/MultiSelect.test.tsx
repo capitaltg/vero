@@ -2,7 +2,7 @@ import { FormItem } from '@/components/FormItem';
 import { expectNoViolations } from '@/test/utils';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { MultiSelect } from './MultiSelect';
@@ -32,7 +32,7 @@ const Fixture = ({ initialValue = [] }: FixtureProps) => {
   );
 };
 
-/** Returns the trigger element (the div[role="button"] that opens the dropdown). */
+/** Returns the trigger, the <button> that opens the dropdown. */
 const getTrigger = () => document.querySelector('[aria-haspopup="listbox"]') as HTMLElement;
 
 describe('MultiSelect', () => {
@@ -448,6 +448,28 @@ describe('MultiSelect', () => {
       expect(screen.queryByPlaceholderText('Search frameworks...')).not.toBeInTheDocument();
     });
 
+    it.each(['{Enter}', ' ', '{ArrowDown}'])(
+      'does not open the dropdown with %s while disabled',
+      async key => {
+        const user = userEvent.setup();
+        render(
+          <MultiSelect
+            isDisabled
+            options={options}
+            searchPlaceholder="Search frameworks..."
+            value={[]}
+            onChange={() => {}}
+          />,
+        );
+
+        getTrigger().focus();
+        await user.keyboard(key);
+
+        expect(getTrigger()).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByPlaceholderText('Search frameworks...')).not.toBeInTheDocument();
+      },
+    );
+
     it('has aria-disabled set when disabled', () => {
       render(
         <MultiSelect
@@ -510,10 +532,18 @@ describe('MultiSelect', () => {
       });
     });
 
-    it('renders chips without crashing (axe skipped: div[role="button"] containing <button> chips is a known nested-interactive trade-off documented in the component source)', () => {
-      render(<Fixture initialValue={['react', 'vue']} />);
-      expect(screen.getByRole('button', { name: 'Remove React' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Remove Vue' })).toBeInTheDocument();
+    it('has no axe violations with chips', async () => {
+      const { container } = render(
+        <FormItem label="Frameworks">
+          <MultiSelect
+            id="frameworks"
+            options={options}
+            value={['react', 'vue']}
+            onChange={() => {}}
+          />
+        </FormItem>,
+      );
+      expectNoViolations(await axe(container));
     });
 
     it('uses accessible contrast colors for highlighted dropdown options', async () => {
@@ -553,9 +583,114 @@ describe('MultiSelect', () => {
     });
   });
 
-  // The trigger is a <div role="button">, which is not labelable, so a FormItem
-  // <label for> would otherwise be orphaned (label never announced). The trigger
-  // composes label + selected values via aria-labelledby so both are read back.
+  describe('Structure', () => {
+    it('makes the trigger a <button>, with the remove buttons outside it', () => {
+      render(<Fixture initialValue={['react', 'vue']} />);
+      const trigger = getTrigger();
+      expect(trigger.tagName).toBe('BUTTON');
+      expect(trigger).toHaveAttribute('type', 'button');
+      expect(trigger.querySelector('button')).toBeNull();
+      expect(trigger).not.toContainElement(screen.getByRole('button', { name: 'Remove React' }));
+    });
+
+    it('keeps the list open when a chip is removed while it is open', async () => {
+      const user = userEvent.setup();
+      render(<Fixture initialValue={['react', 'vue']} />);
+
+      await user.click(getTrigger());
+      expect(getTrigger()).toHaveAttribute('aria-expanded', 'true');
+
+      await user.click(screen.getByRole('button', { name: 'Remove React' }));
+
+      expect(getTrigger()).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByPlaceholderText('Search frameworks...')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Remove React' })).not.toBeInTheDocument();
+    });
+
+    it('still closes the list on a click outside the field', async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <Fixture initialValue={['react']} />
+          <p>Page content</p>
+        </>,
+      );
+
+      await user.click(getTrigger());
+      await user.click(screen.getByText('Page content'));
+
+      expect(getTrigger()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it("keeps the trigger a plain button, so it can't submit a form", async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+      // `type` isn't in MultiSelectProps; pass it anyway, as untyped code could.
+      const untyped = { type: 'submit' } as object;
+      render(
+        <form onSubmit={onSubmit}>
+          <MultiSelect {...untyped} options={options} value={[]} onChange={() => {}} />
+        </form>,
+      );
+
+      expect(getTrigger()).toHaveAttribute('type', 'button');
+      await user.click(getTrigger());
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('puts style on the outer element, with className, so the chips stay over the trigger', () => {
+      const { container } = render(
+        <MultiSelect
+          options={options}
+          style={{ width: 300 }}
+          value={['react']}
+          onChange={() => {}}
+        />,
+      );
+      expect(container.querySelector('.vero-multi-select')).toHaveStyle({ width: '300px' });
+      expect(getTrigger()).not.toHaveAttribute('style');
+    });
+
+    it('opens the dropdown when its label is clicked, as Combobox does', async () => {
+      const user = userEvent.setup();
+      render(
+        <FormItem label="Frameworks">
+          <MultiSelect
+            id="frameworks"
+            options={options}
+            searchPlaceholder="Search frameworks..."
+            value={['react']}
+            onChange={() => {}}
+          />
+        </FormItem>,
+      );
+      await user.click(screen.getByText('Frameworks'));
+      await waitFor(() => {
+        expect(screen.getByPlaceholderText('Search frameworks...')).toHaveFocus();
+      });
+    });
+
+    it('forwards its ref to the trigger and puts className on the outer element', () => {
+      const ref = createRef<HTMLButtonElement>();
+      const { container } = render(
+        <MultiSelect
+          ref={ref}
+          className="custom-class"
+          options={options}
+          value={['react']}
+          onChange={() => {}}
+        />,
+      );
+      expect(ref.current).toBe(getTrigger());
+      const outer = container.querySelector('.vero-multi-select');
+      expect(outer).toHaveClass('custom-class');
+      expect(outer).toContainElement(getTrigger());
+      expect(getTrigger()).not.toHaveClass('custom-class');
+    });
+  });
+
+  // The chips sit outside the trigger, so the trigger reads the label and then a hidden
+  // list of the chosen options' labels, through aria-labelledby.
   describe('Accessible name', () => {
     const LabeledFixture = ({ initialValue = ['react'] }: FixtureProps) => {
       const [value, setValue] = useState(initialValue);

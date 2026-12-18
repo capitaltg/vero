@@ -125,6 +125,8 @@ import * as MultiSelectStories from './MultiSelect.stories';
   trigger when none is left. Removing a chip while the list is open keeps the list open.
 - **When disabled the trigger stays focusable** and is marked `aria-disabled`, so screen reader
   users can still find it. Clicks, Enter, Space and the arrow keys don't open it.
+- **`required` blocks the form until an option is chosen**, unless the form has `noValidate`. The
+  browser shows its message at the trigger and moves focus to it.
 - **Focus is visible** on the trigger and on each remove button, including in Windows High
   Contrast mode.
 - **Contrast:** the trigger's border is 6.7:1 against white, chip text 13.8:1 and the remove icon
@@ -140,11 +142,13 @@ import * as MultiSelectStories from './MultiSelect.stories';
 - **Prefer a CheckboxGroup where screen reader users are a priority.** For now, the search field
   has no accessible name ([#246](https://github.com/capitaltg/vero/issues/246)), and the list
   doesn't say which options are chosen ([#247](https://github.com/capitaltg/vero/issues/247)).
-- **Validate a required multi-select yourself.** `required` doesn't stop the form from submitting,
-  and the trigger isn't marked required
-  ([#245](https://github.com/capitaltg/vero/issues/245)). Show the requirement in the label, check
-  the value on submit, and show the error with `FormItem`'s `errorText`, which sets
-  `aria-describedby` and `aria-invalid`.
+- **Show that an option is required in the label**, such as with FormItem's `isRequired`. The
+  trigger is a button, which can't be marked `aria-required`.
+- **Show your own error messages.** Set `noValidate` on the form, check for a value on submit and
+  show the message with FormItem's `errorText`, which links it to the trigger and sets
+  `aria-invalid`. It stays on the page, where the browser's message disappears after a moment and
+  isn't announced the same way everywhere. Without `noValidate`, `required` blocks the form with
+  the browser's message instead, and your submit handler doesn't run.
 - **Expect weak cues in the list.** For now, the empty boxes next to unchosen options are 2.3:1
   against white, below the 3:1 WCAG requires
   ([#251](https://github.com/capitaltg/vero/issues/251)), and the highlighted option looks the same

@@ -1,4 +1,5 @@
 import { Button } from '@/components/Button';
+import { FormValueInput } from '@/components/internal/FormValueInput';
 import { useComposedTriggerLabel } from '@/hooks';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
@@ -162,120 +163,122 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
     // trigger and the chips in one grid cell, as Autocomplete's outer element holds its trigger
     // and clear button. `ref`, `data-component` and other props go on the trigger. While
     // disabled, the outer element is faded as a whole, as the trigger was when the chips were
-    // inside it, rather than fading the trigger and the chips separately.
+    // inside it, rather than fading the trigger and the chips separately. It's positioned, so
+    // the input the browser checks for `required` can sit over the trigger.
     return (
-      <>
-        {name || required ? (
-          <input name={name} required={required} type="hidden" value={value.join(',')} />
-        ) : null}
-        <div
-          ref={wrapperRef}
-          className={cn(
-            'vero-multi-select',
-            // One column that can shrink, so a long chip label can't stretch the trigger past
-            // the wrapper.
-            'group/multi-select relative grid w-full grid-cols-[minmax(0,1fr)]',
-            isDisabled && 'opacity-50',
-            className,
-          )}
-          style={style}
-          onPointerDownCapture={event => {
-            wrapperPointerDown.current = event.nativeEvent;
-          }}
-        >
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                ref={composedRef}
-                aria-expanded={open}
-                aria-haspopup="listbox"
-                className={cn(
-                  `col-start-1 row-start-1 flex h-auto min-h-[2.5rem] w-full items-stretch
-                  justify-between px-3 py-1.5 aria-disabled:opacity-100`,
-                  // Keep the hover color while the pointer is on a remove button, as when the
-                  // chips were inside the trigger.
-                  !isDisabled &&
-                    `group-hover/multi-select:bg-accent
-                    group-hover/multi-select:text-accent-foreground`,
-                )}
-                data-component="multi-select"
-                isDisabled={isDisabled}
-                variant="input"
-                {...props}
-                aria-labelledby={labelling['aria-labelledby'] ?? labelling.valueId}
-                // Always a plain button, so a `type` or `form` attribute passed in can't make the
-                // trigger submit a form.
-                type="button"
-              >
-                <span className="flex flex-1 text-left">
-                  {value.length === 0 ? (
-                    <span className="self-center text-muted-foreground" id={labelling.valueId}>
-                      {placeholder}
-                    </span>
-                  ) : (
-                    <span hidden id={labelling.valueId}>
-                      {selectedLabels.join(', ')}
-                    </span>
-                  )}
-                </span>
-                {labelling.labelText ? (
-                  <span hidden id={labelling.labelTextId}>
-                    {labelling.labelText}
-                  </span>
-                ) : null}
-                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 self-center opacity-50" />
-              </Button>
-            </PopoverTrigger>
-            {value.length > 0 ? renderChips() : null}
-            <PopoverContent
-              align="start"
-              className={cn('min-w-[--radix-popover-trigger-width] px-0 py-0', popoverClassName)}
-              zIndex={resolvedZIndex}
-              onInteractOutside={keepOpenForChips}
+      <div
+        ref={wrapperRef}
+        className={cn(
+          'vero-multi-select',
+          // One column that can shrink, so a long chip label can't stretch the trigger past
+          // the wrapper.
+          'group/multi-select relative grid w-full grid-cols-[minmax(0,1fr)]',
+          isDisabled && 'opacity-50',
+          className,
+        )}
+        style={style}
+        onPointerDownCapture={event => {
+          wrapperPointerDown.current = event.nativeEvent;
+        }}
+      >
+        <FormValueInput
+          controlRef={triggerRef}
+          name={name}
+          required={required}
+          value={value.join(',')}
+        />
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              ref={composedRef}
+              aria-expanded={open}
+              aria-haspopup="listbox"
+              className={cn(
+                `col-start-1 row-start-1 flex h-auto min-h-[2.5rem] w-full items-stretch
+                justify-between px-3 py-1.5 aria-disabled:opacity-100`,
+                // Keep the hover color while the pointer is on a remove button, as when the
+                // chips were inside the trigger.
+                !isDisabled &&
+                  `group-hover/multi-select:bg-accent
+                  group-hover/multi-select:text-accent-foreground`,
+              )}
+              data-component="multi-select"
+              isDisabled={isDisabled}
+              variant="input"
+              {...props}
+              aria-labelledby={labelling['aria-labelledby'] ?? labelling.valueId}
+              // Always a plain button, so a `type` or `form` attribute passed in can't make the
+              // trigger submit a form.
+              type="button"
             >
-              <Command filter={filter ?? labelAndValueFilter} onKeyDown={handleCommandKeyDown}>
-                <CommandInput placeholder={searchPlaceholder} />
-                <CommandList className={cn('max-h-[16.5rem] overflow-y-auto', listClassName)}>
-                  <CommandEmpty>{emptyMessage}</CommandEmpty>
-                  <CommandGroup>
-                    {options.map(option => (
-                      <CommandItem
-                        key={option.value}
-                        keywords={[option.label]}
-                        value={option.value}
-                        onSelect={() => {
-                          onChange(
+              <span className="flex flex-1 text-left">
+                {value.length === 0 ? (
+                  <span className="self-center text-muted-foreground" id={labelling.valueId}>
+                    {placeholder}
+                  </span>
+                ) : (
+                  <span hidden id={labelling.valueId}>
+                    {selectedLabels.join(', ')}
+                  </span>
+                )}
+              </span>
+              {labelling.labelText ? (
+                <span hidden id={labelling.labelTextId}>
+                  {labelling.labelText}
+                </span>
+              ) : null}
+              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 self-center opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          {value.length > 0 ? renderChips() : null}
+          <PopoverContent
+            align="start"
+            className={cn('min-w-[--radix-popover-trigger-width] px-0 py-0', popoverClassName)}
+            zIndex={resolvedZIndex}
+            onInteractOutside={keepOpenForChips}
+          >
+            <Command filter={filter ?? labelAndValueFilter} onKeyDown={handleCommandKeyDown}>
+              <CommandInput placeholder={searchPlaceholder} />
+              <CommandList className={cn('max-h-[16.5rem] overflow-y-auto', listClassName)}>
+                <CommandEmpty>{emptyMessage}</CommandEmpty>
+                <CommandGroup>
+                  {options.map(option => (
+                    <CommandItem
+                      key={option.value}
+                      keywords={[option.label]}
+                      value={option.value}
+                      onSelect={() => {
+                        onChange(
+                          value.includes(option.value)
+                            ? value.filter(v => v !== option.value)
+                            : [...value, option.value],
+                        );
+                      }}
+                    >
+                      <div className="flex items-center">
+                        <div
+                          className={cn(
+                            `mr-2 flex h-4 w-4 items-center justify-center rounded-sm border
+                            border-primary-400`,
                             value.includes(option.value)
-                              ? value.filter(v => v !== option.value)
-                              : [...value, option.value],
-                          );
-                        }}
-                      >
-                        <div className="flex items-center">
-                          <div
-                            className={cn(
-                              `mr-2 flex h-4 w-4 items-center justify-center rounded-sm border
-                              border-primary-400`,
-                              value.includes(option.value)
-                                ? 'bg-primary-400 text-white'
-                                : 'opacity-50',
-                            )}
-                          >
-                            {value.includes(option.value) ? (
-                              <Check className="h-3 w-3" strokeWidth={3} />
-                            ) : null}
-                          </div>
-                          {option.label}
+                              ? 'bg-primary-400 text-white'
+                              : 'opacity-50',
+                          )}
+                        >
+                          {value.includes(option.value) ? (
+                            <Check className="h-3 w-3" strokeWidth={3} />
+                          ) : null}
                         </div>
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                </CommandList>
-              </Command>
-            </PopoverContent>
-          </Popover>
-        </div>
-      </>
+                        {option.label}
+                      </div>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
+      </div>
     );
   },
 );

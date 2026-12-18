@@ -689,6 +689,82 @@ describe('MultiSelect', () => {
     });
   });
 
+  describe('required', () => {
+    const renderInForm = (value: string[] = []) =>
+      render(
+        <form aria-label="Signup">
+          <MultiSelect
+            required
+            aria-label="Frameworks"
+            name="frameworks"
+            options={options}
+            value={value}
+            onChange={() => {}}
+          />
+        </form>,
+      );
+    const form = () => screen.getByRole('form', { name: 'Signup' }) as HTMLFormElement;
+    const valueInput = () => document.querySelector<HTMLInputElement>('input[name="frameworks"]')!;
+
+    it('blocks the form until an option is chosen', () => {
+      const { unmount } = renderInForm();
+      expect(form().checkValidity()).toBe(false);
+      unmount();
+
+      renderInForm(['react', 'vue']);
+      expect(form().checkValidity()).toBe(true);
+      expect(new FormData(form()).get('frameworks')).toBe('react,vue');
+    });
+
+    it('checks an input hidden from screen readers and the tab order', () => {
+      renderInForm();
+      expect(valueInput()).not.toHaveAttribute('type', 'hidden');
+      expect(valueInput()).toHaveAttribute('aria-hidden', 'true');
+      expect(valueInput()).toHaveAttribute('tabindex', '-1');
+    });
+
+    it('moves focus to the trigger when the browser focuses the input', () => {
+      renderInForm();
+      valueInput().focus();
+      expect(getTrigger()).toHaveFocus();
+    });
+
+    it("doesn't put aria-required on the trigger", () => {
+      renderInForm();
+      expect(getTrigger()).not.toHaveAttribute('aria-required');
+    });
+
+    it('keeps a plain hidden input when not required', () => {
+      render(
+        <MultiSelect name="frameworks" options={options} value={['vue']} onChange={() => {}} />,
+      );
+      expect(valueInput()).toHaveAttribute('type', 'hidden');
+      expect(valueInput()).toHaveValue('vue');
+    });
+
+    it('has no violations when required, with and without chips', async () => {
+      const { container, unmount } = renderInForm();
+      expectNoViolations(await axe(container));
+      unmount();
+      const withChips = renderInForm(['react']);
+      expectNoViolations(await axe(withChips.container));
+    });
+
+    it('renders one outer element, with or without required or a name', () => {
+      const { container, rerender } = render(
+        <MultiSelect options={options} value={[]} onChange={() => {}} />,
+      );
+      const outer = container.firstElementChild;
+      expect(outer).toHaveClass('vero-multi-select');
+      rerender(
+        <MultiSelect required name="frameworks" options={options} value={[]} onChange={() => {}} />,
+      );
+      expect(container.firstElementChild).toBe(outer);
+      expect(container.children).toHaveLength(1);
+      expect(outer).toContainElement(valueInput());
+    });
+  });
+
   // The chips sit outside the trigger, so the trigger reads the label and then a hidden
   // list of the chosen options' labels, through aria-labelledby.
   describe('Accessible name', () => {

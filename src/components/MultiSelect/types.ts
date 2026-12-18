@@ -81,9 +81,9 @@ export interface MultiSelectProps
    */
   name?: string;
   /**
-   * Adds `required` to the hidden input. Browsers don't validate hidden inputs, so this
-   * doesn't stop a form from submitting, and the trigger doesn't get `aria-required`.
-   * Check the value yourself, and show the requirement and any error with `FormItem`.
+   * Whether at least one option is required. The browser blocks the form until one is chosen,
+   * showing its message at the trigger and moving focus to it, unless the form has `noValidate`.
+   * Show that the field is required in its label.
    */
   required?: boolean;
   /**

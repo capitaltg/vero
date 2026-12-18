@@ -342,5 +342,118 @@ describe('Autocomplete', () => {
     });
   });
 
+  describe('required', () => {
+    const renderInForm = (value = '') =>
+      render(
+        <form aria-label="Signup">
+          <Autocomplete
+            required
+            aria-label="Framework"
+            getOptionLabel={o => o.label}
+            getOptionValue={o => o.value}
+            name="framework"
+            options={options}
+            value={value}
+            onChange={() => {}}
+          />
+        </form>,
+      );
+    const form = () => screen.getByRole('form', { name: 'Signup' }) as HTMLFormElement;
+    const valueInput = () => document.querySelector<HTMLInputElement>('input[name="framework"]')!;
+    const trigger = () => screen.getByRole('button', { name: /Framework/ });
+
+    it('blocks the form until an option is chosen', () => {
+      const { unmount } = renderInForm();
+      expect(form().checkValidity()).toBe(false);
+      unmount();
+
+      renderInForm('vue');
+      expect(form().checkValidity()).toBe(true);
+      expect(new FormData(form()).get('framework')).toBe('vue');
+    });
+
+    it('blocks the form again when the value is cleared', async () => {
+      const user = userEvent.setup();
+      const Controlled = () => {
+        const [value, setValue] = useState('vue');
+        return (
+          <form aria-label="Signup">
+            <Autocomplete
+              required
+              aria-label="Framework"
+              getOptionLabel={o => o.label}
+              getOptionValue={o => o.value}
+              name="framework"
+              options={options}
+              value={value}
+              onChange={setValue}
+            />
+          </form>
+        );
+      };
+      render(<Controlled />);
+      expect(form().checkValidity()).toBe(true);
+      await user.click(screen.getByRole('button', { name: 'Clear' }));
+      expect(form().checkValidity()).toBe(false);
+    });
+
+    it('checks an input hidden from screen readers and the tab order', () => {
+      renderInForm();
+      expect(valueInput()).not.toHaveAttribute('type', 'hidden');
+      expect(valueInput()).toHaveAttribute('aria-hidden', 'true');
+      expect(valueInput()).toHaveAttribute('tabindex', '-1');
+    });
+
+    it('moves focus to the trigger when the browser focuses the input', () => {
+      renderInForm();
+      valueInput().focus();
+      expect(trigger()).toHaveFocus();
+    });
+
+    it("doesn't put aria-required on the trigger", () => {
+      renderInForm();
+      expect(trigger()).not.toHaveAttribute('aria-required');
+    });
+
+    it('puts the input inside the outer element', () => {
+      const { container } = renderInForm();
+      const outer = container.querySelector('.vero-autocomplete')!;
+      expect(outer.parentElement).toBe(form());
+      expect(outer).toContainElement(valueInput());
+      expect(outer).toHaveClass('relative');
+    });
+
+    it('keeps a plain hidden input when not required', () => {
+      render(
+        <Autocomplete
+          getOptionValue={o => o.value}
+          name="framework"
+          options={options}
+          value="vue"
+          onChange={() => {}}
+        />,
+      );
+      expect(valueInput()).toHaveAttribute('type', 'hidden');
+      expect(valueInput()).toHaveValue('vue');
+    });
+
+    it('renders no input without a name or required', () => {
+      const { container } = render(
+        <Autocomplete
+          getOptionValue={o => o.value}
+          options={options}
+          value=""
+          onChange={() => {}}
+        />,
+      );
+      expect(container.querySelector('input')).toBeNull();
+    });
+
+    it('has no violations when required', async () => {
+      const { container } = renderInForm();
+      expectNoViolations(await axe(container));
+    });
+  });
+
   describeScreenReaderNames(screenReaderNames);
 });

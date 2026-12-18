@@ -87,11 +87,13 @@ export interface AutocompleteProps<T>
    */
   isDisabled?: boolean;
   /**
-   * The name for form submission. When set, a hidden input submits the selected value.
+   * The name for form submission. When set, the selected value is submitted with the form.
    */
   name?: string;
   /**
-   * Whether the autocomplete is required for form validation.
+   * Whether an option is required. The browser blocks the form until one is chosen, showing its
+   * message at the trigger and moving focus to it, unless the form has `noValidate`. Show that
+   * the field is required in its label.
    */
   required?: boolean;
   /**

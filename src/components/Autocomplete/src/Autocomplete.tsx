@@ -7,6 +7,7 @@ import {
   CommandList,
   CommandLoading,
 } from '@/components/Command';
+import { FormValueInput } from '@/components/internal/FormValueInput';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/Popover';
 import { useComposedTriggerLabel } from '@/hooks';
 import { cn } from '@/lib/utils';
@@ -275,99 +276,98 @@ function AutocompleteInner<T>(
     if (listStatus) setAnnouncement(listStatus);
   }, [listStatus]);
 
+  // The outer element is positioned, so the input the browser checks for `required` can sit
+  // over the trigger.
   return (
-    <>
-      {name || required ? (
-        <input name={name} required={required} type="hidden" value={value} />
-      ) : null}
-      <div className={cn('vero-autocomplete', 'relative w-full', className)}>
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              ref={composedRef}
-              aria-expanded={open}
-              aria-haspopup="listbox"
-              autoFocus={autoFocus}
-              className={cn(
-                'w-full justify-start px-3 text-left font-normal',
-                showClear ? 'pr-16' : 'pr-10',
-                !value && 'text-muted-foreground',
-              )}
-              data-component="autocomplete"
-              isDisabled={isDisabled}
-              variant="input"
-              {...props}
-              aria-labelledby={labelling['aria-labelledby']}
-              onKeyDown={e => {
-                if ((e.key === 'Delete' || e.key === 'Backspace') && value && !open) {
-                  e.preventDefault();
-                  handleClear();
-                } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) {
-                  // Open the list with the arrow keys, as the combobox pattern
-                  // expects (Enter/Space already open it via the trigger).
-                  e.preventDefault();
-                  setOpen(true);
-                }
-                props.onKeyDown?.(e);
-              }}
-            >
-              <span className="truncate" id={labelling.valueId}>
-                {displayItem
-                  ? renderValue
-                    ? renderValue(displayItem)
-                    : (getOptionLabel?.(displayItem) ?? value)
-                  : value || placeholder}
-                {/* Conveys, to a screen reader, that the text is the current
+    <div className={cn('vero-autocomplete', 'relative w-full', className)}>
+      <FormValueInput controlRef={triggerRef} name={name} required={required} value={value} />
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            ref={composedRef}
+            aria-expanded={open}
+            aria-haspopup="listbox"
+            autoFocus={autoFocus}
+            className={cn(
+              'w-full justify-start px-3 text-left font-normal',
+              showClear ? 'pr-16' : 'pr-10',
+              !value && 'text-muted-foreground',
+            )}
+            data-component="autocomplete"
+            isDisabled={isDisabled}
+            variant="input"
+            {...props}
+            aria-labelledby={labelling['aria-labelledby']}
+            onKeyDown={e => {
+              if ((e.key === 'Delete' || e.key === 'Backspace') && value && !open) {
+                e.preventDefault();
+                handleClear();
+              } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) {
+                // Open the list with the arrow keys, as the combobox pattern
+                // expects (Enter/Space already open it via the trigger).
+                e.preventDefault();
+                setOpen(true);
+              }
+              props.onKeyDown?.(e);
+            }}
+          >
+            <span className="truncate" id={labelling.valueId}>
+              {displayItem
+                ? renderValue
+                  ? renderValue(displayItem)
+                  : (getOptionLabel?.(displayItem) ?? value)
+                : value || placeholder}
+              {/* Conveys, to a screen reader, that the text is the current
                     selection. Part of the value span so it is included whether
                     the name comes from aria-labelledby or the trigger content. */}
-                {hasSelection ? <span className="sr-only"> selected</span> : null}
+              {hasSelection ? <span className="sr-only"> selected</span> : null}
+            </span>
+            {labelling.labelText ? (
+              <span hidden id={labelling.labelTextId}>
+                {labelling.labelText}
               </span>
-              {labelling.labelText ? (
-                <span hidden id={labelling.labelTextId}>
-                  {labelling.labelText}
-                </span>
-              ) : null}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            className={cn('min-w-[--radix-popover-trigger-width] px-0 py-0', popoverClassName)}
-            zIndex={resolvedZIndex}
-          >
-            {/* `label` gives the search combobox a programmatic accessible name
+            ) : null}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          className={cn('min-w-[--radix-popover-trigger-width] px-0 py-0', popoverClassName)}
+          zIndex={resolvedZIndex}
+        >
+          {/* `label` gives the search combobox a programmatic accessible name
                 (cmdk renders a visually-hidden <label> the input points at via
                 aria-labelledby); a placeholder alone is not a label. */}
-            <Command
-              label={placeholder}
-              shouldFilter={false}
-              value={activeValue}
-              onValueChange={handleActiveChange}
-            >
-              <CommandInput
-                placeholder={placeholder}
-                value={inputValue}
-                onKeyDown={e => {
-                  // Mark real navigation so the next active-option change is
-                  // announced (vs. cmdk's automatic highlight on open).
-                  if (
-                    e.key === 'ArrowDown' ||
-                    e.key === 'ArrowUp' ||
-                    e.key === 'Home' ||
-                    e.key === 'End' ||
-                    e.key === 'PageUp' ||
-                    e.key === 'PageDown'
-                  ) {
-                    hasNavigatedRef.current = true;
-                  }
-                }}
-                onValueChange={handleInputChange}
-              />
-              {loading ? <CommandLoading>{loadingMessage}</CommandLoading> : null}
-              {!loading && error ? <CommandForceEmpty>{errorMessage}</CommandForceEmpty> : null}
-              {!loading && !error && hasSearched && displayOptions.length === 0 ? (
-                <CommandForceEmpty>{emptyMessage}</CommandForceEmpty>
-              ) : null}
-              {/* No CommandGroup wrapper: it adds a role="group" around the
+          <Command
+            label={placeholder}
+            shouldFilter={false}
+            value={activeValue}
+            onValueChange={handleActiveChange}
+          >
+            <CommandInput
+              placeholder={placeholder}
+              value={inputValue}
+              onKeyDown={e => {
+                // Mark real navigation so the next active-option change is
+                // announced (vs. cmdk's automatic highlight on open).
+                if (
+                  e.key === 'ArrowDown' ||
+                  e.key === 'ArrowUp' ||
+                  e.key === 'Home' ||
+                  e.key === 'End' ||
+                  e.key === 'PageUp' ||
+                  e.key === 'PageDown'
+                ) {
+                  hasNavigatedRef.current = true;
+                }
+              }}
+              onValueChange={handleInputChange}
+            />
+            {loading ? <CommandLoading>{loadingMessage}</CommandLoading> : null}
+            {!loading && error ? <CommandForceEmpty>{errorMessage}</CommandForceEmpty> : null}
+            {!loading && !error && hasSearched && displayOptions.length === 0 ? (
+              <CommandForceEmpty>{emptyMessage}</CommandForceEmpty>
+            ) : null}
+            {/* No CommandGroup wrapper: it adds a role="group" around the
                   options, and some screen readers (VoiceOver) announce that lone
                   group's position ("1 of 1") on every option. Rendering the
                   options directly in the listbox keeps each option's own
@@ -375,72 +375,68 @@ function AutocompleteInner<T>(
                   px-1 py-1 on the list restores the inset the group used to
                   provide (px-1 py-1, not the p-1 shorthand, so a consumer's
                   listClassName padding can still override per-axis). */}
-              {!loading && !error && displayOptions.length > 0 ? (
-                <CommandList
-                  className={cn('max-h-[16.5rem] overflow-y-auto px-1 py-1', listClassName)}
-                >
-                  {displayOptions.map((option, index) => {
-                    const optValue = getOptionValueFn(option);
-                    const isSelected = Boolean(optValue && value && optValue === value);
+            {!loading && !error && displayOptions.length > 0 ? (
+              <CommandList
+                className={cn('max-h-[16.5rem] overflow-y-auto px-1 py-1', listClassName)}
+              >
+                {displayOptions.map((option, index) => {
+                  const optValue = getOptionValueFn(option);
+                  const isSelected = Boolean(optValue && value && optValue === value);
 
-                    return (
-                      <CommandItem
-                        key={optValue || index}
-                        aria-posinset={index + 1}
-                        aria-setsize={displayOptions.length}
-                        className="cursor-pointer"
-                        value={optValue}
-                        onSelect={handleSelect}
-                      >
-                        {renderOption ? (
-                          renderOption(option, isSelected)
-                        ) : (
-                          <>
-                            <Check
-                              aria-hidden="true"
-                              className={cn(
-                                'mr-2 h-4 w-4',
-                                isSelected ? 'opacity-100' : 'opacity-0',
-                              )}
-                            />
-                            {getOptionLabel?.(option) ?? optValue}
-                            {/* The check mark is the visual cue for the current
+                  return (
+                    <CommandItem
+                      key={optValue || index}
+                      aria-posinset={index + 1}
+                      aria-setsize={displayOptions.length}
+                      className="cursor-pointer"
+                      value={optValue}
+                      onSelect={handleSelect}
+                    >
+                      {renderOption ? (
+                        renderOption(option, isSelected)
+                      ) : (
+                        <>
+                          <Check
+                            aria-hidden="true"
+                            className={cn('mr-2 h-4 w-4', isSelected ? 'opacity-100' : 'opacity-0')}
+                          />
+                          {getOptionLabel?.(option) ?? optValue}
+                          {/* The check mark is the visual cue for the current
                                 selection; expose it to assistive tech too. */}
-                            {isSelected ? (
-                              <span className="sr-only"> (current selection)</span>
-                            ) : null}
-                          </>
-                        )}
-                      </CommandItem>
-                    );
-                  })}
-                </CommandList>
-              ) : null}
-            </Command>
-          </PopoverContent>
-        </Popover>
-        {showClear ? (
-          <button
-            aria-label="Clear"
-            className="absolute right-8 top-1/2 -translate-y-1/2 rounded p-0.5 opacity-50
-              hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none
-              focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-            type="button"
-            onClick={handleClear}
-          >
-            <X aria-hidden="true" className="h-4 w-4" />
-          </button>
-        ) : null}
-        <ChevronsUpDown
-          aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 shrink-0 -translate-y-1/2
-            opacity-50"
-        />
-        <div aria-live="polite" className="sr-only" role="status">
-          {announcement}
-        </div>
+                          {isSelected ? (
+                            <span className="sr-only"> (current selection)</span>
+                          ) : null}
+                        </>
+                      )}
+                    </CommandItem>
+                  );
+                })}
+              </CommandList>
+            ) : null}
+          </Command>
+        </PopoverContent>
+      </Popover>
+      {showClear ? (
+        <button
+          aria-label="Clear"
+          className="absolute right-8 top-1/2 -translate-y-1/2 rounded p-0.5 opacity-50
+            hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none
+            focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+          type="button"
+          onClick={handleClear}
+        >
+          <X aria-hidden="true" className="h-4 w-4" />
+        </button>
+      ) : null}
+      <ChevronsUpDown
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 shrink-0 -translate-y-1/2
+          opacity-50"
+      />
+      <div aria-live="polite" className="sr-only" role="status">
+        {announcement}
       </div>
-    </>
+    </div>
   );
 }
 

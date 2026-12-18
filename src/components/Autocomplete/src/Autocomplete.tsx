@@ -276,10 +276,13 @@ function AutocompleteInner<T>(
     if (listStatus) setAnnouncement(listStatus);
   }, [listStatus]);
 
-  // The outer element is positioned, so the input the browser checks for `required` can sit
-  // over the trigger.
+  // The outer element carries the `vero-autocomplete` class and is positioned, so the input the
+  // browser checks for `required` can sit over the trigger. `className`, `ref` and
+  // `data-component` go on the trigger, as on the other form fields. The Clear button and the
+  // chevron follow the trigger in a row, pulled back over its right end, so they stay at its
+  // right edge when `className` sets its width.
   return (
-    <div className={cn('vero-autocomplete', 'relative w-full', className)}>
+    <div className="vero-autocomplete relative flex w-full items-center">
       <FormValueInput controlRef={triggerRef} name={name} required={required} value={value} />
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -292,6 +295,7 @@ function AutocompleteInner<T>(
               'w-full justify-start px-3 text-left font-normal',
               showClear ? 'pr-16' : 'pr-10',
               !value && 'text-muted-foreground',
+              className,
             )}
             data-component="autocomplete"
             isDisabled={isDisabled}
@@ -419,19 +423,22 @@ function AutocompleteInner<T>(
       {showClear ? (
         <button
           aria-label="Clear"
-          className="absolute right-8 top-1/2 -translate-y-1/2 rounded p-0.5 opacity-50
-            hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none
-            focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+          className="relative -ml-[3.25rem] shrink-0 rounded p-0.5 opacity-50 hover:opacity-100
+            focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2
+            focus-visible:ring-ring focus-visible:ring-offset-1"
           type="button"
           onClick={handleClear}
         >
           <X aria-hidden="true" className="h-4 w-4" />
         </button>
       ) : null}
+      {/* Pulled back over the trigger's right end, 0.75rem from its edge. */}
       <ChevronsUpDown
         aria-hidden="true"
-        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 shrink-0 -translate-y-1/2
-          opacity-50"
+        className={cn(
+          'pointer-events-none relative h-4 w-4 shrink-0 opacity-50',
+          showClear ? 'ml-1' : '-ml-7',
+        )}
       />
       <div aria-live="polite" className="sr-only" role="status">
         {announcement}

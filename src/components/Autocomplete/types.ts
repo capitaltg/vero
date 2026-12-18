@@ -58,7 +58,11 @@ export interface AutocompleteProps<T>
   placeholder?: string;
   /** Message displayed when no options match the search input. Defaults to `No results found`. */
   emptyMessage?: string;
-  /** Classes for the wrapper around the trigger button, merged after the defaults. */
+  /**
+   * Classes for the trigger button, merged after the defaults, such as a width. Put margins
+   * and other spacing on an element around the autocomplete, so the Clear button and the
+   * chevron stay lined up with the trigger.
+   */
   className?: string;
   /** Classes for the options list, merged after the defaults. */
   listClassName?: string;

@@ -19,14 +19,36 @@ const OPEN_LAYER_SELECTOR = [
 
 /**
  * The dialog itself, rendered in a portal over a dimmed overlay, with a close (X) button in
- * its corner. Escape or a click outside closes it. When it opens, focus moves to the first
- * interactive element inside it. Give it a `DialogTitle` so screen readers can name it.
+ * its corner. Escape or a click outside closes it, though a click outside doesn't close an
+ * alert dialog or one with `closeOnOutsideClick={false}`. When it opens, focus moves to the close
+ * button, its first control, so screen readers start at the top. Give it a `DialogTitle` so
+ * screen readers can name it.
  */
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, zIndex, style, onOpenAutoFocus, onFocus, ...props }, ref) => {
+>((props, ref) => {
+  const {
+    className,
+    children,
+    zIndex,
+    style,
+    onOpenAutoFocus,
+    onFocus,
+    onPointerDownOutside,
+    // An alert dialog needs an answer, so a stray click outside doesn't dismiss it.
+    closeOnOutsideClick = props.role !== 'alertdialog',
+    ...rest
+  } = props;
   const resolvedZIndex = getZIndex('dialog', zIndex);
+
+  const handlePointerDownOutside = useCallback(
+    (event: CustomEvent<{ originalEvent: PointerEvent }>) => {
+      onPointerDownOutside?.(event);
+      if (!closeOnOutsideClick) event.preventDefault();
+    },
+    [onPointerDownOutside, closeOnOutsideClick],
+  );
 
   // A modal Dialog sets `pointer-events: none` on body, and each layer nested in it (Popover,
   // Select, DropdownMenu) that does the same remembers the body's value when it opened, to restore
@@ -46,7 +68,8 @@ const DialogContent = React.forwardRef<
   }, []);
   const composedRef = useComposedRefs(ref, clearStalePointerEvents);
 
-  // Opening focuses the first control without scrolling, so a tall dialog opens at its top.
+  // Opening focuses the first control, the close button, without scrolling, so a tall dialog
+  // opens at its top.
   const isAutoFocusing = useRef(false);
 
   const handleOpenAutoFocus = useCallback(
@@ -100,10 +123,12 @@ const DialogContent = React.forwardRef<
         )}
         style={{ zIndex: resolvedZIndex, ...style }}
         onOpenAutoFocus={handleOpenAutoFocus}
-        {...props}
+        {...rest}
         onFocus={handleFocus}
+        onPointerDownOutside={handlePointerDownOutside}
       >
-        {children}
+        {/* First in the dialog, so opening focuses it: screen readers start at the top and read
+            the title and content in order, and a dialog taller than the screen opens at its top. */}
         <DialogPrimitive.Close
           className={cn(
             styles.focusRing,
@@ -115,6 +140,7 @@ const DialogContent = React.forwardRef<
           <X className="h-5 w-5" strokeWidth={3} />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
+        {children}
       </DialogPrimitive.Content>
     </DialogPortal>
   );

@@ -72,7 +72,9 @@ export const Playground: Story = {
 
 /**
  * The default dialog with a form layout.
- * Demonstrates a typical dialog with header, content, and footer sections.
+ * Demonstrates a typical dialog with header, content, and footer sections. A click on the
+ * backdrop doesn't close it (`closeOnOutsideClick={false}`), so a stray click can't lose what
+ * the user typed.
  */
 export const Default: Story = {
   render: () => <DialogDefault />,
@@ -87,7 +89,9 @@ export const Default: Story = {
 
 /**
  * A dialog with destructive action.
- * Shows a confirmation dialog with both cancel and destructive actions.
+ * Shows a confirmation dialog with both cancel and destructive actions. It's an alert dialog
+ * (`role="alertdialog"`), so a click on the backdrop doesn't close it: users answer with a button,
+ * Escape or the close button.
  */
 export const WithDestructiveAction: Story = {
   render: () => <DialogWithDestructiveAction />,
@@ -102,7 +106,7 @@ export const WithDestructiveAction: Story = {
 
 /**
  * An informational dialog with no focusable content other than the close button.
- * When opened, focus moves to the close button since it is the only interactable element.
+ * When opened, focus moves to the close button, as in every dialog.
  */
 export const InformationalOnly: Story = {
   render: () => <DialogInformationalOnly />,

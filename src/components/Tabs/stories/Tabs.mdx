@@ -120,8 +120,9 @@ import * as TabsStories from './Tabs.stories';
 - **The panel is focusable**, so keyboard users can reach a panel that has no links or fields
   of its own.
 - **A disabled tab stays focusable** and is marked `aria-disabled`, so screen reader users can
-  still find it and hear that it's unavailable. Clicks don't select it (but see
-  [Your responsibility](#accessibility-your-responsibility)).
+  still find it and hear that it's unavailable. The arrow keys, Home and End stop on a disabled
+  tab, so it's announced, and the next press moves on. Clicks, Enter and Space don't select it,
+  and with `automatic` activation, focusing it doesn't select it either.
 - **Focus is visible:** a 3px ring, 3.2:1 against white. In forced colors (Windows High
   Contrast) it shows as an outline.
 - **Contrast:** unselected labels are 5.3:1 against white, and the selected tab's white label
@@ -139,10 +140,6 @@ import * as TabsStories from './Tabs.stories';
   ```
 
 - **Name each tab after its panel's content**, so the tab makes sense when read on its own.
-- **Avoid `isDisabled` for now.** Once a disabled tab has focus, the arrow keys can't move off
-  it ([#216](https://github.com/capitaltg/vero/issues/216)). With `activationMode="automatic"`,
-  arrowing onto it also selects it and shows its panel
-  ([#231](https://github.com/capitaltg/vero/issues/231)).
 - **Add a selected-tab cue other than the fill where users rely on Windows High Contrast
   mode.** In that mode the selected tab looks the same as the others
   ([#232](https://github.com/capitaltg/vero/issues/232)). An underline survives it, e.g.
@@ -160,9 +157,7 @@ import * as TabsStories from './Tabs.stories';
 <DocsA11yReview>
 
 For an accessibility review, see
-[all open accessibility issues for Tabs](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+in%3Atitle+Tabs),
-and [#216](https://github.com/capitaltg/vero/issues/216), which is titled after RadioGroup,
-where it was found.
+[all open accessibility issues for Tabs](https://github.com/capitaltg/vero/issues?q=is%3Aopen+label%3Aa11y+in%3Atitle+Tabs).
 
 </DocsA11yReview>
 

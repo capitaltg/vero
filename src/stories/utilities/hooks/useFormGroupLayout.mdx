@@ -8,63 +8,11 @@ Returns a `className` string for form group containers. Used internally by `Chec
 
 ## Parameters
 
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Type</th>
-      <th>Default</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>variant</code>
-      </td>
-      <td>
-        <code>'default' | 'tile' | 'button'</code>
-      </td>
-      <td>
-        <code>'default'</code>
-      </td>
-      <td>
-        Controls the layout style. <code>default</code> and <code>tile</code> use a grid;{' '}
-        <code>button</code> produces a flush button group.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>orientation</code>
-      </td>
-      <td>
-        <code>'horizontal' | 'vertical'</code>
-      </td>
-      <td>
-        <code>'vertical'</code>
-      </td>
-      <td>
-        <code>horizontal</code> produces a flex row; <code>vertical</code> uses a responsive column
-        grid.
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>columns</code>
-      </td>
-      <td>
-        <code>1 | 2 | 3 | 4</code>
-      </td>
-      <td>
-        <code>2</code>
-      </td>
-      <td>
-        Number of columns for vertical grid layouts. Ignored when <code>orientation</code> is{' '}
-        <code>'horizontal'</code>.
-      </td>
-    </tr>
-  </tbody>
-</table>
+| Name          | Type                              | Default      | Description                                                                                         |
+| ------------- | --------------------------------- | ------------ | --------------------------------------------------------------------------------------------------- |
+| `variant`     | `'default' \| 'tile' \| 'button'` | `'default'`  | Controls the layout style. `default` and `tile` use a grid; `button` produces a flush button group. |
+| `orientation` | `'horizontal' \| 'vertical'`      | `'vertical'` | `horizontal` produces a flex row; `vertical` uses a responsive column grid.                         |
+| `columns`     | `1 \| 2 \| 3 \| 4`                | `2`          | Number of columns for vertical grid layouts. Ignored when `orientation` is `'horizontal'`.          |
 
 ## Example
 

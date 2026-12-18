@@ -10,7 +10,8 @@ export const DialogDefault = () => (
     <DialogTrigger asChild>
       <Button variant="primary">Open Dialog</Button>
     </DialogTrigger>
-    <DialogContent>
+    {/* A stray click on the backdrop would lose what the user typed. */}
+    <DialogContent closeOnOutsideClick={false}>
       <DialogHeader>
         <DialogTitle>Edit Profile</DialogTitle>
         <DialogDescription>

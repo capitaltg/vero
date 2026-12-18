@@ -25,6 +25,8 @@ import { RadioGroupWithChildrenRef } from '../demos/RadioGroupWithChildrenRef';
 import sourceCodeWithChildrenRef from '../demos/RadioGroupWithChildrenRef.tsx?raw';
 import { RadioGroupWithDescription } from '../demos/RadioGroupWithDescription';
 import sourceCodeWithDescription from '../demos/RadioGroupWithDescription.tsx?raw';
+import { RadioGroupWithDisabledOption } from '../demos/RadioGroupWithDisabledOption';
+import sourceCodeWithDisabledOption from '../demos/RadioGroupWithDisabledOption.tsx?raw';
 import { RadioGroupWithSelection } from '../demos/RadioGroupWithSelection';
 import sourceCodeWithSelection from '../demos/RadioGroupWithSelection.tsx?raw';
 import { RadioGroup } from '../src/RadioGroup';
@@ -456,6 +458,28 @@ export const WithDescription: Story = {
     docs: {
       source: {
         code: sourceCodeWithDescription,
+        language: 'tsx',
+      },
+    },
+  },
+};
+
+/**
+ * A group with an option that's unavailable. The disabled option stays focusable and its
+ * description says why. The arrow keys stop on it, so screen readers announce it as unavailable,
+ * without selecting it, and the next arrow press moves on.
+ */
+export const WithDisabledOption: Story = {
+  render: () => <RadioGroupWithDisabledOption />,
+  args: {
+    options: [],
+    value: 'standard',
+    onChange: () => {},
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeWithDisabledOption,
         language: 'tsx',
       },
     },

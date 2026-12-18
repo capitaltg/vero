@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,51 +10,77 @@ import { DialogFooter } from './DialogFooter';
 import { DialogHeader } from './DialogHeader';
 import { DialogOverlay } from './DialogOverlay';
 import { DialogTitle } from './DialogTitle';
+import type { DialogContentProps } from '../types';
 
 describe('Dialog', () => {
   describe('Accessibility', () => {
-    it('moves focus to the first interactable element when opened', async () => {
-      const user = userEvent.setup();
+    const FormDialog = ({ onOpenAutoFocus }: { onOpenAutoFocus?: (event: Event) => void }) => (
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="primary">Open Dialog</Button>
+        </DialogTrigger>
+        <DialogContent onOpenAutoFocus={onOpenAutoFocus}>
+          <DialogHeader>
+            <DialogTitle>Edit Profile</DialogTitle>
+            <DialogDescription>Make changes to your profile here.</DialogDescription>
+          </DialogHeader>
+          <label htmlFor="name">Name</label>
+          <input id="name" />
+          <DialogFooter>
+            <Button type="submit" variant="primary">
+              Save changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
 
-      render(
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="primary">Open Dialog</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Edit Profile</DialogTitle>
-              <DialogDescription>Make changes to your profile here.</DialogDescription>
-            </DialogHeader>
-            <label htmlFor="name">Name</label>
-            <input id="name" />
-            <DialogFooter>
-              <Button type="submit" variant="primary">
-                Save changes
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>,
-      );
+    it('moves focus to the close button when opened', async () => {
+      const user = userEvent.setup();
+      render(<FormDialog />);
 
       await user.click(screen.getByRole('button', { name: 'Open Dialog' }));
 
       await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
       });
-
-      const nameInput = screen.getByLabelText('Name');
-      expect(nameInput).toHaveFocus();
     });
 
-    it('moves focus to the first footer button when there are no earlier inputs', async () => {
+    it('puts the close button before the title, so screen readers read from the top', () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogTitle>Edit Profile</DialogTitle>
+            <DialogDescription>Make changes to your profile here.</DialogDescription>
+            <Button>Save changes</Button>
+          </DialogContent>
+        </Dialog>,
+      );
+
+      const close = screen.getByRole('button', { name: 'Close' });
+      const title = screen.getByRole('heading', { name: 'Edit Profile' });
+      expect(screen.getByRole('dialog').firstElementChild).toBe(close);
+      expect(close.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('moves on from the close button to the first field with Tab', async () => {
+      const user = userEvent.setup();
+      render(<FormDialog />);
+
+      await user.click(screen.getByRole('button', { name: 'Open Dialog' }));
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+      });
+      await user.tab();
+
+      expect(screen.getByLabelText('Name')).toHaveFocus();
+    });
+
+    it('reaches the safe choice before the destructive one in a confirmation', async () => {
       const user = userEvent.setup();
 
       render(
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="danger">Delete Account</Button>
-          </DialogTrigger>
+        <Dialog defaultOpen>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Are you sure?</DialogTitle>
@@ -68,80 +94,100 @@ describe('Dialog', () => {
         </Dialog>,
       );
 
-      await user.click(screen.getByRole('button', { name: 'Delete Account' }));
-
       await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
       });
+      await user.tab();
 
       expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
     });
 
-    it('moves focus to the first link when navigation is link-only', async () => {
-      render(
-        <Dialog defaultOpen>
-          <DialogContent>
-            <DialogTitle>Menu</DialogTitle>
-            <DialogDescription>Choose a destination.</DialogDescription>
-            <nav>
-              <a href="#home">Home</a>
-              <a href="#about">About</a>
-            </nav>
-          </DialogContent>
-        </Dialog>,
-      );
-
-      await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-      });
-
-      expect(screen.getByRole('link', { name: 'Home' })).toHaveFocus();
-      expect(screen.getByRole('button', { name: 'Close' })).not.toHaveFocus();
-    });
-
-    it('skips aria-disabled controls when finding the first interactable element', async () => {
-      render(
-        <Dialog defaultOpen>
-          <DialogContent>
-            <DialogTitle>Confirm</DialogTitle>
-            <DialogDescription>Choose an action.</DialogDescription>
-            <Button isDisabled>Disabled action</Button>
-            <Button>Enabled action</Button>
-          </DialogContent>
-        </Dialog>,
-      );
-
-      await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-      });
-
-      expect(screen.getByRole('button', { name: 'Enabled action' })).toHaveFocus();
-    });
-
-    it('does not move focus to the close button when other interactables exist', async () => {
+    it('lets onOpenAutoFocus start a form at its first field', async () => {
       const user = userEvent.setup();
+      const focusName = (event: Event) => {
+        event.preventDefault();
+        document.getElementById('name')?.focus();
+      };
+      render(<FormDialog onOpenAutoFocus={focusName} />);
 
+      await user.click(screen.getByRole('button', { name: 'Open Dialog' }));
+
+      await waitFor(() => {
+        expect(screen.getByLabelText('Name')).toHaveFocus();
+      });
+    });
+  });
+
+  describe('Closing', () => {
+    const renderDialog = (contentProps: Partial<DialogContentProps> = {}) => {
+      const onOpenChange = vi.fn();
       render(
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="primary">Open</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogTitle>Actions</DialogTitle>
-            <DialogDescription>Select a primary action.</DialogDescription>
-            <Button>Primary action</Button>
+        <Dialog defaultOpen onOpenChange={onOpenChange}>
+          <DialogContent {...contentProps}>
+            <DialogTitle>Edit Profile</DialogTitle>
+            <DialogDescription>Make changes to your profile here.</DialogDescription>
+            <Button>Save changes</Button>
           </DialogContent>
         </Dialog>,
       );
+      return onOpenChange;
+    };
 
-      await user.click(screen.getByRole('button', { name: 'Open' }));
+    // Radix starts listening a tick after the dialog opens, and closes it on the click that
+    // follows a pointerdown on the backdrop.
+    const clickOutside = async () => {
+      await act(() => new Promise(resolve => setTimeout(resolve, 0)));
+      const backdrop = document.querySelector<HTMLElement>('.fixed.inset-0[data-state="open"]')!;
+      fireEvent.pointerDown(backdrop, { button: 0 });
+      fireEvent.pointerUp(backdrop, { button: 0 });
+      fireEvent.click(backdrop, { button: 0 });
+    };
 
-      await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-      });
+    it('closes on a click outside by default', async () => {
+      const onOpenChange = renderDialog();
+      await clickOutside();
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
 
-      expect(screen.getByRole('button', { name: 'Primary action' })).toHaveFocus();
-      expect(screen.getByRole('button', { name: 'Close' })).not.toHaveFocus();
+    it('stays open on a click outside with closeOnOutsideClick={false}', async () => {
+      const onOpenChange = renderDialog({ closeOnOutsideClick: false });
+      await clickOutside();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    it("stays open on a click outside when it's an alert dialog", async () => {
+      const onOpenChange = renderDialog({ role: 'alertdialog' });
+      await clickOutside();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    });
+
+    it('closes an alert dialog on a click outside when closeOnOutsideClick is true', async () => {
+      const onOpenChange = renderDialog({ role: 'alertdialog', closeOnOutsideClick: true });
+      await clickOutside();
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('still calls onPointerDownOutside when it stays open', async () => {
+      const onPointerDownOutside = vi.fn();
+      renderDialog({ closeOnOutsideClick: false, onPointerDownOutside });
+      await clickOutside();
+      expect(onPointerDownOutside).toHaveBeenCalledTimes(1);
+    });
+
+    it('still closes on Escape with closeOnOutsideClick={false}', async () => {
+      const user = userEvent.setup();
+      const onOpenChange = renderDialog({ closeOnOutsideClick: false });
+      await user.keyboard('{Escape}');
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('still closes on the close button with closeOnOutsideClick={false}', async () => {
+      const user = userEvent.setup();
+      const onOpenChange = renderDialog({ closeOnOutsideClick: false });
+      await user.click(screen.getByRole('button', { name: 'Close' }));
+      expect(onOpenChange).toHaveBeenCalledWith(false);
     });
   });
 
@@ -160,40 +206,39 @@ describe('Dialog', () => {
         </Dialog>,
       );
 
-    it('scrolls the first control into view when Tab wraps to it from the close button', async () => {
+    it('scrolls the close button into view when Tab wraps to it from the last control', async () => {
       const user = userEvent.setup();
       const scrollIntoView = vi
         .spyOn(Element.prototype, 'scrollIntoView')
         .mockImplementation(() => {});
       renderLongDialog();
       const close = screen.getByRole('button', { name: 'Close' });
-      const cancel = screen.getByRole('button', { name: 'Cancel' });
 
-      close.focus();
+      screen.getByRole('button', { name: 'I agree' }).focus();
       scrollIntoView.mockClear();
       await user.tab();
 
-      expect(cancel).toHaveFocus();
+      expect(close).toHaveFocus();
       expect(scrollIntoView).toHaveBeenCalledTimes(1);
-      expect(scrollIntoView.mock.contexts[0]).toBe(cancel);
+      expect(scrollIntoView.mock.contexts[0]).toBe(close);
       expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
       scrollIntoView.mockRestore();
     });
 
-    it('scrolls the close button into view when Shift+Tab wraps to it', async () => {
+    it('scrolls the last control into view when Shift+Tab wraps to it from the close button', async () => {
       const user = userEvent.setup();
       const scrollIntoView = vi
         .spyOn(Element.prototype, 'scrollIntoView')
         .mockImplementation(() => {});
       renderLongDialog();
-      const close = screen.getByRole('button', { name: 'Close' });
+      const agree = screen.getByRole('button', { name: 'I agree' });
 
-      screen.getByRole('button', { name: 'Cancel' }).focus();
+      screen.getByRole('button', { name: 'Close' }).focus();
       scrollIntoView.mockClear();
       await user.tab({ shift: true });
 
-      expect(close).toHaveFocus();
-      expect(scrollIntoView.mock.contexts.at(-1)).toBe(close);
+      expect(agree).toHaveFocus();
+      expect(scrollIntoView.mock.contexts.at(-1)).toBe(agree);
       scrollIntoView.mockRestore();
     });
 
@@ -203,7 +248,7 @@ describe('Dialog', () => {
         .mockImplementation(() => {});
       renderLongDialog();
 
-      await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus());
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus());
       expect(scrollIntoView).not.toHaveBeenCalled();
       scrollIntoView.mockRestore();
     });

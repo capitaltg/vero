@@ -43,8 +43,16 @@ TabsList.displayName = 'TabsList';
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   TabsTriggerProps
->(({ className, isDisabled, ...props }, ref) => {
-  const disabledProps = useAriaDisabled({ isDisabled });
+>(({ className, isDisabled, onFocus, ...props }, ref) => {
+  // Tabs are navigated with the arrow keys; let focus move on from a disabled one.
+  const disabledProps = useAriaDisabled({ isDisabled, allowNavigationKeys: true });
+  // With activationMode="automatic", Radix selects a tab when it gets focus. Its handler runs
+  // after this one and skips a default-prevented event, so a disabled tab is never selected.
+  // Radix's own `disabled` isn't used: it would also take the tab out of arrow-key navigation.
+  const handleFocus = (event: React.FocusEvent<HTMLButtonElement>) => {
+    onFocus?.(event);
+    if (isDisabled) event.preventDefault();
+  };
   return (
     <TabsPrimitive.Trigger
       ref={ref}
@@ -58,6 +66,7 @@ const TabsTrigger = React.forwardRef<
       )}
       {...props}
       {...disabledProps}
+      onFocus={handleFocus}
     />
   );
 });

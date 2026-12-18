@@ -24,7 +24,8 @@ export const RadioDefault = React.forwardRef<
     // one, clicking the label text would do nothing.
     const generatedId = useId();
     const controlId = id ?? generatedId;
-    const disabledProps = useAriaDisabled({ isDisabled });
+    // Radios are a group navigated with the arrow keys; let focus move on from a disabled one.
+    const disabledProps = useAriaDisabled({ isDisabled, allowNavigationKeys: true });
     const { ariaProps, labelId, descriptionId } = useAriaLabelled({
       label,
       description,

@@ -60,9 +60,8 @@ export interface DialogContentProps
   onPointerDownOutside?: (event: CustomEvent<{ originalEvent: PointerEvent }>) => void;
   /**
    * Called when the dialog opens, before focus moves into it. By default, focus moves to the
-   * first interactive element, such as a field, button or link. The close button comes last,
-   * so it gets focus only when there's nothing else. Call `event.preventDefault()` to move
-   * focus yourself.
+   * close button, the first control in the dialog. Call `event.preventDefault()` to move focus
+   * yourself, such as to a form's first field.
    */
   onOpenAutoFocus?: (event: Event) => void;
 }

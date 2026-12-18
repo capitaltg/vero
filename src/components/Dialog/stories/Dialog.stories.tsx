@@ -102,7 +102,7 @@ export const WithDestructiveAction: Story = {
 
 /**
  * An informational dialog with no focusable content other than the close button.
- * When opened, focus moves to the close button since it is the only interactable element.
+ * When opened, focus moves to the close button, as in every dialog.
  */
 export const InformationalOnly: Story = {
   render: () => <DialogInformationalOnly />,

@@ -10,91 +10,20 @@ All overlay components in Vero (`Select`, `Combobox`, `Popover`, `Tooltip`, `Dia
 
 ## Parameters
 
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Type</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>config</code>
-      </td>
-      <td>
-        <code>Partial&lt;ZIndexConfig&gt;</code>
-      </td>
-      <td>
-        An object with any subset of the z-index keys (<code>popover</code>, <code>tooltip</code>,{' '}
-        <code>overlay</code>, <code>dialog</code>, <code>dropdown</code>, <code>navbar</code>)
-        mapped to number values.
-      </td>
-    </tr>
-  </tbody>
-</table>
+| Name     | Type                    | Description                                                                                                                              |
+| -------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `config` | `Partial<ZIndexConfig>` | An object with any subset of the z-index keys (`popover`, `tooltip`, `overlay`, `dialog`, `dropdown`, `navbar`) mapped to number values. |
 
 ## Default values
 
-<table>
-  <thead>
-    <tr>
-      <th>Key</th>
-      <th>Default</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>popover</code>
-      </td>
-      <td>
-        <code>50</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>tooltip</code>
-      </td>
-      <td>
-        <code>50</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>overlay</code>
-      </td>
-      <td>
-        <code>50</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>dialog</code>
-      </td>
-      <td>
-        <code>50</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>dropdown</code>
-      </td>
-      <td>
-        <code>50</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>navbar</code>
-      </td>
-      <td>
-        <code>40</code>
-      </td>
-    </tr>
-  </tbody>
-</table>
+| Key        | Default |
+| ---------- | ------- |
+| `popover`  | `50`    |
+| `tooltip`  | `50`    |
+| `overlay`  | `50`    |
+| `dialog`   | `50`    |
+| `dropdown` | `50`    |
+| `navbar`   | `40`    |
 
 ## How the layers stack
 

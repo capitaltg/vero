@@ -1,4 +1,4 @@
-import { useAriaDisabled } from '@/hooks';
+import { useAriaDisabled, useComposedTriggerLabel } from '@/hooks';
 import { styles } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import { getZIndex } from '@/lib/z-index';
@@ -13,16 +13,16 @@ import {
   CommandItem,
   CommandList,
 } from '../../Command';
+import { labelAndValueFilter } from '../../Command/src/filter';
 import { Popover, PopoverContent, PopoverTrigger } from '../../Popover';
 import { MultiSelectProps } from '../types';
 
 /**
  * A searchable multi-select: a trigger showing the selected options as removable chips,
  * which opens a popover with a search field and a list of options. The search matches each
- * option's `value`, not its label. The trigger is a `div` with `role="button"`, which a
- * `<label for>` can't name, so pass `aria-labelledby` with the label's id, or
- * `aria-label`. A `FormItem` with a string label gives the label the id
- * `form-item-{id}-label`.
+ * option's label and `value`, ignoring case, unless you pass a `filter`. The trigger is a
+ * `div` with `role="button"`. Give it an `id` and point a `FormItem` or `<label htmlFor>` at
+ * it, and its name is the label and then the chosen options.
  */
 const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
   (
@@ -33,6 +33,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       placeholder = 'Select items...',
       searchPlaceholder = 'Search items...',
       emptyMessage = 'No items found',
+      filter,
       className,
       listClassName,
       popoverClassName,
@@ -52,6 +53,16 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     const triggerRef = useRef<HTMLDivElement | null>(null);
     const removeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
+    // The trigger is a <div role="button">, which a <label for> can't name. Name it with
+    // its label and then the chosen options, read from a hidden list of their labels rather
+    // than from the chips, whose remove buttons would add "Remove React" to the name. With
+    // no label at all, the name is that list. See useComposedTriggerLabel.
+    const labelling = useComposedTriggerLabel(triggerRef, {
+      id: props.id,
+      'aria-label': props['aria-label'],
+      'aria-labelledby': props['aria-labelledby'],
+    });
+
     // Handle autoFocus
     useEffect(() => {
       if (autoFocus && triggerRef.current) {
@@ -62,6 +73,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     // Remove a chip and shift focus to adjacent chip or trigger
     const handleRemove = useCallback(
       (index: number) => {
+        if (isDisabled) return;
         const newValue = value.filter((_, i) => i !== index);
         onChange(newValue);
         // Defer focus until after React re-renders the chip list
@@ -77,7 +89,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
           }
         });
       },
-      [value, onChange],
+      [isDisabled, value, onChange],
     );
 
     // Close popover on Escape or Tab while focus is inside the dropdown
@@ -93,7 +105,11 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
 
     const renderTriggerContent = () => {
       if (value.length === 0) {
-        return <span className="self-center text-muted-foreground">{placeholder}</span>;
+        return (
+          <span className="self-center text-muted-foreground" id={labelling.valueId}>
+            {placeholder}
+          </span>
+        );
       }
 
       return (
@@ -107,29 +123,33 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                 text-secondary-foreground hover:text-secondary-foreground"
             >
               {label}
-              <button
-                ref={el => {
-                  removeButtonRefs.current[index] = el;
-                }}
-                aria-label={`Remove ${label}`}
-                className="ml-0.5 rounded-full opacity-50 transition-opacity hover:opacity-100
-                  focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary-400
-                  focus:ring-offset-1"
-                type="button"
-                onClick={evt => {
-                  evt.stopPropagation();
-                  handleRemove(index);
-                }}
-                onKeyDown={evt => {
-                  if (evt.key === 'Enter' || evt.key === ' ') {
-                    evt.preventDefault();
+              {/* A disabled multi-select's value can't change, so its chips have no remove
+                  button: nothing looks removable, and nothing extra is in the tab order. */}
+              {isDisabled ? null : (
+                <button
+                  ref={el => {
+                    removeButtonRefs.current[index] = el;
+                  }}
+                  aria-label={`Remove ${label}`}
+                  className="ml-0.5 rounded-full opacity-50 transition-opacity hover:opacity-100
+                    focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary-400
+                    focus:ring-offset-1"
+                  type="button"
+                  onClick={evt => {
                     evt.stopPropagation();
                     handleRemove(index);
-                  }
-                }}
-              >
-                <X className="h-3 w-3" strokeWidth={3} />
-              </button>
+                  }}
+                  onKeyDown={evt => {
+                    if (evt.key === 'Enter' || evt.key === ' ') {
+                      evt.preventDefault();
+                      evt.stopPropagation();
+                      handleRemove(index);
+                    }
+                  }}
+                >
+                  <X className="h-3 w-3" strokeWidth={3} />
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -198,8 +218,19 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
               onKeyDown={handleTriggerKeyDown}
               {...disabledProps}
               {...props}
+              aria-labelledby={labelling['aria-labelledby'] ?? labelling.valueId}
             >
               <div className="flex flex-1 text-left">{renderTriggerContent()}</div>
+              {value.length > 0 ? (
+                <span hidden id={labelling.valueId}>
+                  {selectedLabels.join(', ')}
+                </span>
+              ) : null}
+              {labelling.labelText ? (
+                <span hidden id={labelling.labelTextId}>
+                  {labelling.labelText}
+                </span>
+              ) : null}
               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 self-center opacity-50" />
             </div>
           </PopoverTrigger>
@@ -208,7 +239,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
             className={cn('min-w-[--radix-popover-trigger-width] px-0 py-0', popoverClassName)}
             zIndex={resolvedZIndex}
           >
-            <Command onKeyDown={handleCommandKeyDown}>
+            <Command filter={filter ?? labelAndValueFilter} onKeyDown={handleCommandKeyDown}>
               <CommandInput placeholder={searchPlaceholder} />
               <CommandList className={cn('max-h-[16.5rem] overflow-y-auto', listClassName)}>
                 <CommandEmpty>{emptyMessage}</CommandEmpty>
@@ -216,6 +247,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                   {options.map(option => (
                     <CommandItem
                       key={option.value}
+                      keywords={[option.label]}
                       value={option.value}
                       onSelect={() => {
                         onChange(

@@ -54,15 +54,21 @@ export interface DialogContentProps
    */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /**
-   * Called when the user clicks or taps outside the dialog. The dialog then closes; call
-   * `event.preventDefault()` to keep it open.
+   * Whether a click or tap outside the dialog, such as on the backdrop, closes it. Defaults to
+   * `true`, or `false` when `role="alertdialog"`, since an alert dialog needs an answer. Set it
+   * to `false` for a form or anything else a stray click would lose. Escape and the close
+   * button still close the dialog.
+   */
+  closeOnOutsideClick?: boolean;
+  /**
+   * Called when the user clicks or taps outside the dialog. The dialog then closes, unless
+   * `closeOnOutsideClick` is `false`; call `event.preventDefault()` to keep it open.
    */
   onPointerDownOutside?: (event: CustomEvent<{ originalEvent: PointerEvent }>) => void;
   /**
    * Called when the dialog opens, before focus moves into it. By default, focus moves to the
-   * first interactive element, such as a field, button or link. The close button comes last,
-   * so it gets focus only when there's nothing else. Call `event.preventDefault()` to move
-   * focus yourself.
+   * close button, the first control in the dialog. Call `event.preventDefault()` to move focus
+   * yourself, such as to a form's first field.
    */
   onOpenAutoFocus?: (event: Event) => void;
 }

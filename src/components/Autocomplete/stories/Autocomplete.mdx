@@ -6,11 +6,13 @@ import {
   DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
+  DocsScreenReaderNames,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
+import { screenReaderNames } from './screenReaderNames';
 import { Autocomplete } from '../src/Autocomplete';
 import * as AutocompleteStories from './Autocomplete.stories';
 
@@ -64,8 +66,8 @@ import * as AutocompleteStories from './Autocomplete.stories';
   combo boxes in testing with assistive technology users, and suggests a select where one will do.
 - **A static list of `value` and `label` options:**
   [Combobox](?path=/docs/inputs-forms-combobox--docs) takes them directly, but Autocomplete with
-  `options` reads back the chosen option and the number of matches to screen readers, which
-  Combobox doesn't yet do. Prefer Autocomplete where screen reader users are a priority.
+  `options` announces the number of matches and the chosen option to screen readers as they
+  change, which Combobox doesn't yet do. Prefer Autocomplete where screen reader users are a priority.
 - **More than one option can be chosen:** use a
   [MultiSelect](?path=/docs/inputs-forms-multiselect--docs), or a
   [CheckboxGroup](?path=/docs/inputs-forms-checkboxgroup--docs) for a short list.
@@ -123,7 +125,7 @@ import * as AutocompleteStories from './Autocomplete.stories';
   The search field is named by the `placeholder`.
 - **The label and the chosen option are both read.** With a `FormItem` or `<label htmlFor>`, the
   trigger's name is the label, the chosen option and "selected", such as "Country Mexico
-  selected". Your own `aria-labelledby` is combined the same way.
+  selected". Your own `aria-labelledby` or `aria-label` is combined the same way.
 - **Changes are announced.** A polite live region reads the number of matches and how to browse
   them, the highlighted option, the chosen option, and the loading, empty and error messages. In
   the list, the chosen option has hidden "(current selection)" text, and each option has its
@@ -144,8 +146,7 @@ import * as AutocompleteStories from './Autocomplete.stories';
 <DocsA11yCard kind="your-responsibility">
 
 - **Always give it a visible label**, with `FormItem` or a `<label htmlFor>`, and an `id` on the
-  autocomplete. Avoid a bare `aria-label`: it replaces the whole name, so the chosen option isn't
-  read.
+  autocomplete.
 - **Write the `placeholder` as an instruction**, such as "Search for a library". It also names the
   search field, so screen reader users hear it when the list opens.
 - **Pass `getOptionLabel` with `renderOption`.** The announcements use `getOptionLabel` (or the
@@ -168,6 +169,8 @@ import * as AutocompleteStories from './Autocomplete.stories';
   different in each screen reader.
 
 </DocsA11yCard>
+
+<DocsScreenReaderNames rows={screenReaderNames} />
 
 </DocsA11yCards>
 

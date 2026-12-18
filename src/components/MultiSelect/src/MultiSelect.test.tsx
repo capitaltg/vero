@@ -3,9 +3,11 @@ import { expectNoViolations } from '@/test/utils';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { MultiSelect } from './MultiSelect';
+import { describeScreenReaderNames } from '@/test/screenReaderNames';
+import { screenReaderNames } from '../stories/screenReaderNames';
 
 const options = [
   { value: 'react', label: 'React' },
@@ -181,6 +183,117 @@ describe('MultiSelect', () => {
     });
   });
 
+  describe('Search', () => {
+    const countries = [
+      { value: 'ca', label: 'Canada' },
+      { value: 'mx', label: 'Mexico' },
+    ];
+
+    const renderCountries = () =>
+      render(
+        <MultiSelect
+          aria-label="Countries"
+          options={countries}
+          searchPlaceholder="Search countries..."
+          value={[]}
+          onChange={() => {}}
+        />,
+      );
+
+    it('matches the label users see, ignoring case', async () => {
+      const user = userEvent.setup();
+      renderCountries();
+      await user.click(getTrigger());
+      await user.type(await screen.findByPlaceholderText('Search countries...'), 'mexi');
+
+      await waitFor(() => {
+        expect(screen.getByRole('option', { name: /Mexico/ })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: /Canada/ })).not.toBeInTheDocument();
+      });
+    });
+
+    it('still matches the value', async () => {
+      const user = userEvent.setup();
+      renderCountries();
+      await user.click(getTrigger());
+      await user.type(await screen.findByPlaceholderText('Search countries...'), 'MX');
+
+      await waitFor(() => {
+        expect(screen.getByRole('option', { name: /Mexico/ })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: /Canada/ })).not.toBeInTheDocument();
+      });
+    });
+
+    it('shows the empty message when nothing matches', async () => {
+      const user = userEvent.setup();
+      renderCountries();
+      await user.click(getTrigger());
+      await user.type(await screen.findByPlaceholderText('Search countries...'), 'brazil');
+
+      expect(await screen.findByText('No items found')).toBeInTheDocument();
+    });
+
+    it('uses a custom filter in place of the default', async () => {
+      const user = userEvent.setup();
+      const exactValue = (value: string, search: string) =>
+        !search || value === search.toLowerCase() ? 1 : 0;
+      render(
+        <MultiSelect
+          aria-label="Countries"
+          filter={exactValue}
+          options={countries}
+          searchPlaceholder="Search countries..."
+          value={[]}
+          onChange={() => {}}
+        />,
+      );
+      await user.click(getTrigger());
+      const search = await screen.findByPlaceholderText('Search countries...');
+
+      await user.type(search, 'mexi');
+      expect(await screen.findByText('No items found')).toBeInTheDocument();
+
+      await user.clear(search);
+      await user.type(search, 'mx');
+      await waitFor(() => {
+        expect(screen.getByRole('option', { name: /Mexico/ })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: /Canada/ })).not.toBeInTheDocument();
+      });
+    });
+
+    it("passes the option's label to a custom filter and ranks options by its score", async () => {
+      const user = userEvent.setup();
+      // Labels that start with the search rank above labels that only contain it.
+      const byLabel = (_value: string, search: string, keywords?: string[]) => {
+        const label = (keywords?.[0] ?? '').toLowerCase();
+        const s = search.toLowerCase();
+        if (label.startsWith(s)) return 2;
+        return label.includes(s) ? 1 : 0;
+      };
+      render(
+        <MultiSelect
+          aria-label="Places"
+          filter={byLabel}
+          options={[
+            { value: 'nm', label: 'New Mexico' },
+            { value: 'mx', label: 'Mexico' },
+            { value: 'ca', label: 'Canada' },
+          ]}
+          searchPlaceholder="Search places..."
+          value={[]}
+          onChange={() => {}}
+        />,
+      );
+      await user.click(getTrigger());
+      await user.type(await screen.findByPlaceholderText('Search places...'), 'mex');
+
+      await waitFor(() => {
+        const names = screen.getAllByRole('option').map(o => o.textContent);
+        expect(names).toEqual(['Mexico', 'New Mexico']);
+      });
+    });
+  });
+
   describe('Keyboard accessibility (508 compliance)', () => {
     it('opens the dropdown when Enter is pressed on the trigger', async () => {
       const user = userEvent.setup();
@@ -348,6 +461,35 @@ describe('MultiSelect', () => {
 
       expect(getTrigger()).toHaveAttribute('aria-disabled', 'true');
     });
+
+    it("shows chosen options without remove buttons, so they can't be removed", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(
+        <MultiSelect isDisabled options={options} value={['react', 'vue']} onChange={onChange} />,
+      );
+
+      expect(screen.getByText('React')).toBeInTheDocument();
+      expect(screen.getByText('Vue')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument();
+
+      await user.tab();
+      expect(getTrigger()).toHaveFocus();
+      await user.keyboard('{Enter} {Backspace}{Delete}');
+      await user.tab();
+      expect(getTrigger()).not.toHaveFocus();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('brings the remove buttons back when re-enabled', () => {
+      const { rerender } = render(
+        <MultiSelect isDisabled options={options} value={['react']} onChange={() => {}} />,
+      );
+      expect(screen.queryByRole('button', { name: 'Remove React' })).not.toBeInTheDocument();
+
+      rerender(<MultiSelect options={options} value={['react']} onChange={() => {}} />);
+      expect(screen.getByRole('button', { name: 'Remove React' })).toBeInTheDocument();
+    });
   });
 
   describe('Accessibility', () => {
@@ -410,4 +552,84 @@ describe('MultiSelect', () => {
       expect(getTrigger()).toHaveAttribute('aria-haspopup', 'listbox');
     });
   });
+
+  // The trigger is a <div role="button">, which is not labelable, so a FormItem
+  // <label for> would otherwise be orphaned (label never announced). The trigger
+  // composes label + selected values via aria-labelledby so both are read back.
+  describe('Accessible name', () => {
+    const LabeledFixture = ({ initialValue = ['react'] }: FixtureProps) => {
+      const [value, setValue] = useState(initialValue);
+      return (
+        <FormItem elementId="frameworks" label="Frameworks">
+          <MultiSelect id="frameworks" options={options} value={value} onChange={setValue} />
+        </FormItem>
+      );
+    };
+
+    it('reads back both the field label and the selected values', () => {
+      render(<LabeledFixture />);
+      const trigger = screen.getByRole('button', { name: /Frameworks/ });
+      expect(trigger).toBe(getTrigger());
+      expect(trigger).toHaveAccessibleName(/React/);
+    });
+
+    it('falls back to the selected values when there is no associated label', () => {
+      render(<Fixture initialValue={['react']} />);
+      expect(getTrigger()).toHaveAccessibleName(/React/);
+    });
+
+    it("reads the label and the chosen options, without the remove buttons' names", () => {
+      render(<LabeledFixture initialValue={['react', 'vue']} />);
+      expect(getTrigger()).toHaveAccessibleName('Frameworks React, Vue');
+    });
+
+    it('reads the label and the chosen options while disabled', () => {
+      render(
+        <FormItem elementId="frameworks" label="Frameworks">
+          <MultiSelect
+            isDisabled
+            id="frameworks"
+            options={options}
+            value={['react', 'vue']}
+            onChange={() => {}}
+          />
+        </FormItem>,
+      );
+      expect(getTrigger()).toHaveAccessibleName('Frameworks React, Vue');
+    });
+
+    it('reads the label and the placeholder when nothing is chosen', () => {
+      render(<LabeledFixture initialValue={[]} />);
+      expect(getTrigger()).toHaveAccessibleName('Frameworks Select items...');
+    });
+
+    it('reads the label once with the older aria-labelledby advice', () => {
+      render(
+        <FormItem elementId="frameworks" label="Frameworks">
+          <MultiSelect
+            aria-labelledby="form-item-frameworks-label"
+            id="frameworks"
+            options={options}
+            value={['react']}
+            onChange={() => {}}
+          />
+        </FormItem>,
+      );
+      expect(getTrigger()).toHaveAccessibleName('Frameworks React');
+    });
+
+    it('reads an aria-label and then the chosen options', () => {
+      render(
+        <MultiSelect
+          aria-label="Frameworks"
+          options={options}
+          value={['vue']}
+          onChange={() => {}}
+        />,
+      );
+      expect(getTrigger()).toHaveAccessibleName('Frameworks Vue');
+    });
+  });
+
+  describeScreenReaderNames(screenReaderNames);
 });

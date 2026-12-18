@@ -245,6 +245,21 @@ describe('Command', () => {
         }
       });
     });
+
+    it('focuses the search field when it opens', async () => {
+      render(
+        <CommandDialog open>
+          <CommandInput placeholder="Search..." />
+          <CommandList>
+            <CommandItem>Item 1</CommandItem>
+          </CommandList>
+        </CommandDialog>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByPlaceholderText('Search...')).toHaveFocus();
+      });
+    });
   });
 
   describe('Ref forwarding', () => {

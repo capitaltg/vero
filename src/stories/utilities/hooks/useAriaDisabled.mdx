@@ -8,46 +8,10 @@ Provides accessibility-friendly disabled behavior that keeps elements in the tab
 
 ## Parameters
 
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Type</th>
-      <th>Default</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>isDisabled</code>
-      </td>
-      <td>
-        <code>boolean</code>
-      </td>
-      <td>
-        <code>false</code>
-      </td>
-      <td>Whether the element is disabled.</td>
-    </tr>
-    <tr>
-      <td>
-        <code>allowNavigationKeys</code>
-      </td>
-      <td>
-        <code>boolean</code>
-      </td>
-      <td>
-        <code>false</code>
-      </td>
-      <td>
-        Lets the arrow keys, Home and End through while disabled. Set it on items in a group
-        navigated with the arrow keys, such as radios or tabs, so focus can move on from a disabled
-        item instead of getting stuck on it.
-      </td>
-    </tr>
-  </tbody>
-</table>
+| Name                  | Type      | Default | Description                                                                                                                                                                                                                                                                                                                  |
+| --------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isDisabled`          | `boolean` | `false` | Whether the element is disabled.                                                                                                                                                                                                                                                                                             |
+| `allowNavigationKeys` | `boolean` | `false` | Lets the arrow keys, Home and End through while disabled. Set it on items in a group navigated with the arrow keys, such as radios or tabs. Focus then stops on a disabled item, so screen readers announce it as unavailable, and the next arrow press moves on from it. Without it, focus gets stuck on the disabled item. |
 
 ## Returns
 

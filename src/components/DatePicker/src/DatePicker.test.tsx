@@ -1,3 +1,4 @@
+import { FormItem } from '@/components/FormItem';
 import { expectNoViolations } from '@/test/utils';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -5,6 +6,8 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { DatePicker } from './DatePicker';
+import { describeScreenReaderNames } from '@/test/screenReaderNames';
+import { screenReaderNames } from '../stories/screenReaderNames';
 
 /** Returns the clickable button inside the day cell for an ISO date, if rendered. */
 const dayButton = (iso: string) =>
@@ -34,6 +37,15 @@ const Harness = (props: {
 }) => {
   const [value, setValue] = useState<Date | undefined>(undefined);
   return <DatePicker placeholder="Pick a date" value={value} onChange={setValue} {...props} />;
+};
+
+const LabeledFixture = () => {
+  const [value, setValue] = useState<Date | undefined>(new Date(2026, 0, 15));
+  return (
+    <FormItem elementId="start" label="Start date">
+      <DatePicker id="start" value={value} onChange={setValue} />
+    </FormItem>
+  );
 };
 
 describe('DatePicker', () => {
@@ -384,4 +396,53 @@ describe('DatePicker', () => {
       expect(container.children).toHaveLength(1);
     });
   });
+
+  describe('Accessibility', () => {
+    it('has no violations with a selected date', async () => {
+      const { container } = render(<LabeledFixture />);
+      expectNoViolations(await axe(container));
+    });
+  });
+
+  // When wrapped in a labeled FormItem, the trigger's associated <label for> would
+  // otherwise override its text content as the accessible name, so the selected date
+  // would never be read back. The trigger composes label + value via aria-labelledby.
+  describe('Accessible name', () => {
+    it('reads back both the field label and the selected date', () => {
+      render(<LabeledFixture />);
+      const trigger = screen.getByRole('button', { name: /Start date/ });
+      expect(trigger).toBe(screen.getByRole('button', { name: /January 15, 2026/ }));
+    });
+
+    it('falls back to the value when there is no associated label', () => {
+      render(<DatePicker value={new Date(2026, 0, 15)} onChange={() => {}} />);
+      expect(screen.getByRole('button', { name: /January 15, 2026/ })).not.toBeNull();
+    });
+
+    it('reads the date once when aria-labelledby also points at the trigger', () => {
+      render(
+        <>
+          <label htmlFor="start" id="start-label">
+            Start date
+          </label>
+          <DatePicker
+            aria-labelledby="start-label start"
+            id="start"
+            value={new Date(2026, 0, 15)}
+            onChange={() => {}}
+          />
+        </>,
+      );
+      expect(screen.getByRole('button')).toHaveAccessibleName('Start date January 15, 2026');
+    });
+
+    it('reads an aria-label and then the date', () => {
+      render(
+        <DatePicker aria-label="Start date" value={new Date(2026, 0, 15)} onChange={() => {}} />,
+      );
+      expect(screen.getByRole('button')).toHaveAccessibleName('Start date January 15, 2026');
+    });
+  });
+
+  describeScreenReaderNames(screenReaderNames);
 });

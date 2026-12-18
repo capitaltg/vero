@@ -1,7 +1,7 @@
 import { HTMLAttributes } from 'react';
 
 export interface MultiSelectOption {
-  /** The value stored in the `value` array. The search matches this, not the label. */
+  /** The value stored in the `value` array. The search matches it as well as the label. */
   value: string;
   /** The text shown in the list and on the selected chip. */
   label: string;
@@ -31,6 +31,13 @@ export interface MultiSelectProps
   searchPlaceholder?: string;
   /** Text shown when the search matches no options. Defaults to `No items found`. */
   emptyMessage?: string;
+  /**
+   * Custom filter for the search. Called for each option with its `value`, the search text and
+   * `keywords`, which holds the option's label. Return 0 to hide the option, or a positive
+   * number to show it; options with higher numbers are listed first. Defaults to a
+   * case-insensitive match on the label and value.
+   */
+  filter?: (value: string, search: string, keywords?: string[]) => number;
   /** Classes for the trigger, merged after the defaults. */
   className?: string;
   /** Classes for the scrolling options list. */

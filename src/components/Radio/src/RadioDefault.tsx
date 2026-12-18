@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import { Circle } from 'lucide-react';
 import * as React from 'react';
+import { useId } from 'react';
 import { RadioProps } from '../types';
 import { getCheckedProp } from '../utils';
 
@@ -19,6 +20,10 @@ export const RadioDefault = React.forwardRef<
     { id, label, description, isChecked, isDisabled, className, 'aria-label': ariaLabel, ...props },
     ref,
   ) => {
+    // The label points at the control with htmlFor, so the control always needs an id. Without
+    // one, clicking the label text would do nothing.
+    const generatedId = useId();
+    const controlId = id ?? generatedId;
     // Radios are a group navigated with the arrow keys; let focus move on from a disabled one.
     const disabledProps = useAriaDisabled({ isDisabled, allowNavigationKeys: true });
     const { ariaProps, labelId, descriptionId } = useAriaLabelled({
@@ -38,7 +43,7 @@ export const RadioDefault = React.forwardRef<
         <RadioGroupPrimitive.Item
           ref={ref}
           className={cn(styles.focusRing, styles.focusRingSm, radioCircleClasses, className)}
-          id={id}
+          id={controlId}
           {...getCheckedProp(isChecked)}
           {...props}
           {...disabledProps}
@@ -55,7 +60,7 @@ export const RadioDefault = React.forwardRef<
                 !isDisabled && 'cursor-pointer',
                 isDisabled && 'pointer-events-none cursor-not-allowed',
               )}
-              htmlFor={id}
+              htmlFor={controlId}
               id={labelId}
             >
               {label}
@@ -67,7 +72,7 @@ export const RadioDefault = React.forwardRef<
                 !isDisabled && 'cursor-pointer',
                 isDisabled && 'pointer-events-none cursor-not-allowed',
               )}
-              htmlFor={id}
+              htmlFor={controlId}
             >
               <span className="inline-block pt-1 text-sm text-muted-foreground" id={descriptionId}>
                 {description}

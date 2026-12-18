@@ -9,6 +9,8 @@ import { DialogDefault } from '../demos/DialogDefault';
 import sourceCodeDefault from '../demos/DialogDefault.tsx?raw';
 import { DialogInformationalOnly } from '../demos/DialogInformationalOnly';
 import sourceCodeInformationalOnly from '../demos/DialogInformationalOnly.tsx?raw';
+import { DialogLongContent } from '../demos/DialogLongContent';
+import sourceCodeLongContent from '../demos/DialogLongContent.tsx?raw';
 import { DialogWithCombobox } from '../demos/DialogWithCombobox';
 import sourceCodeWithCombobox from '../demos/DialogWithCombobox.tsx?raw';
 import { DialogWithDestructiveAction } from '../demos/DialogWithDestructiveAction';
@@ -70,7 +72,9 @@ export const Playground: Story = {
 
 /**
  * The default dialog with a form layout.
- * Demonstrates a typical dialog with header, content, and footer sections.
+ * Demonstrates a typical dialog with header, content, and footer sections. A click on the
+ * backdrop doesn't close it (`closeOnOutsideClick={false}`), so a stray click can't lose what
+ * the user typed.
  */
 export const Default: Story = {
   render: () => <DialogDefault />,
@@ -85,7 +89,9 @@ export const Default: Story = {
 
 /**
  * A dialog with destructive action.
- * Shows a confirmation dialog with both cancel and destructive actions.
+ * Shows a confirmation dialog with both cancel and destructive actions. It's an alert dialog
+ * (`role="alertdialog"`), so a click on the backdrop doesn't close it: users answer with a button,
+ * Escape or the close button.
  */
 export const WithDestructiveAction: Story = {
   render: () => <DialogWithDestructiveAction />,
@@ -100,7 +106,7 @@ export const WithDestructiveAction: Story = {
 
 /**
  * An informational dialog with no focusable content other than the close button.
- * When opened, focus moves to the close button since it is the only interactable element.
+ * When opened, focus moves to the close button, as in every dialog.
  */
 export const InformationalOnly: Story = {
   render: () => <DialogInformationalOnly />,
@@ -108,6 +114,22 @@ export const InformationalOnly: Story = {
     docs: {
       source: {
         code: sourceCodeInformationalOnly,
+      },
+    },
+  },
+};
+
+/**
+ * A dialog with more content than fits on most screens.
+ * When the dialog is taller than the window, it stops 1rem from the top and bottom and scrolls.
+ * The title, close button and footer buttons scroll with the content.
+ */
+export const LongContent: Story = {
+  render: () => <DialogLongContent />,
+  parameters: {
+    docs: {
+      source: {
+        code: sourceCodeLongContent,
       },
     },
   },

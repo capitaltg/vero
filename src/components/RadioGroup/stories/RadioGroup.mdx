@@ -150,9 +150,6 @@ import * as RadioGroupStories from './RadioGroup.stories';
 - **Show requirements and errors yourself.** `required` only reaches screen reader users, so put
   the requirement in the legend text too, such as "(required)". The group has no error prop: put
   the error text next to the group and link it to the group with `aria-describedby`.
-- **Pass an `id` to `Radio` children.** Without one, clicking a child's label doesn't select it
-  ([#200](https://github.com/capitaltg/vero/issues/200)). Groups built from `options` aren't
-  affected.
 - **Avoid disabled options where you can.** Leave out an option that doesn't apply, or say in its
   `description` why it's unavailable.
 - **Prefer the `default` style where keyboard users need to see focus.** For now, the `tile` and

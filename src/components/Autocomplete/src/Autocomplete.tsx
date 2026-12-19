@@ -196,7 +196,9 @@ function AutocompleteInner<T>(
     requestAnimationFrame(() => triggerRef.current?.focus());
   }, [onChange]);
 
-  const showClear = !isDisabled && Boolean(value || inputValue);
+  // Only a chosen value can be cleared. Text typed in the list's search field belongs to the
+  // list, and choosing an option or clearing resets it.
+  const showClear = !isDisabled && Boolean(value);
   const hasSelection = Boolean(displayItem || value);
 
   // Compose the trigger's accessible name from its associated label (e.g. from

@@ -40,8 +40,6 @@ export const screenReaderNames: ScreenReaderNameCase[] = [
   {
     when: 'In a FormItem with isRequired',
     name: 'Email*',
-    // jsdom adds a space before the asterisk.
-    jsdomName: 'Email *',
     control: 'input',
     example: (
       <FormItem isRequired label="Email">
@@ -54,14 +52,6 @@ export const screenReaderNames: ScreenReaderNameCase[] = [
     name: 'Search',
     control: 'input',
     example: <Input aria-label="Search" type="search" />,
-  },
-  {
-    when: 'With only a placeholder (avoid)',
-    name: 'Email',
-    // jsdom doesn't use the placeholder as a name.
-    jsdomName: '',
-    control: 'input',
-    example: <Input placeholder="Email" />,
   },
   {
     when: 'With no label (avoid)',

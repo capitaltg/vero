@@ -12,11 +12,6 @@ export interface ScreenReaderNameCase {
   /** The control's accessible name, as Chromium computes it. */
   name: string;
   /**
-   * The name jsdom computes, when it differs from Chromium's, such as for a placeholder, which
-   * jsdom ignores. The tests check this instead of `name`, and the table still shows `name`.
-   */
-  jsdomName?: string;
-  /**
    * The control's accessible description, such as a FormItem's hint and error text, read after
    * the name. Leave it out when the control has none.
    */

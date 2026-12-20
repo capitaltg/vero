@@ -68,8 +68,8 @@ table in the Accessibility section:
   `data-component`, such as `'input'`. A component with two controls, such as a field and its
   button, lists both in one table, starting each `when` with the part, such as "Calendar
   button, …".
-- `name` is what Chromium computes. Where jsdom computes something else, such as for a
-  placeholder, which it ignores, also set `jsdomName` with a comment, and the tests check that.
+- `name` is what Chromium computes. The tests run in jsdom, which ignores placeholders as names,
+  so leave out placeholder-only cases.
 - Show them with `<DocsScreenReaderNames rows={screenReaderNames} />` after the "Your responsibility" card.
 - Check them with `describeScreenReaderNames(screenReaderNames)` in the component's tests, so the
   table can't drift from the component.

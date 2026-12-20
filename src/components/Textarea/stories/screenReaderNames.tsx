@@ -44,14 +44,6 @@ export const screenReaderNames: ScreenReaderNameCase[] = [
     example: <Textarea aria-label="Comments" />,
   },
   {
-    when: 'With only a placeholder (avoid)',
-    name: 'Comments',
-    // jsdom doesn't use the placeholder as a name.
-    jsdomName: '',
-    control: 'textarea',
-    example: <Textarea placeholder="Comments" />,
-  },
-  {
     when: 'With no label (avoid)',
     name: '',
     control: 'textarea',

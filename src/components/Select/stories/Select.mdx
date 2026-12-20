@@ -6,11 +6,13 @@ import {
   DocsA11yReview,
   DocsExamples,
   DocsOnThisPage,
+  DocsScreenReaderNames,
   DocsSection,
   DocsSubheading,
   DocsWhenToUse,
   DocsWhenToUseCard,
 } from '../../../stories/docs/DocsLayout';
+import { screenReaderNames } from './screenReaderNames';
 import { Select, SelectRoot, SelectValue } from '../src/Select';
 import { SelectContent } from '../src/SelectContent';
 import { SelectItem } from '../src/SelectItem';
@@ -152,6 +154,8 @@ import * as SelectStories from './Select.stories';
   on your own form, including a screen reader pass.
 
 </DocsA11yCard>
+
+<DocsScreenReaderNames rows={screenReaderNames} />
 
 </DocsA11yCards>
 

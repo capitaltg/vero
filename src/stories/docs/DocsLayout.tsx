@@ -447,29 +447,49 @@ const screenReaderNamesCard = {
 interface DocsScreenReaderNamesProps {
   /**
    * One row per case: what's on the page (`when`), and the accessible name it gives the
-   * control (`name`). Keep each row matched by a test that checks the exact name, so the
-   * table can't drift from the component.
+   * control (`name`). A Description or Value column is added when any row has a `description`
+   * or `value`. Keep each row matched by a test that checks it exactly, so the table can't
+   * drift from the component.
    */
-  rows: { when: ReactNode; name: string }[];
+  rows: { when: ReactNode; name: string; description?: string; value?: string }[];
   /** A sentence above the table, when the default one doesn't fit the component. */
   children?: ReactNode;
 }
 
+/** A quoted cell, or a dash when the row has nothing there. */
+const QuotedCell = ({ text }: { text?: string }) => (
+  <td className="py-2 pr-4 align-top last:pr-0">
+    {text ? (
+      <>&ldquo;{text}&rdquo;</>
+    ) : (
+      <>
+        <span aria-hidden="true">&mdash;</span>
+        <span className="sr-only">None</span>
+      </>
+    )}
+  </td>
+);
+
 /**
  * A card in DocsA11yCards with a table of the names a control is given in common cases, such
  * as "Start date March 14, 2024" in a FormItem. Readers can check their own markup against
- * it, and it shows what a label, `aria-label` or no label at all does to the name. The
- * table scrolls sideways inside the card on narrow screens.
+ * it, and it shows what a label, `aria-label` or no label at all does to the name. When rows
+ * have them, it also shows the description, such as hint text, and the value read. The table
+ * scrolls sideways inside the card on narrow screens.
  */
 export const DocsScreenReaderNames = ({ rows, children }: DocsScreenReaderNamesProps) => {
   const headingId = useHeadingId(screenReaderNamesCard.id);
+  const hasValue = rows.some(row => row.value !== undefined);
+  const hasDescription = rows.some(row => row.description !== undefined);
 
   return (
     <DocsCard config={screenReaderNamesCard}>
       {children ?? (
         <p>
-          The name screen readers read when focus reaches the control, as Chromium computes it. They
-          then say its role and state, such as &ldquo;button, collapsed&rdquo;, each in its own
+          What screen readers read when focus reaches the control, as Chromium computes it: its name
+          {hasValue ? ', then its value' : ''}
+          {hasDescription ? ', and its description, such as hint text, after a pause' : ''}. They
+          also say its role and state, such as &ldquo;button, collapsed&rdquo;, each in its own
           words.
         </p>
       )}
@@ -483,16 +503,28 @@ export const DocsScreenReaderNames = ({ rows, children }: DocsScreenReaderNamesP
               <th className="py-2 pr-4 font-bold" scope="col">
                 When
               </th>
-              <th className="py-2 font-bold" scope="col">
+              <th className="py-2 pr-4 font-bold last:pr-0" scope="col">
                 Name read
               </th>
+              {hasValue ? (
+                <th className="py-2 pr-4 font-bold last:pr-0" scope="col">
+                  Value read
+                </th>
+              ) : null}
+              {hasDescription ? (
+                <th className="py-2 font-bold" scope="col">
+                  Description read
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ when, name }, index) => (
+            {rows.map(({ when, name, value, description }, index) => (
               <tr key={index} className="border-b border-gray-200 last:border-b-0">
                 <td className="py-2 pr-4 align-top">{when}</td>
-                <td className="py-2 align-top">&ldquo;{name}&rdquo;</td>
+                <QuotedCell text={name} />
+                {hasValue ? <QuotedCell text={value} /> : null}
+                {hasDescription ? <QuotedCell text={description} /> : null}
               </tr>
             ))}
           </tbody>

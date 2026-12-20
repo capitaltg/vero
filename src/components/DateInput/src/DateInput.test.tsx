@@ -10,6 +10,8 @@ import { DateInputFormats } from '../demos/DateInputFormats';
 import { DateInputWithValidation } from '../demos/DateInputWithValidation';
 import type { DateInputChangeDetails, DateInputProps } from '../types';
 import { DateInput } from './DateInput';
+import { describeScreenReaderNames } from '@/test/screenReaderNames';
+import { screenReaderNames } from '../stories/screenReaderNames';
 
 const setup = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
@@ -381,4 +383,6 @@ describe('DateInput', () => {
       expect(screen.getByRole('textbox', { name: 'With dots' })).toHaveValue('14.03.2024');
     });
   });
+
+  describeScreenReaderNames(screenReaderNames);
 });

@@ -51,7 +51,8 @@ export interface DataTableColumnMeta<TData = any> {
   /**
    * Label shown above this column's cells when the table is stacked (card)
    * mode. Defaults to the column's header text when it is a plain string,
-   * otherwise the column id.
+   * otherwise the column id. When the header is JSX, set this to its text: sort
+   * announcements use it too.
    */
   stackedLabel?: string;
   /**
@@ -346,7 +347,7 @@ export interface DataTableBaseProps<TData> extends TableStyleProps {
   /**
    * Turns on column sorting. Each header becomes a button that cycles through
    * ascending, descending and unsorted; text columns start ascending and number
-   * columns descending. A column opts out with `enableSorting: false`. With
+   * columns descending. One column sorts at a time. A column opts out with `enableSorting: false`. With
    * `groups`, rows are sorted within each group.
    * @default false
    */

@@ -77,7 +77,7 @@ import * as DataTableStories from './DataTable.stories';
   `cell` renderer, such as currency or dates.
 - **Type your columns** as `DataTableColumnDef<T>[]` to get autocomplete and checking on `meta`.
 - **Sort when the order matters to people**, such as by name or amount, with `enableSorting`.
-  Give sortable columns plain-text headers. Start with a useful order using `initialSorting`.
+  Start with a useful order using `initialSorting`.
 - **Choose a narrow-screen plan.** Keep the default horizontal scroll for wide numeric tables,
   and use `responsive="stack"` for directories and record-style data. Don't stack a table people
   need to sort: the header row and its sort buttons are hidden while it's stacked.
@@ -128,7 +128,8 @@ import * as DataTableStories from './DataTable.stories';
 - **Sortable headers are buttons.** Each is a `<button>` inside the `<th>`, named by the header
   text; the arrow icons are hidden from screen readers. The `<th>` carries `aria-sort`
   (`ascending`, `descending` or `none`), and each change is announced through a polite live
-  region, such as "Sorted by Role, ascending". The initial sort isn't announced on load.
+  region, such as "Sorted by Role, ascending". The initial sort isn't announced on load. One
+  column sorts at a time, so only one header reports a sort.
 - **Keyboard:** Tab reaches each sort button, and Enter or Space changes the sort.
 - **Focus is visible** on the sort buttons: a 3px ring outside a 3px white gap, 3.2:1 against the
   gap, and a system-colored outline in forced colors.
@@ -147,12 +148,8 @@ import * as DataTableStories from './DataTable.stories';
   it. Otherwise pass a `caption`, with `showCaption` if nothing else on the page titles the table.
   If the caption isn't plain text (JSX), also pass `aria-label` to name the scroll region.
 - **Mark one row header column** with `meta.isRowHeader` when a column identifies the row.
-- **Use plain-text headers on sortable columns.** When a header is JSX, the sort announcement
-  uses the column's id instead of its label
-  ([#209](https://github.com/capitaltg/vero/issues/209)).
-- **Expect single-column sorting.** Holding Shift while sorting adds a second sort column, but
-  only the first is announced and both headers report a sort state
-  ([#208](https://github.com/capitaltg/vero/issues/208)).
+- **Name sortable columns in plain text.** When a header is JSX, set `meta.stackedLabel` to its
+  text, so sort announcements use it. Without it, they use the column's id.
 - **Include the group in stacked labels.** With grouped columns, a card shows only the leaf
   header, so set `meta.stackedLabel` to include the group, such as "Q1 revenue".
 - **Show empty values in words for screen readers.** Use visually hidden text, as in the Empty

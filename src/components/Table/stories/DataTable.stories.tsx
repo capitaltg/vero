@@ -223,8 +223,7 @@ export const StickyHeader: Story = {
  * `rowClassName` adds classes to the body rows, after Vero's own: a string for every row, or
  * a function that gets the row's data and its index in `data`, as here, where it shades
  * everyone in Hampton. The classes follow the row when it's sorted. Don't rely on color alone: show the reason in a
- * column too, as Location does here. Cell backgrounds paint over the row's, so avoid pairing
- * a row background with `striped`, which hides it on every other row.
+ * column too, as Location does here. A row background replaces the row's `striped` tint.
  */
 export const RowClasses: Story = {
   render: () => <DataTableRowClasses />,

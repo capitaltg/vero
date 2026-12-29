@@ -187,9 +187,9 @@ describe('Table (primitives)', () => {
       );
       const row = screen.getByText('Engineering').parentElement;
       expect(row).not.toHaveClass('vero-table-row', 'max-md:border-b-4');
-      expect(screen.getByRole('cell', { name: /Ada/ })).toHaveClass(
-        'md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200',
-      );
+      const stripe = 'md:[tr:where(&:nth-child(even_of_.vero-table-row))]:bg-base-200';
+      expect(row).not.toHaveClass(stripe);
+      expect(screen.getByRole('cell', { name: /Ada/ }).parentElement).toHaveClass(stripe);
     });
   });
 
@@ -487,12 +487,14 @@ describe('Table (primitives)', () => {
       expect(header).not.toHaveClass('text-left');
     });
 
-    it('stripes body cells, only above the breakpoint when stacked', () => {
+    it('stripes body rows, only above the breakpoint when stacked', () => {
       const { rerender } = renderTable({ striped: true });
-      expect(screen.getByRole('cell', { name: /Engineer/ })).toHaveClass(
-        '[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200',
-        'dark:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted',
+      expect(screen.getByRole('cell', { name: /Engineer/ }).parentElement).toHaveClass(
+        '[tr:where(&:nth-child(even_of_.vero-table-row))]:bg-base-200',
+        '[tr:where(.dark_&:nth-child(even_of_.vero-table-row))]:bg-muted',
       );
+      const headerRow = screen.getByRole('columnheader', { name: 'Role' }).parentElement;
+      expect(headerRow?.className).not.toContain('bg-base-200');
 
       rerender(
         <Table striped aria-label="Employees" responsive="stack">
@@ -503,9 +505,9 @@ describe('Table (primitives)', () => {
           </TableBody>
         </Table>,
       );
-      const cell = screen.getByRole('cell', { name: /Engineer/ });
-      expect(cell).toHaveClass('md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200');
-      expect(cell).not.toHaveClass('[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200');
+      const row = screen.getByRole('cell', { name: /Engineer/ }).parentElement;
+      expect(row).toHaveClass('md:[tr:where(&:nth-child(even_of_.vero-table-row))]:bg-base-200');
+      expect(row).not.toHaveClass('[tr:where(&:nth-child(even_of_.vero-table-row))]:bg-base-200');
     });
 
     it("does not pass a table's settings to a table nested inside it", () => {

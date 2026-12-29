@@ -103,18 +103,16 @@ const TableSectionContext = React.createContext<TableSection | null>(null);
  * the stacked label element when the table is stacked and the cell has one.
  */
 function useCellStyles(kind: 'th' | 'td', label: React.ReactNode) {
-  const { borders, striped, density, stickyHeader, stack, stackedStyle } = useContext(TableContext);
+  const { borders, density, stickyHeader, stack, stackedStyle } = useContext(TableContext);
   const section = useContext(TableSectionContext);
 
   const stacked = stack && section === 'body' ? stack : null;
   const headings = stackedStyle === 'headers';
   const hasLabel = stacked != null && label != null;
-  const stripe = striped && section === 'body' ? (stacked?.stripe ?? tableStripeClass) : undefined;
 
   return {
     className: cn(
       tableCellVariants({ kind, section, borders, density, stickyHeader }),
-      stripe,
       stacked && [
         stacked.cell,
         borders !== 'all' && stacked.sidelessCell,
@@ -337,8 +335,14 @@ TableFooter.displayName = 'TableFooter';
  */
 const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
   ({ className, ...props }, ref) => {
+    const { striped } = useContext(TableContext);
+    const section = useContext(TableSectionContext);
     const stacked = useStackClasses('body');
-    return <tr ref={ref} className={cn('vero-table-row', stacked?.row, className)} {...props} />;
+    const stripe =
+      striped && section === 'body' ? (stacked?.stripe ?? tableStripeClass) : undefined;
+    return (
+      <tr ref={ref} className={cn('vero-table-row', stripe, stacked?.row, className)} {...props} />
+    );
   },
 );
 TableRow.displayName = 'TableRow';

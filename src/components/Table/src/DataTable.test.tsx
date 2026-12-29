@@ -205,6 +205,40 @@ describe('DataTable', () => {
       expect(highlighted()).toEqual(['Mary Jackson', 'Katherine Johnson']);
     });
 
+    it("passes the row's index in the data, which sorting doesn't change", async () => {
+      const user = userEvent.setup();
+      render(
+        <DataTable
+          enableSorting
+          caption="Team roster"
+          columns={personColumns}
+          data={people}
+          rowClassName={(_person, index) => (index === 0 ? 'bg-muted' : undefined)}
+        />,
+      );
+      expect(highlighted()).toEqual(['Ada Lovelace']);
+
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      expect(screen.getAllByRole('rowheader').at(-1)).toHaveTextContent('Ada Lovelace');
+      expect(highlighted()).toEqual(['Ada Lovelace']);
+    });
+
+    it('counts the index across groups', () => {
+      render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groups={departmentGroups}
+          renderGroupHeading={group => group.groupId}
+          rowClassName={(_person, index) => (index === 3 ? 'bg-muted' : undefined)}
+        />,
+      );
+      // The first group has three rows, so index 3 is the second group's first.
+      expect(highlighted()).toEqual(['Alan Turing']);
+    });
+
     it('styles rows in groups, but not the group headings', () => {
       const { container } = render(
         <DataTable

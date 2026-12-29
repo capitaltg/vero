@@ -211,7 +211,9 @@ function DataTableInner<TData, TGroup>(
     return (
       <TableRow
         key={row.id}
-        className={typeof rowClassName === 'function' ? rowClassName(row.original) : rowClassName}
+        className={
+          typeof rowClassName === 'function' ? rowClassName(row.original, row.index) : rowClassName
+        }
       >
         {cells.map((cell, index) => {
           const meta = getMeta(cell.column);

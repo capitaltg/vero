@@ -29,11 +29,14 @@ import type {
  *
  * ```ts
  * declare module '@tanstack/react-table' {
- *   interface ColumnMeta<TData extends RowData, TValue> extends DataTableColumnMeta {}
+ *   interface ColumnMeta<TData extends RowData, TValue> extends DataTableColumnMeta<TData> {}
  * }
  * ```
  */
-export interface DataTableColumnMeta {
+// `any` by default, so `DataTableColumnMeta` without a row type accepts any
+// column's `cellClassName` function.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface DataTableColumnMeta<TData = any> {
   /**
    * When true, this column's cells render as `<th scope="row">` instead of
    * `<td>`, making them row headers for assistive technology. Designate
@@ -58,9 +61,12 @@ export interface DataTableColumnMeta {
   headerClassName?: string;
   /**
    * Classes for each of this column's body cells, merged after Vero's own (so
-   * they win where two conflict). Applies to row headers too.
+   * they win where two conflict). Applies to row headers too. Pass a function to
+   * style cells by their row's data, e.g.
+   * `person => (person.balance < 0 ? 'text-destructive' : undefined)`. Its
+   * `index` is the row's position in `data`, as in `rowClassName`.
    */
-  cellClassName?: string;
+  cellClassName?: string | ((row: TData, index: number) => string | undefined);
 }
 
 /**
@@ -90,7 +96,8 @@ type WithDataTableMeta<TDef, TData extends RowData, TValue> = TDef extends unkno
   ? Omit<TDef, 'meta' | 'columns'> & {
       // Vero's options win over same-named fields an app adds to `ColumnMeta`,
       // while the app's other fields stay available.
-      meta?: Omit<ColumnMeta<TData, TValue>, keyof DataTableColumnMeta> & DataTableColumnMeta;
+      meta?: Omit<ColumnMeta<TData, TValue>, keyof DataTableColumnMeta> &
+        DataTableColumnMeta<TData>;
     } & (TDef extends { columns?: unknown }
         ? // `any`, as TanStack's own group columns use: each child has its own
           // value type, and `unknown` would reject them.
@@ -429,9 +436,9 @@ interface DataTableGroupedProps<TData, TGroup> {
   /**
    * Renders the content of a group's heading row. Any content works; it fills
    * a `<th scope="rowgroup">` that spans every column and heads the group's
-   * rows for assistive technology.
+   * rows for assistive technology. `index` is the group's position in `groups`.
    */
-  renderGroupHeading: (group: TGroup) => ReactNode;
+  renderGroupHeading: (group: TGroup, index: number) => ReactNode;
   /**
    * Classes for each group's heading cell, merged after Vero's own (so they win
    * where two conflict). The cell spans every column, so a background fills the

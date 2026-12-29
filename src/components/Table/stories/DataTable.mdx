@@ -206,7 +206,7 @@ import type { DataTableColumnMeta } from '@capitaltg/vero';
 import type { RowData } from '@tanstack/react-table';
 
 declare module '@tanstack/react-table' {
-  interface ColumnMeta<TData extends RowData, TValue> extends DataTableColumnMeta {}
+  interface ColumnMeta<TData extends RowData, TValue> extends DataTableColumnMeta<TData> {}
 }
 ```
 

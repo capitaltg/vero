@@ -317,6 +317,19 @@ describe('DataTable', () => {
       expect(headings(container)).toHaveLength(3);
     });
 
+    it("passes the group's index to renderGroupHeading", () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groups={departmentGroups}
+          renderGroupHeading={(group, index) => `${index + 1}. ${group.groupId}`}
+        />,
+      );
+      expect(headings(container).map(h => h.textContent)).toEqual(['1. 101', '2. 102', '3. 103']);
+    });
+
     it('sorts rows within their groups, keeping the groups in order', async () => {
       const user = userEvent.setup();
       const { container } = render(<DataTableRowGroups />);
@@ -657,6 +670,39 @@ describe('DataTable', () => {
         'text-right',
       );
       expect(screen.getByRole('columnheader', { name: 'Salary' })).not.toHaveClass('text-primary');
+    });
+
+    it("calls a cellClassName function with the row's data and index", () => {
+      render(<DataTableColumnClasses />);
+      expect(screen.getByRole('cell', { name: '$139,000' })).not.toHaveClass('text-primary');
+
+      const columns: DataTableColumnDef<Person>[] = [
+        {
+          accessorKey: 'name',
+          header: 'Name',
+          meta: {
+            isRowHeader: true,
+            cellClassName: (person, index) => `${person.location.toLowerCase()}-${index}`,
+          },
+        },
+      ];
+      render(<DataTable caption="Names" columns={columns} data={people.slice(0, 2)} />);
+      const names = within(screen.getByRole('table', { name: 'Names' }));
+      expect(names.getByRole('rowheader', { name: 'Ada Lovelace' })).toHaveClass('london-0');
+      expect(names.getByRole('rowheader', { name: 'Alan Turing' })).toHaveClass('manchester-1');
+      expect(names.getByRole('columnheader', { name: 'Name' })).not.toHaveClass('london-0');
+    });
+
+    it("type-checks a cellClassName function against the column's row type", () => {
+      const columns: DataTableColumnDef<Person>[] = [
+        {
+          accessorKey: 'name',
+          header: 'Name',
+          // @ts-expect-error -- Person has no `nickname`
+          meta: { cellClassName: person => person.nickname },
+        },
+      ];
+      expect(columns).toHaveLength(1);
     });
 
     it("applies a group column's headerClassName to the group header", () => {

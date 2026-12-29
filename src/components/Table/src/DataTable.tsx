@@ -41,8 +41,8 @@ const alignJustify = {
  * (empty, unless an app augments it) `ColumnMeta`; `columns` is typed as
  * `DataTableColumnDef[]`, so reading it as our options is safe.
  */
-function getMeta<TData>(column: Column<TData, unknown>): DataTableColumnMeta | undefined {
-  return column.columnDef.meta as DataTableColumnMeta | undefined;
+function getMeta<TData>(column: Column<TData, unknown>): DataTableColumnMeta<TData> | undefined {
+  return column.columnDef.meta as DataTableColumnMeta<TData> | undefined;
 }
 
 /** Best-effort human label for a column (its string header, else its id). */
@@ -220,6 +220,10 @@ function DataTableInner<TData, TGroup>(
           const meta = getMeta(cell.column);
           const isRowHeader = meta?.isRowHeader;
           const align = meta?.align ?? 'left';
+          const cellClassName =
+            typeof meta?.cellClassName === 'function'
+              ? meta.cellClassName(row.original, row.index)
+              : meta?.cellClassName;
           const content = flexRender(cell.column.columnDef.cell, cell.getContext());
 
           // Each cell takes its column's label; the primitives only
@@ -240,7 +244,7 @@ function DataTableInner<TData, TGroup>(
           return isRowHeader ? (
             <TableHead
               key={cell.id}
-              className={cn(alignClass[align], meta?.cellClassName)}
+              className={cn(alignClass[align], cellClassName)}
               headers={headers}
               id={ownId}
               label={label}
@@ -251,7 +255,7 @@ function DataTableInner<TData, TGroup>(
           ) : (
             <TableCell
               key={cell.id}
-              className={cn(alignClass[align], meta?.cellClassName)}
+              className={cn(alignClass[align], cellClassName)}
               headers={headers}
               label={label}
             >
@@ -369,7 +373,7 @@ function DataTableInner<TData, TGroup>(
                   colSpan={leafColumnCount}
                   id={groupHeaderId}
                 >
-                  {renderGroupHeading(group)}
+                  {renderGroupHeading(group, index)}
                 </TableRowGroupHeader>
                 {groupedRows[index].map(row => renderRow(row, groupHeaderId))}
               </TableBody>

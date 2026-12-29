@@ -144,7 +144,7 @@ export const tableCellVariants = cva('', {
 });
 
 /**
- * Tints every other body row's cells for `striped` tables. Rows are
+ * Tints every other body row for `striped` tables. Rows are
  * counted with `nth-child(even of .vero-table-row)`, so a group's heading row
  * ({@link tableRowGroupHeaderVariants}) doesn't shift the stripes, and each group
  * starts unstriped.
@@ -152,9 +152,12 @@ export const tableCellVariants = cva('', {
  * The tint is `base-200`, the same light gray as USWDS's stripe
  * (`base-lightest`). The base colors don't change in dark mode, so `.dark`
  * uses `muted` instead.
+ *
+ * The tint sits on the `<tr>`, inside `:where()`, so it's weaker than any class:
+ * a background on the row or on one of its cells shows instead of the stripe.
  */
-export const tableStripeClass = tw`[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
-dark:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`;
+export const tableStripeClass = tw`[tr:where(&:nth-child(even_of_.vero-table-row))]:bg-base-200
+[tr:where(.dark_&:nth-child(even_of_.vero-table-row))]:bg-muted`;
 
 /**
  * A group heading's own styling, on top of the body `<th>` classes from
@@ -184,7 +187,7 @@ export interface TableStackClasses {
   /** Every body cell (`<td>` and row-header `<th>`). */
   cell: string;
   /**
-   * The `striped` tint, scoped to at and above the breakpoint so a card never
+   * The `striped` tint for a body `<tr>`, scoped to at and above the breakpoint so a card never
    * carries a stripe — and so there is nothing for the card heading to undo.
    */
   stripe: string;
@@ -222,8 +225,8 @@ export interface TableStackClasses {
  *
  * 1. `thead` is hidden — each cell carries its own label instead.
  * 2. Each row becomes a card, separated by a heavy bottom rule on the `<tr>`.
- * 3. Cells become full-width blocks; their bottom grid line and any stripe are
- *    dropped so the remaining side borders read as the card's edges. (Forcing
+ * 3. Cells become full-width blocks; their bottom grid line and the row's stripe
+ *    are dropped so the remaining side borders read as the card's edges. (Forcing
  *    `text-left` is ours, not USWDS's: a right-aligned value reads as detached
  *    from the label sitting above it.)
  * 4. The seam between cards: the first cell of a row loses its top rule, and
@@ -249,8 +252,8 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     cell: tw`max-sm:block max-sm:w-full max-sm:border-b-0 max-sm:text-left max-sm:first:border-t-0
     max-sm:[tr:first-child>&]:first:border-t-4 max-sm:[tr:first-child>&]:first:border-t-primary-400
     dark:max-sm:[tr:first-child>&]:first:border-t-primary-300`,
-    stripe: tw`sm:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
-    dark:sm:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
+    stripe: tw`sm:[tr:where(&:nth-child(even_of_.vero-table-row))]:bg-base-200
+    sm:[tr:where(.dark_&:nth-child(even_of_.vero-table-row))]:bg-muted`,
     labelledCell: tw`max-sm:pb-3`,
     label: tw`hidden pb-1 font-bold max-sm:block`,
     headingCell: tw`max-sm:first:px-4 max-sm:first:py-3 max-sm:first:text-lg max-sm:first:font-bold`,
@@ -266,8 +269,8 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     cell: tw`max-md:block max-md:w-full max-md:border-b-0 max-md:text-left max-md:first:border-t-0
     max-md:[tr:first-child>&]:first:border-t-4 max-md:[tr:first-child>&]:first:border-t-primary-400
     dark:max-md:[tr:first-child>&]:first:border-t-primary-300`,
-    stripe: tw`md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
-    dark:md:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
+    stripe: tw`md:[tr:where(&:nth-child(even_of_.vero-table-row))]:bg-base-200
+    md:[tr:where(.dark_&:nth-child(even_of_.vero-table-row))]:bg-muted`,
     labelledCell: tw`max-md:pb-3`,
     label: tw`hidden pb-1 font-bold max-md:block`,
     headingCell: tw`max-md:first:px-4 max-md:first:py-3 max-md:first:text-lg max-md:first:font-bold`,
@@ -283,8 +286,8 @@ export const tableStackClasses: Record<TableStackBreakpoint, TableStackClasses> 
     cell: tw`max-lg:block max-lg:w-full max-lg:border-b-0 max-lg:text-left max-lg:first:border-t-0
     max-lg:[tr:first-child>&]:first:border-t-4 max-lg:[tr:first-child>&]:first:border-t-primary-400
     dark:max-lg:[tr:first-child>&]:first:border-t-primary-300`,
-    stripe: tw`lg:[tr:nth-child(even_of_.vero-table-row)>&]:bg-base-200
-    dark:lg:[tr:nth-child(even_of_.vero-table-row)>&]:bg-muted`,
+    stripe: tw`lg:[tr:where(&:nth-child(even_of_.vero-table-row))]:bg-base-200
+    lg:[tr:where(.dark_&:nth-child(even_of_.vero-table-row))]:bg-muted`,
     labelledCell: tw`max-lg:pb-3`,
     label: tw`hidden pb-1 font-bold max-lg:block`,
     headingCell: tw`max-lg:first:px-4 max-lg:first:py-3 max-lg:first:text-lg max-lg:first:font-bold`,

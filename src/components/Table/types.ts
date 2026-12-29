@@ -393,8 +393,8 @@ export interface DataTableBaseProps<TData> extends TableStyleProps {
    * the row's position in `data`, like `row.index` in a column's `cell`: it
    * doesn't change when the table is sorted, and with `groups` it counts rows
    * across all groups in order. Header, group
-   * heading, empty-state and footer rows don't get them. Cell backgrounds paint
-   * over the row's, so `striped` hides a row background on every other row.
+   * heading, empty-state and footer rows don't get them. A row
+   * background replaces the row's `striped` tint.
    */
   rowClassName?: string | ((row: TData, index: number) => string | undefined);
   /** Additional class names for the `<table>` element. */

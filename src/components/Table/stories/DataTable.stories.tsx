@@ -13,6 +13,8 @@ import { DataTableRowGroups } from '../demos/DataTableRowGroups';
 import sourceRowGroups from '../demos/DataTableRowGroups.tsx?raw';
 import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
 import sourceRowGroupsStacked from '../demos/DataTableRowGroupsStacked.tsx?raw';
+import { DataTableRowClasses } from '../demos/DataTableRowClasses';
+import sourceRowClasses from '../demos/DataTableRowClasses.tsx?raw';
 import { DataTableScrollable } from '../demos/DataTableScrollable';
 import sourceScrollable from '../demos/DataTableScrollable.tsx?raw';
 import { DataTableSortable } from '../demos/DataTableSortable';
@@ -213,6 +215,18 @@ export const StackedHeaders: Story = {
 export const StickyHeader: Story = {
   render: () => <DataTableStickyHeader />,
   parameters: withSource(sourceStickyHeader),
+};
+
+/**
+ * `rowClassName` adds classes to the body rows, after Vero's own: a string for every row, or
+ * a function that gets the row's data, as here, where it shades everyone in Hampton. The
+ * classes follow the row when it's sorted. Don't rely on color alone: show the reason in a
+ * column too, as Location does here. Cell backgrounds paint over the row's, so avoid pairing
+ * a row background with `striped`, which hides it on every other row.
+ */
+export const RowClasses: Story = {
+  render: () => <DataTableRowClasses />,
+  parameters: withSource(sourceRowClasses),
 };
 
 /**

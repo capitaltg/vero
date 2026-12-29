@@ -8,7 +8,7 @@ import { UseAriaDisabledOptions, UseAriaDisabledReturn } from './types';
  *   - Keeps elements focusable via keyboard (Tab navigation)
  *   - Prevents mouse and touch interactions when disabled
  *   - Uses aria-disabled for screen reader compatibility
- *   - Blocks text input, clipboard operations, and drag/drop when disabled
+ *   - Blocks text input, cut, paste and drag/drop when disabled
  *   - Allows focus events to maintain keyboard navigation accessibility
  *   - With `allowNavigationKeys`, lets the arrow keys, Home and End through, so focus can
  *     move on from a disabled radio or tab
@@ -21,6 +21,7 @@ const NAVIGATION_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRigh
 export function useAriaDisabled({
   isDisabled = false,
   allowNavigationKeys = false,
+  isTextField = false,
 }: UseAriaDisabledOptions = {}): UseAriaDisabledReturn {
   const handleMouseEvent = useCallback(
     (evt: React.MouseEvent) => {
@@ -63,15 +64,19 @@ export function useAriaDisabled({
         if (evt.key === 'Escape') {
           return;
         }
-        // In a group navigated with the arrow keys (radios, tabs), let focus move on
-        if (allowNavigationKeys && NAVIGATION_KEYS.has(evt.key)) {
+        // Move focus in a radio/tab group or the caret in a text field.
+        if ((allowNavigationKeys || isTextField) && NAVIGATION_KEYS.has(evt.key)) {
           return;
+        }
+        if (isTextField) {
+          if (evt.key === 'PageUp' || evt.key === 'PageDown') return;
+          if ((evt.ctrlKey || evt.metaKey) && ['a', 'c'].includes(evt.key.toLowerCase())) return;
         }
         evt.preventDefault();
         evt.stopPropagation();
       }
     },
-    [isDisabled, allowNavigationKeys],
+    [isDisabled, allowNavigationKeys, isTextField],
   );
 
   const handleFormEvent = useCallback(
@@ -145,7 +150,7 @@ export function useAriaDisabled({
     // onChange: handleChangeEvent,
 
     // clipboard events
-    onCopy: handleClipboardEvent,
+    ...(!isTextField && { onCopy: handleClipboardEvent }),
     onCut: handleClipboardEvent,
     onPaste: handleClipboardEvent,
 

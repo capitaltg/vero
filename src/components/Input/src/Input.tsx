@@ -1,8 +1,12 @@
+import { useDisabledInput } from '@/components/internal/useDisabledInput';
 import { useAriaDisabled } from '@/hooks';
 import { styles } from '@/lib/styles';
 import { cn } from '@/lib/utils';
+import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import * as React from 'react';
 import { InputProps } from '../types';
+
+const TEXT_TYPES = new Set(['text', 'search', 'tel', 'url', 'email', 'password']);
 
 /**
  * A single-line text field: a styled `<input>` that takes the usual input attributes. It
@@ -11,7 +15,13 @@ import { InputProps } from '../types';
  */
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, transform = 'none', isDisabled = false, onChange, ...props }, ref) => {
-    const disabledProps = useAriaDisabled({ isDisabled });
+    const inputRef = React.useRef<HTMLInputElement>(null);
+    const composedRef = useComposedRefs(ref, inputRef);
+    useDisabledInput(inputRef, isDisabled);
+    const disabledProps = useAriaDisabled({
+      isDisabled,
+      isTextField: TEXT_TYPES.has(type?.toLowerCase() || 'text'),
+    });
 
     const handleChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
       let value = evt.target.value;
@@ -43,7 +53,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <input
-        ref={ref}
+        ref={composedRef}
         className={cn('vero-input', styles.input, className)}
         type={type}
         onChange={handleChange}

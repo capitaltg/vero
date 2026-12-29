@@ -133,8 +133,8 @@ import * as TextareaStories from './Textarea.stories';
 - **Announce a character count politely**, if you add one: put it in an `aria-live="polite"`
   region that updates after a pause in typing, not on every keystroke, and link it with
   `aria-describedby`.
-- **Prefer `readOnly` to `isDisabled`** when users need to review or copy the text: a disabled
-  textarea blocks the arrow keys and copying. Say why a field is disabled, in its hint text.
+- **Explain why a field is disabled** in its hint text. Users can still move through a disabled
+  textarea with the keyboard, select text and copy it.
 - **Check border contrast if you use the light or dark theme.** There the border is below the 3:1
   WCAG requires ([#125](https://github.com/capitaltg/vero/issues/125)).
 - **Test it in your page.** Run the

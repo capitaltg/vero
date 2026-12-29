@@ -1,6 +1,8 @@
+import { useDisabledInput } from '@/components/internal/useDisabledInput';
 import { useAriaDisabled } from '@/hooks';
 import { styles } from '@/lib/styles';
 import { cn } from '@/lib/utils';
+import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import React, { useEffect, useRef } from 'react';
 import { TextareaProps } from '../types';
 
@@ -12,7 +14,9 @@ import { TextareaProps } from '../types';
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, isDisabled = false, isGrowable = false, ...props }, ref) => {
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-    const disabledProps = useAriaDisabled({ isDisabled });
+    const composedRef = useComposedRefs(ref, textareaRef);
+    useDisabledInput(textareaRef, isDisabled);
+    const disabledProps = useAriaDisabled({ isDisabled, isTextField: true });
 
     /**
      * TODO: remove this once CSS `field-sizing: content` becomes ratified
@@ -36,15 +40,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 
     return (
       <textarea
-        ref={el => {
-          // Handle both refs
-          if (typeof ref === 'function') {
-            ref(el);
-          } else if (ref) {
-            ref.current = el;
-          }
-          textareaRef.current = el;
-        }}
+        ref={composedRef}
         className={cn(
           'vero-textarea',
           styles.input,

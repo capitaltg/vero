@@ -402,6 +402,24 @@ describe('DataTable', () => {
       ]);
     });
 
+    it("passes the group's index to a groupHeadingClassName function", () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groupHeadingClassName={(_group, index) => (index === 0 ? 'bg-muted' : undefined)}
+          groups={departmentGroups}
+          renderGroupHeading={group => group.groupId}
+        />,
+      );
+      expect(headings(container).map(h => h.classList.contains('bg-muted'))).toEqual([
+        true,
+        false,
+        false,
+      ]);
+    });
+
     it('rejects data and groups together', () => {
       render(
         // @ts-expect-error -- pass either `data` or `groups`, not both

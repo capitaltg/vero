@@ -363,7 +363,7 @@ function DataTableInner<TData, TGroup>(
                 <TableRowGroupHeader
                   className={
                     typeof groupHeadingClassName === 'function'
-                      ? groupHeadingClassName(group)
+                      ? groupHeadingClassName(group, index)
                       : groupHeadingClassName
                   }
                   colSpan={leafColumnCount}

@@ -246,7 +246,8 @@ export const ColumnClasses: Story = {
  * `groupHeadingClassName` adds classes to each group's heading cell, after Vero's own. The
  * cell spans every column, so a background fills the whole row, which styling the content of
  * `renderGroupHeading` can't do. Pass a function to style groups individually, such as
- * `group => (group.groupId === 101 ? 'bg-muted' : undefined)`.
+ * `group => (group.groupId === 101 ? 'bg-muted' : undefined)`. It also gets the group's index
+ * in `groups`.
  */
 export const GroupHeadingClasses: Story = {
   render: () => <DataTableGroupHeadingClasses />,

@@ -233,8 +233,9 @@ export const RowClasses: Story = {
 /**
  * `meta.headerClassName` and `meta.cellClassName` add classes to a column's header and body
  * cells, after Vero's own. They style the cell itself, so a background fills it edge to
- * edge, which styling the `header` or `cell` content can't do. Here they shade the name
- * column and color the salary column.
+ * edge, which styling the `header` or `cell` content can't do. `cellClassName` also
+ * takes a function that gets the row's data and its index in `data`. Here they shade the name
+ * column and color salaries over $140,000.
  */
 export const ColumnClasses: Story = {
   render: () => <DataTableColumnClasses />,

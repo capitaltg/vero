@@ -398,6 +398,7 @@ interface DataTableFlatProps<TData> {
   getGroupRows?: never;
   getGroupId?: never;
   renderGroupHeading?: never;
+  groupHeadingClassName?: never;
 }
 
 /**
@@ -420,6 +421,13 @@ interface DataTableGroupedProps<TData, TGroup> {
    * rows for assistive technology.
    */
   renderGroupHeading: (group: TGroup) => ReactNode;
+  /**
+   * Classes for each group's heading cell, merged after Vero's own (so they win
+   * where two conflict). The cell spans every column, so a background fills the
+   * whole row. Pass a function to style groups individually, e.g.
+   * `group => (group.isUrgent ? 'bg-muted' : undefined)`.
+   */
+  groupHeadingClassName?: string | ((group: TGroup) => string | undefined);
   /**
    * Returns a stable key for a group, e.g. `group => String(group.groupId)`.
    * Defaults to the group's position.

@@ -9,6 +9,8 @@ import { DataTableEmpty } from '../demos/DataTableEmpty';
 import sourceEmpty from '../demos/DataTableEmpty.tsx?raw';
 import { DataTableEmptyValues } from '../demos/DataTableEmptyValues';
 import sourceEmptyValues from '../demos/DataTableEmptyValues.tsx?raw';
+import { DataTableGroupHeadingClasses } from '../demos/DataTableGroupHeadingClasses';
+import sourceGroupHeadingClasses from '../demos/DataTableGroupHeadingClasses.tsx?raw';
 import { DataTableRowGroups } from '../demos/DataTableRowGroups';
 import sourceRowGroups from '../demos/DataTableRowGroups.tsx?raw';
 import { DataTableRowGroupsStacked } from '../demos/DataTableRowGroupsStacked';
@@ -224,6 +226,17 @@ export const StickyHeader: Story = {
 export const ColumnClasses: Story = {
   render: () => <DataTableColumnClasses />,
   parameters: withSource(sourceColumnClasses),
+};
+
+/**
+ * `groupHeadingClassName` adds classes to each group's heading cell, after Vero's own. The
+ * cell spans every column, so a background fills the whole row, which styling the content of
+ * `renderGroupHeading` can't do. Pass a function to style groups individually, such as
+ * `group => (group.groupId === 101 ? 'bg-muted' : undefined)`.
+ */
+export const GroupHeadingClasses: Story = {
+  render: () => <DataTableGroupHeadingClasses />,
+  parameters: withSource(sourceGroupHeadingClasses),
 };
 
 /** With no rows, the table shows `emptyState` in place of them: "No data available" unless you pass your own. */

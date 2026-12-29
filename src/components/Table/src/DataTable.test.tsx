@@ -259,6 +259,42 @@ describe('DataTable', () => {
       expect(heading.parentElement).not.toHaveClass('vero-table-row');
     });
 
+    it('adds groupHeadingClassName to every heading, over its own classes', () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groupHeadingClassName="bg-muted text-center"
+          groups={departmentGroups}
+          renderGroupHeading={group => group.groupId}
+        />,
+      );
+      expect(headings(container)).toHaveLength(3);
+      headings(container).forEach(heading => {
+        expect(heading).toHaveClass('vero-table-row-group-header', 'bg-muted', 'text-center');
+        expect(heading).not.toHaveClass('text-left');
+      });
+    });
+
+    it('calls a groupHeadingClassName function with each group', () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groupHeadingClassName={group => (group.groupId === 102 ? 'bg-muted' : undefined)}
+          groups={departmentGroups}
+          renderGroupHeading={group => group.groupId}
+        />,
+      );
+      expect(headings(container).map(h => h.classList.contains('bg-muted'))).toEqual([
+        false,
+        true,
+        false,
+      ]);
+    });
+
     it('rejects data and groups together', () => {
       render(
         // @ts-expect-error -- pass either `data` or `groups`, not both

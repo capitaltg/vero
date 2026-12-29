@@ -386,6 +386,17 @@ export interface DataTableBaseProps<TData> extends TableStyleProps {
    * across all groups in order.
    */
   getRowId?: (row: TData, index: number) => string;
+  /**
+   * Classes for each body row (`<tr>`), merged after Vero's own. Pass a
+   * function to style rows by their data, e.g.
+   * `person => (person.isOnLeave ? 'bg-muted' : undefined)`. Its `index` is
+   * the row's position in `data`, like `row.index` in a column's `cell`: it
+   * doesn't change when the table is sorted, and with `groups` it counts rows
+   * across all groups in order. Header, group
+   * heading, empty-state and footer rows don't get them. Cell backgrounds paint
+   * over the row's, so `striped` hides a row background on every other row.
+   */
+  rowClassName?: string | ((row: TData, index: number) => string | undefined);
   /** Additional class names for the `<table>` element. */
   className?: string;
 }

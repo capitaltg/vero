@@ -94,6 +94,7 @@ function DataTableInner<TData, TGroup>(
     emptyState = 'No data available',
     footer,
     getRowId,
+    rowClassName,
     className,
     ...props
   }: DataTableProps<TData, TGroup>,
@@ -209,7 +210,12 @@ function DataTableInner<TData, TGroup>(
       : [];
 
     return (
-      <TableRow key={row.id}>
+      <TableRow
+        key={row.id}
+        className={
+          typeof rowClassName === 'function' ? rowClassName(row.original, row.index) : rowClassName
+        }
+      >
         {cells.map((cell, index) => {
           const meta = getMeta(cell.column);
           const isRowHeader = meta?.isRowHeader;

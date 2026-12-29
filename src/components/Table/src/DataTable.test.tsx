@@ -162,6 +162,113 @@ describe('DataTable', () => {
     });
   });
 
+  describe('rowClassName', () => {
+    const highlighted = () =>
+      screen
+        .getAllByRole('row')
+        .filter(row => row.classList.contains('bg-muted'))
+        .map(row => within(row).getByRole('rowheader').textContent);
+    const hampton = (person: Person) => (person.location === 'Hampton' ? 'bg-muted' : undefined);
+
+    it('adds a string to every body row, but not the header or footer', () => {
+      const { container } = render(
+        <DataTable
+          caption="Team roster"
+          columns={personColumns}
+          data={people}
+          footer="Total"
+          rowClassName="bg-muted"
+        />,
+      );
+      const bodyRows = container.querySelectorAll('tbody tr');
+      expect(bodyRows).toHaveLength(people.length);
+      bodyRows.forEach(row => expect(row).toHaveClass('vero-table-row', 'bg-muted'));
+      expect(container.querySelector('thead tr')).not.toHaveClass('bg-muted');
+      expect(container.querySelector('tfoot tr')).not.toHaveClass('bg-muted');
+    });
+
+    it("calls a function with the row's data, and follows the row when sorted", async () => {
+      const user = userEvent.setup();
+      render(
+        <DataTable
+          enableSorting
+          caption="Team roster"
+          columns={personColumns}
+          data={people}
+          rowClassName={hampton}
+        />,
+      );
+      expect(highlighted()).toEqual(['Katherine Johnson', 'Mary Jackson']);
+
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      expect(highlighted()).toEqual(['Mary Jackson', 'Katherine Johnson']);
+    });
+
+    it("passes the row's index in the data, which sorting doesn't change", async () => {
+      const user = userEvent.setup();
+      render(
+        <DataTable
+          enableSorting
+          caption="Team roster"
+          columns={personColumns}
+          data={people}
+          rowClassName={(_person, index) => (index === 0 ? 'bg-muted' : undefined)}
+        />,
+      );
+      expect(highlighted()).toEqual(['Ada Lovelace']);
+
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      expect(screen.getAllByRole('rowheader').at(-1)).toHaveTextContent('Ada Lovelace');
+      expect(highlighted()).toEqual(['Ada Lovelace']);
+    });
+
+    it('counts the index across groups', () => {
+      render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groups={departmentGroups}
+          renderGroupHeading={group => group.groupId}
+          rowClassName={(_person, index) => (index === 3 ? 'bg-muted' : undefined)}
+        />,
+      );
+      // The first group has three rows, so index 3 is the second group's first.
+      expect(highlighted()).toEqual(['Alan Turing']);
+    });
+
+    it('styles rows in groups, but not the group headings', () => {
+      const { container } = render(
+        <DataTable
+          caption="Employees"
+          columns={personColumns}
+          getGroupRows={group => group.items}
+          groups={departmentGroups}
+          renderGroupHeading={group => group.groupId}
+          rowClassName={hampton}
+        />,
+      );
+      expect(highlighted()).toEqual(['Mary Jackson', 'Katherine Johnson']);
+      container
+        .querySelectorAll('th[scope="rowgroup"]')
+        .forEach(heading => expect(heading.parentElement).not.toHaveClass('bg-muted'));
+    });
+
+    it('leaves the empty-state row alone', () => {
+      render(
+        <DataTable
+          caption="Team roster"
+          columns={personColumns}
+          data={[] as Person[]}
+          rowClassName="bg-muted"
+        />,
+      );
+      expect(screen.getByText('No data available').closest('tr')).not.toHaveClass('bg-muted');
+    });
+  });
+
   describe('row groups', () => {
     const headings = (container: HTMLElement) =>
       Array.from(container.querySelectorAll<HTMLTableCellElement>('th[scope="rowgroup"]'));

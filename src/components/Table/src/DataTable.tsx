@@ -76,6 +76,7 @@ function DataTableInner<TData, TGroup>(
     getGroupRows,
     getGroupId,
     renderGroupHeading,
+    groupHeadingClassName,
     columns,
     caption,
     showCaption = false,
@@ -353,7 +354,15 @@ function DataTableInner<TData, TGroup>(
             const groupHeaderId = `${baseId}-group-${index}`;
             return (
               <TableBody key={getGroupId?.(group, index) ?? index}>
-                <TableRowGroupHeader colSpan={leafColumnCount} id={groupHeaderId}>
+                <TableRowGroupHeader
+                  className={
+                    typeof groupHeadingClassName === 'function'
+                      ? groupHeadingClassName(group)
+                      : groupHeadingClassName
+                  }
+                  colSpan={leafColumnCount}
+                  id={groupHeaderId}
+                >
                   {renderGroupHeading(group)}
                 </TableRowGroupHeader>
                 {groupedRows[index].map(row => renderRow(row, groupHeaderId))}

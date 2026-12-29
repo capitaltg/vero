@@ -187,8 +187,9 @@ For an accessibility review, see
       <code>data</code>, an array with one item per row. For rows in groups, pass these instead
       of <code>data</code>, as in the Row Groups example: <code>groups</code> (your groups, in
       order), <code>getGroupRows</code> (returns a group's rows), <code>renderGroupHeading</code>{' '}
-      (returns a group heading's content) and an optional <code>getGroupId</code> (returns a
-      stable key). Storybook can't list those five props, so they're described here. Each
+      (returns a group heading's content), and optionally <code>getGroupId</code> (returns a
+      stable key) and <code>groupHeadingClassName</code> (classes for the heading cells, or a
+      function that returns a group's). Storybook can't list those six props, so they're described here. Each
       column's <code>meta</code> options are described under <code>columns</code>.
     </>
   }

@@ -150,6 +150,58 @@ describe('DataTable', () => {
       expect(status).toHaveTextContent('Table is no longer sorted');
     });
 
+    it('sorts by one column at a time, even with Shift held', async () => {
+      const user = userEvent.setup();
+      const columns = personColumns.map(column => ({ ...column, enableMultiSort: true }));
+      render(
+        <DataTable
+          enableSorting
+          caption="Team roster"
+          columns={columns}
+          data={people}
+          initialSorting={[{ id: 'name', desc: false }]}
+        />,
+      );
+
+      await user.keyboard('{Shift>}');
+      await user.click(screen.getByRole('button', { name: 'Location' }));
+      expect(screen.getByRole('columnheader', { name: 'Location' })).toHaveAttribute(
+        'aria-sort',
+        'ascending',
+      );
+      expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute(
+        'aria-sort',
+        'none',
+      );
+      expect(screen.getByRole('status')).toHaveTextContent('Sorted by Location, ascending');
+
+      await user.click(screen.getByRole('button', { name: 'Location' }));
+      await user.keyboard('{/Shift}');
+      expect(screen.getByRole('status')).toHaveTextContent('Sorted by Location, descending');
+    });
+
+    it('announces a JSX header by its stackedLabel, and a string header by its text', async () => {
+      const user = userEvent.setup();
+      const columns: DataTableColumnDef<Person>[] = [
+        { accessorKey: 'name', header: 'Name', meta: { stackedLabel: 'Full name' } },
+        {
+          accessorKey: 'salary',
+          header: () => <span>Annual salary</span>,
+          meta: { stackedLabel: 'Annual salary' },
+        },
+        { accessorKey: 'role', header: () => <span>Job</span> },
+      ];
+      render(<DataTable enableSorting caption="Team roster" columns={columns} data={people} />);
+      const status = screen.getByRole('status');
+
+      await user.click(screen.getByRole('button', { name: 'Annual salary' }));
+      expect(status).toHaveTextContent('Sorted by Annual salary, descending');
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      expect(status).toHaveTextContent('Sorted by Name, ascending');
+      await user.click(screen.getByRole('button', { name: 'Job' }));
+      expect(status).toHaveTextContent('Sorted by role, ascending');
+    });
+
     it('reorders rows when a column is sorted', async () => {
       const user = userEvent.setup();
       render(

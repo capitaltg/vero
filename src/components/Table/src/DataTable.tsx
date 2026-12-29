@@ -45,10 +45,13 @@ function getMeta<TData>(column: Column<TData, unknown>): DataTableColumnMeta | u
   return column.columnDef.meta as DataTableColumnMeta | undefined;
 }
 
-/** Best-effort human label for a column (its string header, else its id). */
+/**
+ * A column's plain-text name: its string header, which matches what's on
+ * screen, else `meta.stackedLabel`, else its id.
+ */
 function getColumnLabel<TData>(column: Column<TData, unknown>): string {
   const header = column.columnDef.header;
-  return typeof header === 'string' ? header : column.id;
+  return typeof header === 'string' ? header : (getMeta(column)?.stackedLabel ?? column.id);
 }
 
 /** Label rendered above a cell's value in stacked (card) mode. */
@@ -138,6 +141,10 @@ function DataTableInner<TData, TGroup>(
     state: { sorting },
     enableSorting,
     onSortingChange: handleSortingChange,
+    // Sort by one column at a time, even with Shift held: `aria-sort` belongs on
+    // one header, and one column is announced. (`enableMultiSort: false` isn't
+    // enough, because a column can turn it back on.)
+    isMultiSortEvent: () => false,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: enableSorting ? getSortedRowModel() : undefined,
     getRowId,

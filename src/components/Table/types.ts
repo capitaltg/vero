@@ -436,9 +436,10 @@ interface DataTableGroupedProps<TData, TGroup> {
    * Classes for each group's heading cell, merged after Vero's own (so they win
    * where two conflict). The cell spans every column, so a background fills the
    * whole row. Pass a function to style groups individually, e.g.
-   * `group => (group.isUrgent ? 'bg-muted' : undefined)`.
+   * `group => (group.isUrgent ? 'bg-muted' : undefined)`. Its `index` is the
+   * group's position in `groups`.
    */
-  groupHeadingClassName?: string | ((group: TGroup) => string | undefined);
+  groupHeadingClassName?: string | ((group: TGroup, index: number) => string | undefined);
   /**
    * Returns a stable key for a group, e.g. `group => String(group.groupId)`.
    * Defaults to the group's position.

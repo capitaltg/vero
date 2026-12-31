@@ -8,6 +8,8 @@ export type UseAriaDisabledOptions = {
    * `false`.
    */
   allowNavigationKeys?: boolean;
+  /** Allow caret movement, selection and copying in a disabled text field. */
+  isTextField?: boolean;
 };
 
 // When disabled, override all relevant events to block interaction
@@ -37,7 +39,7 @@ export type UseAriaDisabledActive = {
   // onChange: (evt: React.ChangeEvent) => void;
 
   // clipboard events
-  onCopy: (evt: React.ClipboardEvent) => void;
+  onCopy?: (evt: React.ClipboardEvent) => void;
   onCut: (evt: React.ClipboardEvent) => void;
   onPaste: (evt: React.ClipboardEvent) => void;
 

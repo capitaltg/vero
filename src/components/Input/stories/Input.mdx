@@ -144,10 +144,8 @@ import * as InputStories from './Input.stories';
 - **Make errors heard.** FormItem's `errorText` is linked to the input, but it isn't announced
   when it appears ([#212](https://github.com/capitaltg/vero/issues/212)). Show errors on submit and
   move focus to the first invalid field or an error summary.
-- **Prefer `readOnly` to `isDisabled`** when users need to review or copy a value: a disabled input
-  blocks the arrow keys and copying. Say why a field is disabled, in its hint text. Don't rely on
-  `isDisabled` to protect the value: text inserted by dictation or an input method still gets in,
-  so check it when the form is submitted.
+- **Explain why a field is disabled** in its hint text. Users can still move through a disabled
+  text input with the keyboard, select text and copy it. Check the value on form submission.
 - **Check border contrast if you use the light or dark theme.** There the border is below the 3:1
   WCAG requires ([#125](https://github.com/capitaltg/vero/issues/125)).
 - **Test it in your page.** Run the
